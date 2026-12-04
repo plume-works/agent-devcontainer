@@ -230,3 +230,6 @@ them](adr/0110-review-run-report-built-from-transcripts.md)
 
 [The toolchain is declared once, in mise files, and installed by one
 script](adr/0111-toolchain-declared-once-in-mise.md)
+
+[A running system has an as-built
+record](adr/0112-a-running-system-has-an-as-built-record.md)
