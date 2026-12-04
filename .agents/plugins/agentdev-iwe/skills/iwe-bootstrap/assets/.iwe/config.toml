@@ -75,6 +75,9 @@ match = "data/backlog/**"
 [schemas.adr]
 match = "data/adr/**"
 
+[schemas.as-built]
+match = "data/as-built/**"
+
 [schemas.finding]
 match = "data/findings/**"
 
@@ -88,6 +91,7 @@ match = "data/someday/**"
 [schemas.hub]
 match = [
   "data/adr",
+  "data/as-built",
   "data/backlog",
   "data/bugs",
   "data/findings",

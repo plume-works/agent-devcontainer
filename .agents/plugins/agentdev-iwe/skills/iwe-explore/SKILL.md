@@ -74,7 +74,7 @@ without telling the user.
 Offer once to record a settled topic. Do not file a document without a user request.
 When the user wants a record, select the applicable destination:
 
-- **A someday idea, a finding, or a guide:**
+- **A someday idea, a finding, a guide, or an as-built record:**
   `docs/knowledge/SCHEMA.md#what-goes-where` gives which of these the topic is.
   Write the document as its document in `docs/knowledge/schema/` defines it.
   Link the document from its hub.

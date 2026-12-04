@@ -216,6 +216,9 @@ Route each finding by type:
 - A finding or a guide → write the document as
   `docs/knowledge/schema/findings.md` or `docs/knowledge/schema/guides.md`
   defines it, and link it from its hub.
+- A fact about a running system that its as-built record does not give, or
+  gives incorrectly → edit the record as
+  `docs/knowledge/schema/as-built.md` defines it.
 - A defect in shipped behavior, not caused by this work → hand it to the
   `/agentdev-iwe:iwe-capture` skill as a `bug`. A defect that cannot yet meet the
   bug bar — no reproduction, no root cause — stays in the handoff report
