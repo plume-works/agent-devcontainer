@@ -1,5 +1,5 @@
 """
-Checks for the schema bindings of the archive, finding, and guide layout.
+Checks for the schema bindings of the archive, finding, guide, and as-built layout.
 
 Each test writes one document into a scratch graph under `/tmp` that carries this
 repository's `.iwe/` configuration, and asserts whether `iwe schema validate`
@@ -53,6 +53,28 @@ type: guide
 Run it.
 """
 
+AS_BUILT = """---
+type: as-built
+description: The server that runs the thing.
+---
+
+# Server as built
+
+One server runs the thing.
+
+## Parts
+
+- The thing.
+
+## State outside the repository
+
+- The thing starts at boot. Read: `systemctl is-enabled thing`.
+
+## Constraints
+
+- The server has one disk.
+"""
+
 DONE_PLAN = """---
 type: plan
 created: 2026-01-01
@@ -101,8 +123,9 @@ def _validate(workspace: Path) -> subprocess.CompletedProcess[str]:
     [
         ('data/findings/measured', FINDING),
         ('data/guides/run-the-thing', GUIDE),
+        ('data/as-built/server', AS_BUILT),
     ],
-    ids=['finding', 'guide'],
+    ids=['finding', 'guide', 'as-built'],
 )
 def test_conforming_document_validates(workspace: Path, key: str, content: str) -> None:
     """A document of each new kind that follows its schema passes."""
@@ -124,6 +147,12 @@ def test_conforming_document_validates(workspace: Path, key: str, content: str) 
             GUIDE.replace('type: guide\n', 'type: guide\nstage: done\n'),
         ),
         (
+            'data/as-built/server',
+            AS_BUILT.replace('type: as-built\n', 'type: as-built\nstage: done\n'),
+        ),
+        ('data/as-built/server', AS_BUILT + '\n## History\n\nIt was different before.\n'),
+        ('data/as-built/server', AS_BUILT.replace('# Server as built', '# Server design')),
+        (
             'data/plans/20260101-done',
             DONE_PLAN.replace('release: internal\n', 'release: internal\nreleased: 2.1.0\n'),
         ),
@@ -132,6 +161,9 @@ def test_conforming_document_validates(workspace: Path, key: str, content: str) 
         'finding-without-closing',
         'finding-with-stage',
         'guide-with-stage',
+        'as-built-with-stage',
+        'as-built-with-another-section',
+        'as-built-with-another-title',
         'plan-carrying-released',
     ],
 )

@@ -10,6 +10,7 @@ software project's memory and system of record. The division of labor:
 
   - what the product is;
   - the decisions and their reasons (ADRs);
+  - what each running system is now (as-built records);
   - what was measured (findings);
   - how to do recurring jobs (guides);
   - what's proposed, planned, broken, and released;
@@ -36,8 +37,9 @@ software project's memory and system of record. The division of labor:
    backlog head).
 2. **Consult** before you act: the related ADRs in `data/adr/` (the decisions in
    force and the alternatives they rejected), any `data/findings/` doc on the
-   area, and the bug doc the work belongs to. If a plan exists, execute the
-   plan; if the work deserves one, write it first (plan skill).
+   area, the `data/as-built/` record of each running system the work changes,
+   and the bug doc the work belongs to. If a plan exists, execute the plan; if
+   the work deserves one, write it first (plan skill).
 3. **Execute** — implement in the codebase, following the plan's tasks (the
    implement skill keeps checkboxes, anchors, and deviations honest while you
    do).
@@ -46,8 +48,8 @@ software project's memory and system of record. The division of labor:
    `schema/` for that type gives its path, frontmatter, body, and stages.
    - Work starts → `/agentdev-iwe:iwe-plan`.
    - A bug or an actionable task → `/agentdev-iwe:iwe-capture`.
-   - An idea, a finding, or a guide → write the document and add its link to its
-     hub.
+   - An idea, a finding, a guide, or an as-built record → write the document and
+     add its link to its hub.
    - Work ships, or a plan is abandoned → `/agentdev-iwe:iwe-ship`. It runs
      `/agentdev-iwe:iwe-verify` first.
    - A release cut → the release mode of `/agentdev-iwe:iwe-ship`.

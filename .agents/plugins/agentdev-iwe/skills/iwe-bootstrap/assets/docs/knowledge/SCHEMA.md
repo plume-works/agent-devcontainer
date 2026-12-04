@@ -38,6 +38,7 @@ maintains.
 | A design decision and its reason                      | `schema/adrs.md`                          | `/agentdev-iwe:iwe-plan`                    |
 | A measurement that does not yet settle a question     | `schema/findings.md`                      | The session that made the measurement       |
 | A procedure that a contributor repeats                | `schema/guides.md`                        | The session that found the procedure        |
+| A running system, and its state that no file gives    | `schema/as-built.md`                      | The change that alters the system           |
 | What one release changed                              | `schema/releases.md`                      | The release cut of `/agentdev-iwe:iwe-ship` |
 | Finished work                                         | `schema/archive.md`                       | The session that closes the work            |
 
@@ -46,9 +47,9 @@ these documents give, a `<slug>` is a short name in kebab case, and one document
 has one topic.
 
 Plans, bugs, ADRs, releases, and backlog tasks are work items. A work item has a
-`stage`. Findings, guides, and someday ideas are durable reference documents. A
-reference document has a `type` and no `stage`, because nothing about it is a
-lifecycle.
+`stage`. As-built records, findings, guides, and someday ideas are durable
+reference documents. A reference document has a `type` and no `stage`, because
+nothing about it is a lifecycle.
 
 ## Rules that all types share
 

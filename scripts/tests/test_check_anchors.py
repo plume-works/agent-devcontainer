@@ -279,11 +279,12 @@ def test_out_of_scope_anchors_are_not_resolved(
         'docs/knowledge/data/bugs/open.md',
         'docs/knowledge/data/backlog/item.md',
         'docs/knowledge/data/guides/procedure.md',
+        'docs/knowledge/data/as-built/server.md',
     ],
 )
 def test_live_documents_resolve_everywhere(write: Write, run: Run, relative: str) -> None:
-    """Open bugs and backlog items and guides resolve their whole body."""
-    stage = '' if 'guides' in relative else 'stage: pending\n'
+    """Open bugs, backlog items, guides, and as-built records resolve their whole body."""
+    stage = 'stage: pending\n' if '/bugs/' in relative or '/backlog/' in relative else ''
     text = f'---\ntype: x\n{stage}---\n\nSee `src/tool.py@gone`.\n'
     write(relative, text)
     result = run()
