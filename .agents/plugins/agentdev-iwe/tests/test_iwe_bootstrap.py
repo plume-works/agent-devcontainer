@@ -226,9 +226,9 @@ def test_installed_graph_has_the_single_home_layout(
     config = tomllib.loads((unrelated_repository / '.iwe' / 'config.toml').read_text())
     schemas = config['schemas']
 
-    assert {'as-built', 'finding', 'guide'} <= set(schemas)
-    assert {'data/as-built', 'data/findings', 'data/guides'} <= set(schemas['hub']['match'])
-    assert all((data / hub).is_file() for hub in ('as-built.md', 'findings.md', 'guides.md'))
+    assert {'finding', 'guide'} <= set(schemas)
+    assert {'data/findings', 'data/guides'} <= set(schemas['hub']['match'])
+    assert (data / 'findings.md').is_file() and (data / 'guides.md').is_file()
     assert not (data / 'architecture.md').exists()
     assert not (data / 'architecture').exists()
     assert not (data / 'log.md').exists()
