@@ -37,7 +37,7 @@ the installed hook types, because other hooks run there.
 
 - [x] `rg -n 'check-push|check_push|completion-evidence-push' .pre-commit-config.yaml scripts/completion-evidence.py scripts/tests/test_completion_evidence.py`
   prints nothing.
-- [ ] `rg -n 'ADR-[0-9]+' scripts/completion-evidence.py` prints one line, and
+- [x] `rg -n 'ADR-[0-9]+' scripts/completion-evidence.py` prints one line, and
   that line reads `See ADR-0113.`
 - [ ] `uv run pytest scripts/tests/test_completion_evidence.py` passes.
 
