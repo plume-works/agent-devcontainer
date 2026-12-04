@@ -68,9 +68,7 @@ example.
 Add tooling in an image that starts `FROM ghcr.io/plume-works/agentdev-devcontainer`.
 Extend the lifecycle with executable hooks in
 `/etc/agentdev/hooks/{created,started,attached}.d/`, which run in name order at the end
-of their phase, and override the image's documented environment. Files below
-`/opt/uv-tools/agentdev-runtime/` belong to the image: the runtime refuses to start when one is
-changed, added, or removed. See [ADR-0032](docs/knowledge/data/adr/0032-runtime-integrity-from-wheel-record.md).
+of their phase, and override the image's documented environment.
 
 ## Services and troubleshooting
 
