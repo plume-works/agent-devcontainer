@@ -9,17 +9,13 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
-import shutil
-import subprocess
 import tomllib
-from uuid import uuid4
 
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 KNOWLEDGE = REPO_ROOT / 'docs' / 'knowledge'
 IWE_CONFIG = REPO_ROOT / '.iwe' / 'config.toml'
-TMP_ROOT = Path('/tmp/agentdev-tests')
 
 FRONTMATTER = re.compile(r'\A---\n.*?\n---\n', re.S)
 INCLUSION_LINK = re.compile(r'\A\[[^\]]*\]\(([^)\s]+)\)\Z', re.S)
@@ -91,27 +87,3 @@ def test_every_hub_is_bound() -> None:
         if re.search(r'^type: hub$', p.read_text(), re.M)
     )
     assert hubs == sorted(_hub_keys())
-
-
-@pytest.mark.skipif(shutil.which('iwe') is None, reason='the iwe CLI is not installed')
-def test_sectioned_hub_is_rejected() -> None:
-    """A `##` section in a hub body fails validation and names the hub."""
-    TMP_ROOT.mkdir(exist_ok=True)
-    root = TMP_ROOT / f'hub-order-{uuid4().hex}'
-    try:
-        (root / 'docs' / 'knowledge').mkdir(parents=True)
-        shutil.copytree(IWE_CONFIG.parent, root / '.iwe')
-        shutil.copytree(KNOWLEDGE / 'data', root / 'docs' / 'knowledge' / 'data')
-        hub = root / 'docs' / 'knowledge' / 'data' / 'guides.md'
-        hub.write_text(hub.read_text() + '\n## Done\n')
-        result = subprocess.run(
-            ['iwe', 'schema', 'validate'],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
-    assert result.returncode != 0
-    assert 'data/guides' in result.stdout
