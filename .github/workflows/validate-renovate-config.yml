@@ -31,7 +31,7 @@ jobs:
       pass: ${{ steps.filter.outputs.pass }}
     steps:
       - name: Filters
-        uses: anton-matosov/actions/paths-filter@v1.0.0
+        uses: anton-matosov/actions/paths-filter@v1.0.1
         id: filter
         with:
           force: ${{ github.event_name == 'workflow_dispatch' }}
@@ -48,7 +48,7 @@ jobs:
     # The same digest as devcontainer-compose-pins.yml, so a digest bump runs this
     # required check inside the new image.
     container:
-      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:2c1efbe6da7a09a572c2d535f9bd374a710165ccf20c584d6f3534885ac60d51
+      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:4b87360f6f91b96e8388b5e4a8bb32b40f7173d3de394eb35ec497c0181e8cd4
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -77,6 +77,6 @@ jobs:
     timeout-minutes: 10
     if: always()
     steps:
-      - uses: anton-matosov/actions/ci-finished@v1.0.0
+      - uses: anton-matosov/actions/ci-finished@v1.0.1
         with:
           needs: ${{ toJSON(needs) }}
