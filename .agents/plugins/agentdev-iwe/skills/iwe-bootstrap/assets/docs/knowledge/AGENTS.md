@@ -97,8 +97,8 @@ software project's memory and system of record. The division of labor:
   file.
 - **Example docs**: files suffixed `.example.md` demonstrate each directory's
   document shape (a fictional product; schema-validated so they can't rot).
-  Ignore them when reporting real knowledge base; the setup skill deletes them
-  at the end of onboarding.
+  Ignore them when reporting on the real knowledge base; the setup skill deletes
+  them at the end of onboarding.
 
 ## Where narrative is the format
 

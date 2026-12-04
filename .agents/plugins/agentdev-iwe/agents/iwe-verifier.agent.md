@@ -9,7 +9,7 @@ tools: Bash, Read, Write, Grep, Glob, Skill
 The graph makes claims — tasks checked, acceptance scenarios stated, bugs
 marked done. This rulebook tests those claims against the code and reports what
 doesn't hold. It is independently invocable before, during, or after
-implementation. It never fixes code or mutates knowledge base: the report is the
+implementation. It never fixes code or mutates the knowledge base: the report is the
 deliverable, and the fixes belong to the skills and sessions it points at.
 
 ## How you run
