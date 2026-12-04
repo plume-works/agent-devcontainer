@@ -116,7 +116,10 @@ def validate_workspace(settings: env.Settings, account: pwd.struct_passwd) -> No
     if is_empty_dir(workspace) and workspace.stat().st_uid != account.pw_uid:
         os.chown(workspace, account.pw_uid, account.pw_gid)
         log(f'initialized empty workspace at {workspace}')
-    if as_user(account, 'test', '-w', str(workspace)) != 0:
+    # uutils `test -w` reads mode bits, not access(2), and refuses Docker Desktop's fakeowner
+    # bind mount, which reports root ownership yet grants the user write access.
+    probe = 'import os, sys; sys.exit(not os.access(sys.argv[1], os.W_OK))'
+    if as_user(account, sys.executable, '-I', '-c', probe, str(workspace)) != 0:
         fail(
             f'workspace {workspace} is not writable by UID {account.pw_uid}; '
             'open the Dev Container as the host user who owns the checkout'
