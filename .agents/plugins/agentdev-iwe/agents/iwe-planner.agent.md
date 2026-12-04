@@ -56,7 +56,10 @@ This rulebook is never dispatched. It runs in place, in one of two modes:
    it in the plan.
 3. **Discover.** Read the code the plan will touch. Collect the entry points
    and the functions to modify as anchors — these become `## Key references`,
-   and they must come from the current checkout, not memory.
+   and they must come from the current checkout, not memory. Read the as-built
+   record (`docs/knowledge/schema/as-built.md`) of each running system that
+   the work changes. Give the plan one task for each record that the work
+   makes incorrect: the task edits that record.
 4. **Write planning state.** In create mode, run
    `iwe new --key data/plans/<YYYYMMDD>-<slug>` (today's date,
    kebab slug), then write the frontmatter and the body sections that
