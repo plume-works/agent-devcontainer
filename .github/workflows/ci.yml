@@ -43,7 +43,7 @@ jobs:
       pass: ${{ steps.filter.outputs.pass }}
     steps:
       - name: Filters
-        uses: anton-matosov/actions/paths-filter@v1.0.0
+        uses: anton-matosov/actions/paths-filter@v1.0.1
         id: filter
         with:
           force: ${{ inputs.force_run }}
@@ -411,6 +411,6 @@ jobs:
     timeout-minutes: 10
     if: always()
     steps:
-      - uses: anton-matosov/actions/ci-finished@v1.0.0
+      - uses: anton-matosov/actions/ci-finished@v1.0.1
         with:
           needs: ${{ toJSON(needs) }}
