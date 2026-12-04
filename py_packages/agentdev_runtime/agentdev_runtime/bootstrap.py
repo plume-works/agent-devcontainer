@@ -17,7 +17,7 @@ import sys
 import time
 from typing import NoReturn
 
-from agentdev_runtime import firewall as egress, integrity, settings as env, trust
+from agentdev_runtime import firewall as egress, settings as env, trust
 
 PREFIX = 'agentdev-runtime bootstrap'
 AGENTS = ('claude', 'opencode')
@@ -188,7 +188,6 @@ def install_extra_ca(settings: env.Settings) -> None:
 
 
 def run(settings: env.Settings, environment_file: Path = ENVIRONMENT_FILE) -> int:
-    integrity.verify()
     user = settings.get('AGENTDEV_USER')
     try:
         account = pwd.getpwnam(user)
@@ -222,7 +221,7 @@ def main(argv: list[str]) -> int:
         # The firewall and the units read the exact word.
         environ['ENABLE_FIREWALL'] = 'true' if requested else 'false'
         return run(env.Settings(environ=environ))
-    except (BootstrapError, integrity.IntegrityError, OSError) as error:
+    except (BootstrapError, OSError) as error:
         print(f'{PREFIX}: {error}', file=sys.stderr, flush=True)
         if requested:
             egress.lock_down(egress.System())

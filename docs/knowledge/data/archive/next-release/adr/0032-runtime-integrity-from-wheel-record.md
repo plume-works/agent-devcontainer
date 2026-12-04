@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: deprecated
 ---
 
 # The wheel RECORD is the integrity record of the runtime

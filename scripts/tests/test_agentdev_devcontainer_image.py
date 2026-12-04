@@ -22,7 +22,6 @@ from scratch import TMP_ROOT
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = REPO_ROOT / 'scripts/tests/fixtures'
 IMAGE = os.environ.get('AGENTDEV_DEVCONTAINER_TEST_IMAGE', '')
-INSTALLED_PACKAGE = '/opt/uv-tools/agentdev-runtime/lib/python3*/site-packages/agentdev_runtime'
 CLI = shlex.split(
     os.environ.get('AGENTDEV_DEVCONTAINER_CLI', 'bunx --bun @devcontainers/cli@0.80.2')
 )
@@ -239,59 +238,6 @@ def test_a_derived_image_keeps_the_managed_lifecycle_and_runs_its_hooks_in_order
         'attached-after',
     ]
     assert not (box.workspace / '.evil').exists()
-
-
-@pytest.mark.parametrize(
-    'change',
-    [
-        f"for d in {INSTALLED_PACKAGE}; do echo '# patched' >> $d/health.py; done",
-        f'for d in {INSTALLED_PACKAGE}; do touch $d/extra.py; done',
-    ],
-)
-def test_a_derived_image_cannot_replace_the_managed_runtime(change):
-    tag = f'agentdev-devcontainer-tampered:{uuid4().hex[:8]}'
-    subprocess.run(
-        ['docker', 'build', '-q', '-t', tag, '-'],
-        input=f'FROM {IMAGE}\nRUN {change}\n',
-        text=True,
-        check=True,
-        capture_output=True,
-    )
-    container = subprocess.run(
-        ['docker', 'run', '-d', '--privileged', '--label', LABEL, tag],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    try:
-        # The failed bootstrap keeps the engine down; the container stays up for its journal.
-        waited = subprocess.run(
-            [
-                'docker',
-                'exec',
-                container,
-                'bash',
-                '-c',
-                'for _ in $(seq 240); do systemctl is-failed -q agentdev-bootstrap && exit 0; '
-                'sleep 0.5; done; exit 1',
-            ],
-            capture_output=True,
-            timeout=300,
-        )
-        journal = subprocess.run(
-            ['docker', 'exec', container, 'journalctl', '-u', 'agentdev-bootstrap', '--no-pager'],
-            capture_output=True,
-            text=True,
-        ).stdout
-        assert waited.returncode == 0, journal
-        assert 'extend the runtime through /etc/agentdev/hooks' in journal
-        assert subprocess.run(
-            ['docker', 'exec', container, 'systemctl', 'is-active', '-q', 'docker'],
-            capture_output=True,
-        ).returncode
-    finally:
-        subprocess.run(['docker', 'rm', '-f', '-v', container], capture_output=True)
-        subprocess.run(['docker', 'image', 'rm', '-f', tag], capture_output=True)
 
 
 def test_the_image_gives_the_dev_account_its_home_and_a_home_volume():
