@@ -10,3 +10,6 @@ stage: living
 
 [Switch this repository's AI review to
 quill-as-a-service](plans/20261122-switch-agentdev-review-to-quill.md)
+
+[Drop the completion evidence push
+hook](plans/20261204-drop-completion-evidence-push-hook.md)

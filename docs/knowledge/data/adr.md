@@ -233,3 +233,6 @@ script](adr/0111-toolchain-declared-once-in-mise.md)
 
 [A running system has an as-built
 record](adr/0112-a-running-system-has-an-as-built-record.md)
+
+[The commit-msg hook alone checks completion
+evidence](adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
