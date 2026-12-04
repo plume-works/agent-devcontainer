@@ -39,7 +39,7 @@ the installed hook types, because other hooks run there.
   prints nothing.
 - [x] `rg -n 'ADR-[0-9]+' scripts/completion-evidence.py` prints one line, and
   that line reads `See ADR-0113.`
-- [ ] `uv run pytest scripts/tests/test_completion_evidence.py` passes.
+- [x] `uv run pytest scripts/tests/test_completion_evidence.py` passes.
 
 ## Acceptance
 
