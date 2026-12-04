@@ -23,9 +23,10 @@ second time on each push. The maintainer decided to remove it.
 Remove the `completion-evidence-push` hook from `.pre-commit-config.yaml`, the
 `check-push` subcommand, its `check_push` function, and its sentence in the
 module docstring from `scripts/completion-evidence.py`, and the `check-push`
-tests and their helper from `scripts/tests/test_completion_evidence.py`.
-`check-message` and `show` stay as they are. The `pre-push` stage stays in
-`default_stages` and in the installed hook types, because other hooks run there.
+tests and their helper from `scripts/tests/test_completion_evidence.py`. The
+module docstring points at ADR-0113 instead of ADR-0093. `check-message` and
+`show` stay as they are. The `pre-push` stage stays in `default_stages` and in
+the installed hook types, because other hooks run there.
 
 ## Implementation Steps
 
@@ -36,6 +37,8 @@ tests and their helper from `scripts/tests/test_completion_evidence.py`.
 
 - [ ] `rg -n 'check-push|check_push|completion-evidence-push' .pre-commit-config.yaml scripts/completion-evidence.py scripts/tests/test_completion_evidence.py`
   prints nothing.
+- [ ] `rg -n 'ADR-[0-9]+' scripts/completion-evidence.py` prints one line, and
+  that line reads `See ADR-0113.`
 - [ ] `uv run pytest scripts/tests/test_completion_evidence.py` passes.
 
 ## Acceptance
@@ -58,6 +61,8 @@ evidence](../adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
 
 - `rg -n 'check-push|check_push|completion-evidence-push' .pre-commit-config.yaml scripts/completion-evidence.py scripts/tests/test_completion_evidence.py`
   prints nothing.
+- `rg -n 'ADR-[0-9]+' scripts/completion-evidence.py` prints only
+  `See ADR-0113.`
 - `uv run pytest scripts/tests/test_completion_evidence.py` passes.
 - `uv run scripts/completion-evidence.py --help` lists `check-message` and
   `show` only.
@@ -73,6 +78,8 @@ evidence](../adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
 - `.pre-commit-config.yaml#repos` › "id: completion-evidence-push" — the hook to
   remove.
 - `scripts/completion-evidence.py@check_push` — the subcommand to remove.
+- `scripts/completion-evidence.py` › "See ADR-0093." — the module docstring's
+  ADR reference.
 - `scripts/completion-evidence.py@main` — the parser that registers
   `check-push`.
 - `scripts/completion-evidence.py@check_message` — the `commit-msg` check that
