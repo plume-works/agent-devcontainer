@@ -35,7 +35,7 @@ the installed hook types, because other hooks run there.
 **Files:** Modify: `.pre-commit-config.yaml`, `scripts/completion-evidence.py`,
 `scripts/tests/test_completion_evidence.py`
 
-- [ ] `rg -n 'check-push|check_push|completion-evidence-push' .pre-commit-config.yaml scripts/completion-evidence.py scripts/tests/test_completion_evidence.py`
+- [x] `rg -n 'check-push|check_push|completion-evidence-push' .pre-commit-config.yaml scripts/completion-evidence.py scripts/tests/test_completion_evidence.py`
   prints nothing.
 - [ ] `rg -n 'ADR-[0-9]+' scripts/completion-evidence.py` prints one line, and
   that line reads `See ADR-0113.`
@@ -75,14 +75,13 @@ evidence](../adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
 
 ## Key references
 
-- `.pre-commit-config.yaml#repos` › "id: completion-evidence-push" — the hook to
-  remove.
-- `scripts/completion-evidence.py@check_push` — the subcommand to remove.
-- `scripts/completion-evidence.py` › "See ADR-0093." — the module docstring's
+- `.pre-commit-config.yaml#repos` › "id: completion-evidence" — the `commit-msg`
+  hook that stays; the `completion-evidence-push` hook followed it.
+- `scripts/completion-evidence.py` › "See ADR-0113." — the module docstring's
   ADR reference.
-- `scripts/completion-evidence.py@main` — the parser that registers
-  `check-push`.
+- `scripts/completion-evidence.py@main` — the parser, which registers
+  `check-message` and `show`.
 - `scripts/completion-evidence.py@check_message` — the `commit-msg` check that
   stays.
-- `scripts/tests/test_completion_evidence.py@Repository.check_push` — the test
-  helper to remove, with the `test_push_*` tests.
+- `scripts/tests/test_completion_evidence.py@Repository` — the test helper class
+  that held `check_push`.
