@@ -48,7 +48,8 @@ TOOLCHAIN_ENV = 'dev'
 HOOK_TYPES = ('pre-commit', 'commit-msg', 'pre-push', 'pre-merge-commit', 'post-checkout')
 # The session's placeholder GH_TOKEN fails zizmor's online audits:
 # see bugs/zizmor-online-audits-fail-in-cloud-devcontainer.
-SESSION_ENV = {'ZIZMOR_OFFLINE': 'true'}
+# The hooks run their tools through `mise exec`, which reads only trusted config: ADR-0114.
+SESSION_ENV = {'ZIZMOR_OFFLINE': 'true', 'MISE_TRUSTED_CONFIG_PATHS': str(REPO_ROOT)}
 
 
 class StartupError(Exception):

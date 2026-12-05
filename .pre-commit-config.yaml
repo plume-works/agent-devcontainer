@@ -1,6 +1,5 @@
-# Every hook runs a tool with one version owner: uv.lock (`uv run`), the image's
-# dev_tools_pinned_tools binaries, or a `bunx <package>@<version>` pin. No hook
-# names a remote repository, so `pre-commit install-hooks` builds nothing.
+# Hooks run mise tools via `mise exec --locked` (ADR-0114), pinned further by uv.lock or
+# `bunx <package>@<version>`; no remote repository, so `install-hooks` builds nothing.
 # Hooks without `stages` stay out of the post-checkout stage, which only links `.venv`.
 default_stages: [pre-commit, pre-merge-commit, pre-push, manual]
 repos:
@@ -17,7 +16,7 @@ repos:
 
       - id: end-of-file-fixer
         name: fix end of files
-        entry: uv run end-of-file-fixer
+        entry: mise -E dev exec --locked -- uv run end-of-file-fixer
         language: system
         types: [text]
         # The devcontainer CLI writes its lock file without a final newline on every `up`.
@@ -25,19 +24,19 @@ repos:
 
       - id: trailing-whitespace
         name: trim trailing whitespace
-        entry: uv run trailing-whitespace-fixer
+        entry: mise -E dev exec --locked -- uv run trailing-whitespace-fixer
         language: system
         types: [text]
 
       - id: check-merge-conflict
         name: check for merge conflicts
-        entry: uv run check-merge-conflict
+        entry: mise -E dev exec --locked -- uv run check-merge-conflict
         language: system
         types: [text]
 
       - id: mixed-line-ending
         name: mixed line ending
-        entry: uv run mixed-line-ending
+        entry: mise -E dev exec --locked -- uv run mixed-line-ending
         language: system
         types: [text]
         args: [--fix=lf]
@@ -45,7 +44,7 @@ repos:
       # Changes go into the default branch only through pull requests.
       - id: no-commit-to-branch
         name: don't commit to branch
-        entry: uv run no-commit-to-branch
+        entry: mise -E dev exec --locked -- uv run no-commit-to-branch
         language: system
         pass_filenames: false
         always_run: true
@@ -53,13 +52,13 @@ repos:
 
       - id: hadolint-docker
         name: Lint Dockerfiles
-        entry: hadolint
+        entry: mise -E dev exec --locked -- hadolint
         language: system
         types: [dockerfile]
 
       - id: ruff-format
         name: ruff format
-        entry: uv run ruff format --force-exclude
+        entry: mise -E dev exec --locked -- uv run ruff format --force-exclude
         language: system
         # Catalog scripts carry no extension (ADR-0109), so match them by path.
         files: '(\.(py|pyi|ipynb)|^\.agents/plugins/[^/]+/(skills/[^/]+/agent-code|bin)/[^/.]+)$'
@@ -69,7 +68,7 @@ repos:
       # sorts imports.
       - id: ruff
         name: ruff (legacy alias)
-        entry: uv run ruff check --force-exclude
+        entry: mise -E dev exec --locked -- uv run ruff check --force-exclude
         language: system
         # Catalog scripts carry no extension (ADR-0109), so match them by path.
         files: '(\.(py|pyi|ipynb)|^\.agents/plugins/[^/]+/(skills/[^/]+/agent-code|bin)/[^/.]+)$'
@@ -79,7 +78,7 @@ repos:
       # shellcheck cannot parse zsh; the macOS bootstrap is checked with `zsh -n`.
       - id: shellcheck
         name: shellcheck
-        entry: shellcheck
+        entry: mise -E dev exec --locked -- shellcheck
         language: system
         types: [shell]
         exclude: '^\.agents/plugins/agentdev/bin/macos-bootstrap\.zsh$'
@@ -90,7 +89,7 @@ repos:
       - id: gitleaks
         name: Detect hardcoded secrets
         entry: >-
-          bash -c 'if [ -n "${GITLEAKS_LOG_OPTS:-}" ]; then
+          mise -E dev exec --locked -- bash -c 'if [ -n "${GITLEAKS_LOG_OPTS:-}" ]; then
           exec gitleaks git --redact --verbose --log-opts="$GITLEAKS_LOG_OPTS";
           elif [ -n "${PRE_COMMIT_FROM_REF:-}" ] && [ -n "${PRE_COMMIT_TO_REF:-}" ]; then
           exec gitleaks git --redact --verbose
@@ -103,7 +102,7 @@ repos:
 
       - id: actionlint
         name: Lint GitHub Actions workflow files
-        entry: actionlint
+        entry: mise -E dev exec --locked -- actionlint
         language: system
         types: [yaml]
         files: '^\.github/workflows/'
@@ -112,7 +111,7 @@ repos:
       # .prettierignore still applies.
       - id: prettier
         name: prettier
-        entry: bunx prettier@3.10.1 --write --ignore-unknown
+        entry: mise -E dev exec --locked -- bunx prettier@3.10.1 --write --ignore-unknown
         language: system
         files: '\.(md|markdown|ya?ml|json|jsonc)$'
 
@@ -121,13 +120,13 @@ repos:
       # Node's V8 API, so Renovate uses native RegExp.
       - id: renovate-config-validator
         name: renovate-config-validator
-        entry: env RENOVATE_X_IGNORE_RE2=true bunx --package renovate@44.257.6 renovate-config-validator --no-global --strict
+        entry: mise -E dev exec --locked -- env RENOVATE_X_IGNORE_RE2=true bunx --package renovate@44.257.6 renovate-config-validator --no-global --strict
         language: system
         files: '^\.github/renovate\.json$'
 
       - id: zizmor
         name: zizmor
-        entry: zizmor
+        entry: mise -E dev exec --locked -- zizmor
         language: system
         files: '^\.github/(actions|workflows)/.*\.ya?ml$'
 
@@ -138,7 +137,7 @@ repos:
       # editing rather than the copy frozen into the image.
       - id: validate-agent-files
         name: validate-agent-files
-        entry: uv run validate_agent_files
+        entry: mise -E dev exec --locked -- uv run validate_agent_files
         language: system
         files: '\.agents/plugins/[^/]+/(skills/.*/SKILL\.md|agents/.*\.agent\.md)$'
         pass_filenames: true
@@ -148,7 +147,7 @@ repos:
       # plans directory rather than the staged subset, so it takes no filenames.
       - id: plan-checkboxes
         name: plan-checkboxes
-        entry: uv run pytest docs/knowledge/tests/test_plan_checkboxes.py
+        entry: mise -E dev exec --locked -- uv run pytest docs/knowledge/tests/test_plan_checkboxes.py
         language: system
         files: '^docs/knowledge/data/plans/.*\.md$'
         pass_filenames: false
@@ -156,7 +155,7 @@ repos:
       # See ADR-0113. A commit that ticks a plan task has a completion evidence block.
       - id: completion-evidence
         name: completion-evidence
-        entry: uv run scripts/completion-evidence.py check-message
+        entry: mise -E dev exec --locked -- uv run scripts/completion-evidence.py check-message
         language: system
         always_run: true
         stages: [commit-msg]
@@ -164,7 +163,7 @@ repos:
       # Ship records, archive placement, and link-free release pages.
       - id: ship-records
         name: ship-records
-        entry: uv run scripts/check-ship-records.py
+        entry: mise -E dev exec --locked -- uv run scripts/check-ship-records.py
         language: system
         files: '^docs/knowledge/data/(adr|archive|backlog|bugs|plans|releases)/.*\.md$'
         pass_filenames: true
@@ -172,7 +171,7 @@ repos:
       # Always runs: a code rename in any file can break an anchor in use. See ADR-0083.
       - id: check-anchors
         name: check-anchors
-        entry: uv run scripts/check-anchors.py
+        entry: mise -E dev exec --locked -- uv run scripts/check-anchors.py
         language: system
         always_run: true
         pass_filenames: false
@@ -181,7 +180,7 @@ repos:
       # ADR-0008.
       - id: banned-frontmatter-keys
         name: banned-frontmatter-keys
-        entry: uv run pytest docs/knowledge/tests/test_banned_frontmatter_keys.py
+        entry: mise -E dev exec --locked -- uv run pytest docs/knowledge/tests/test_banned_frontmatter_keys.py
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?docs/knowledge/data/.*\.md$'
         pass_filenames: false
@@ -189,7 +188,7 @@ repos:
       # Each plugin pins the exact agentdev-lib version; see ADR-0105.
       - id: sync-agentdev-lib-pins
         name: sync-agentdev-lib-pins
-        entry: uv run scripts/sync-agentdev-lib-pins.py
+        entry: mise -E dev exec --locked -- uv run scripts/sync-agentdev-lib-pins.py
         language: system
         files: '^(py_packages/agentdev_lib/pyproject\.toml|\.agents/plugins/[^/]+/pyproject\.toml)$'
         pass_filenames: false
@@ -197,7 +196,7 @@ repos:
       # Support files in docs/knowledge/ are links to the iwe-bootstrap scaffold copy.
       - id: link-knowledge-support
         name: link-knowledge-support
-        entry: uv run scripts/link-knowledge-support.py
+        entry: mise -E dev exec --locked -- uv run scripts/link-knowledge-support.py
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?docs/knowledge/'
         types: []
@@ -209,7 +208,7 @@ repos:
       # in docs/knowledge/ or .iwe, or in the scaffold copy that a link points to.
       - id: iwe-schema-validate
         name: iwe-schema-validate
-        entry: iwe schema validate
+        entry: mise -E dev exec --locked -- iwe schema validate
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?(docs/knowledge/.*\.md|\.iwe/.*)$'
         pass_filenames: false
@@ -219,7 +218,7 @@ repos:
       # staged-out for review and re-add, matching CI's no-op check.
       - id: iwe-normalize
         name: iwe-normalize
-        entry: bash -c 'iwe normalize && git diff --exit-code'
+        entry: mise -E dev exec --locked -- bash -c 'iwe normalize && git diff --exit-code'
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?(docs/knowledge/.*\.md|\.iwe/.*)$'
         pass_filenames: false

@@ -230,3 +230,6 @@ record](adr/0112-a-running-system-has-an-as-built-record.md)
 
 [The commit-msg hook alone checks completion
 evidence](adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
+
+[Pre-commit hooks run their mise tools through mise
+exec](adr/0114-hooks-run-mise-tools-through-mise-exec.md)

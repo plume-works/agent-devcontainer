@@ -312,7 +312,10 @@ jobs:
       - name: pre-commit run
         env:
           SKIP: no-commit-to-branch
-        run: uv run pre-commit run --all-files --show-diff-on-failure
+        # The hooks run their tools through `mise exec`, which reads only trusted config: ADR-0114.
+        run: |
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+          uv run pre-commit run --all-files --show-diff-on-failure
 
   devcontainer-acceptance:
     name: Dev Container runtime acceptance
