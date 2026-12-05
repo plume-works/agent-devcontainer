@@ -153,7 +153,7 @@ repos:
         files: '^docs/knowledge/data/plans/.*\.md$'
         pass_filenames: false
 
-      # See ADR-0093. A commit that ticks a plan task has a completion evidence block.
+      # See ADR-0113. A commit that ticks a plan task has a completion evidence block.
       - id: completion-evidence
         name: completion-evidence
         entry: uv run scripts/completion-evidence.py check-message

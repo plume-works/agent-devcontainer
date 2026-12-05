@@ -2,7 +2,7 @@
 Shape gate for plan checkboxes in `docs/knowledge/data/plans/`.
 
 A plan with `stage: done` has no unticked `- [ ]` task in its task section.
-The evidence of a ticked task is in the commit that ticks it: see ADR-0093.
+The evidence of a ticked task is in the commit that ticks it: see ADR-0113.
 """
 
 from __future__ import annotations
