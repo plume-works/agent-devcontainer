@@ -21,9 +21,9 @@ all.
 ## Why a shape gate cannot do it
 
 A shape gate matches checkbox lines, fences, and headings, and decides
-violations from structure alone. Narration has no such shape. It is
-ordinary prose in `## Context`, `## Approach`, or task rationale — the same
-constructs a legitimate plan uses for the same purpose.
+violations from structure alone. Narration has no such shape. It is ordinary
+prose in `## Context`, `## Approach`, or task rationale — the same constructs a
+legitimate plan uses for the same purpose.
 
 The measurable proxies do not survive contact:
 
@@ -49,7 +49,8 @@ trust, before writing a gate. Options worth evaluating:
 - An advisory LLM check in CI, reporting candidate passages for a human to
   judge, never blocking a merge.
 
-A gate that fires on healthy plans will be silenced. Report-only is the safer starting point.
+A gate that fires on healthy plans will be silenced. Report-only is the safer
+starting point.
 
 ## Why it is not urgent
 
