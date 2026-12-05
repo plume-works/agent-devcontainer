@@ -185,9 +185,6 @@ ignores](adr/0085-git-is-the-ignore-authority.md)
 [Both harnesses permit a subagent depth of 5 in the
 containers](adr/0091-subagent-nesting-depth-five.md)
 
-[The commit that ticks a plan task contains its
-evidence](adr/0093-completion-evidence-in-the-commit-message.md)
-
 [Code first, git history second, documents
 last](adr/0094-code-then-git-history-then-documents.md)
 

@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: superseded
 supersedes:
 - adr/0086-plan-ticks-need-evidence-lines
 ---

@@ -6,6 +6,8 @@ description: Remove the completion-evidence-push pre-push hook and its check-pus
 sources:
 - resource: scripts/completion-evidence.py
 - resource: .pre-commit-config.yaml
+stage: done
+completed: 2026-12-05
 ---
 
 # Drop the completion evidence push hook
@@ -55,7 +57,7 @@ the installed hook types, because other hooks run there.
 ## ADRs
 
 [The commit-msg hook alone checks completion
-evidence](../adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
+evidence](../../../adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
 
 ## Verification
 
