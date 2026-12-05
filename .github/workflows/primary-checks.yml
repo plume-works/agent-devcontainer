@@ -62,7 +62,7 @@ jobs:
     # The same digest as devcontainer-compose-pins.yml, so the hooks run the tools the
     # image installs.
     container:
-      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:dc3b7dd6578f94ef33b467825b0fdc39dd315d93da5a34e6e5868f8f44b7d1a7
+      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:e48e537c75be3f417ed30762bb7a645b48c5c2c8461f12f9946f833ac33acd55
     timeout-minutes: 30
     env:
       # checkout trusts the workspace only within its own step; the container user
@@ -96,7 +96,9 @@ jobs:
           TO_REF: ${{ steps.range.outputs.to_ref }}
           ALL_FILES: ${{ steps.range.outputs.all_files }}
           GITLEAKS_LOG_OPTS: ${{ steps.range.outputs.gitleaks_log_opts }}
+        # The hooks run their tools through `mise exec`, which reads only trusted config: ADR-0114.
         run: |
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
           if [[ "$ALL_FILES" == true ]]; then
             uv run pre-commit run --all-files --show-diff-on-failure
           else
