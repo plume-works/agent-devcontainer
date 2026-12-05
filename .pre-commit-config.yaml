@@ -1,6 +1,5 @@
-# Every hook runs its mise tools through `mise exec --locked` (see ADR-0114). A tool
-# beyond them has one version owner: uv.lock (`uv run`) or a `bunx <package>@<version>`
-# pin. No hook names a remote repository, so `pre-commit install-hooks` builds nothing.
+# Hooks run mise tools via `mise exec --locked` (ADR-0114), pinned further by uv.lock or
+# `bunx <package>@<version>`; no remote repository, so `install-hooks` builds nothing.
 # Hooks without `stages` stay out of the post-checkout stage, which only links `.venv`.
 default_stages: [pre-commit, pre-merge-commit, pre-push, manual]
 repos:
