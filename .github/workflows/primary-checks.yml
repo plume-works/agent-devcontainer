@@ -96,7 +96,7 @@ jobs:
           TO_REF: ${{ steps.range.outputs.to_ref }}
           ALL_FILES: ${{ steps.range.outputs.all_files }}
           GITLEAKS_LOG_OPTS: ${{ steps.range.outputs.gitleaks_log_opts }}
-        # The hooks run their tools through `mise exec`, which reads only trusted mise files.
+        # The hooks run their tools through `mise exec`, which reads only trusted config: ADR-0114.
         run: |
           export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
           if [[ "$ALL_FILES" == true ]]; then

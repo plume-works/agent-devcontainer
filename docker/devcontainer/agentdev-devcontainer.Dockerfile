@@ -49,6 +49,8 @@ RUN --mount=type=bind,source=scripts/install-toolchain,target=/tmp/toolchain/scr
  && DEBIAN_FRONTEND=noninteractive apt-get install -y "$deb"/virtualgl_*.deb \
  && rm -rf "$deb" /tmp/mise-cache /var/lib/apt/lists/* \
  && chmod -R a+rX /opt/mise
+# The hooks' `mise exec` resolves the tools this image installed: see ADR-0114.
+ENV MISE_DATA_DIR=/opt/mise
 
 # Bun runs these npm packages' Node scripts, so their commands work without Node.js.
 # renovate: datasource=npm depName=playwright

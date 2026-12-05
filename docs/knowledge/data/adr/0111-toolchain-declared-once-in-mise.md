@@ -40,8 +40,3 @@ commit, so no checksum is refreshed by hand.
   checkout around it.
 - VirtualGL is a package file, not a binary: the image installs it with apt from
   where mise downloaded it, and links nothing from it.
-- A pre-commit hook that runs a mise tool calls it through
-  `mise -E dev exec --locked`, so the hook runs the version the mise files pin
-  whether or not the tool is linked on `PATH`. mise reads only trusted
-  configuration, so CI's pre-commit jobs trust the checkout with
-  `MISE_TRUSTED_CONFIG_PATHS`.
