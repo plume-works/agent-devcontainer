@@ -51,7 +51,7 @@ jobs:
     # The same digest as devcontainer-compose-pins.yml; Renovate's agentdev-devcontainer
     # group moves every copy together.
     container:
-      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:74905ede201a6f62264159b3598e505a927e409d714d10fb31c41de5e24b9cce
+      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:e48e537c75be3f417ed30762bb7a645b48c5c2c8461f12f9946f833ac33acd55
     timeout-minutes: 60
     steps:
       - name: Checkout repository
