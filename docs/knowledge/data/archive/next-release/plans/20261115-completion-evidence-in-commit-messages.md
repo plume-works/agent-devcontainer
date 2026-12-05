@@ -275,7 +275,7 @@ request of this plan.
 ## ADRs
 
 [The commit that ticks a plan task contains its
-evidence](../../../adr/0093-completion-evidence-in-the-commit-message.md)
+evidence](../adr/0093-completion-evidence-in-the-commit-message.md)
 
 ## Verification
 

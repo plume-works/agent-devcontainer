@@ -89,18 +89,6 @@ class Repository:
             check=False,
         )
 
-    def check_push(self, from_ref: str) -> subprocess.CompletedProcess[str]:
-        """Run `check-push` on the range from `from_ref` to `HEAD`, as pre-commit gives it."""
-        env = {**self.env(), 'PRE_COMMIT_FROM_REF': from_ref, 'PRE_COMMIT_TO_REF': 'HEAD'}
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), 'check-push'],
-            cwd=self.root,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-
     def check(self, message: str) -> subprocess.CompletedProcess[str]:
         """Run `check-message` on a message file."""
         message_file = self.root / '.git' / 'COMMIT_EDITMSG'
@@ -274,70 +262,3 @@ def test_show_prints_each_tick(repo: Repository, scratch: Path) -> None:
     first = output.index(f'ticks {PLAN}: First task.')
     second = output.index(f'ticks {PLAN}: Second task.')
     assert first < output.index('First evidence.') < second < output.index('Second evidence.')
-
-
-def test_push_tick_without_block_fails(repo: Repository) -> None:
-    """A pushed commit that ticks a plan task with no block stops the push."""
-    base = repo.git('rev-parse', 'HEAD')
-    repo.tick('First task.')
-    repo.commit('Do the first task\n')
-    commit = repo.git('rev-parse', '--short=12', 'HEAD')
-
-    result = repo.check_push(base)
-
-    assert result.returncode == 1
-    assert commit in result.stderr
-    assert f'{PLAN}: First task.' in result.stderr
-
-
-def test_push_amended_two_ticks_fail(repo: Repository) -> None:
-    """A pushed commit that an amend made with a second tick stops the push."""
-    base = repo.git('rev-parse', 'HEAD')
-    repo.tick('First task.')
-    repo.commit(f'Do the first task\n\n{BLOCK}')
-    repo.tick('Second task.')
-    repo.git('commit', '--quiet', '--amend', '--no-edit')
-
-    result = repo.check_push(base)
-
-    assert result.returncode == 1
-    assert f'{PLAN}: First task.' in result.stderr
-    assert f'{PLAN}: Second task.' in result.stderr
-
-
-def test_push_valid_range_passes(repo: Repository) -> None:
-    """Commits with one tick and a block each, and a merge commit, pass the push."""
-    base = repo.git('rev-parse', 'HEAD')
-    repo.git('switch', '--quiet', '-c', 'topic')
-    repo.tick('First task.')
-    repo.commit(f'Do the first task\n\n{BLOCK}')
-    repo.git('switch', '--quiet', 'main')
-    repo.tick('Third task.')
-    repo.commit(f'Do the third task\n\n{BLOCK}')
-    repo.git('switch', '--quiet', 'topic')
-    repo.git('merge', '--quiet', '--no-edit', 'main')
-    repo.tick('Second task.')
-    repo.commit(f'Do the second task\n\n{BLOCK}')
-
-    result = repo.check_push(base)
-
-    assert result.returncode == 0, result.stderr
-
-
-def test_push_merged_main_ticks_pass(repo: Repository, scratch: Path) -> None:
-    """A merge of a remote main that ticks two plan tasks in one commit passes the push."""
-    repo.git('init', '--quiet', '--bare', str(scratch / 'origin.git'))
-    repo.git('remote', 'add', 'origin', str(scratch / 'origin.git'))
-    repo.git('switch', '--quiet', '-c', 'topic')
-    repo.git('push', '--quiet', 'origin', 'main', 'topic')
-    pushed = repo.git('rev-parse', 'HEAD')
-    repo.git('switch', '--quiet', 'main')
-    repo.tick('First task.', 'Second task.')
-    repo.commit('Squash a pull request\n')
-    repo.git('push', '--quiet', 'origin', 'main')
-    repo.git('switch', '--quiet', 'topic')
-    repo.git('merge', '--quiet', '--no-ff', '--no-edit', 'origin/main')
-
-    result = repo.check_push(pushed)
-
-    assert result.returncode == 0, result.stderr
