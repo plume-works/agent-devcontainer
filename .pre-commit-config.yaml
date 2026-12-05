@@ -1,5 +1,5 @@
-# Every hook runs a tool with one version owner: uv.lock (`uv run`), the image's
-# dev_tools_pinned_tools binaries, or a `bunx <package>@<version>` pin. No hook
+# Every hook runs a tool with one version owner: uv.lock (`uv run`), the mise files
+# (`mise exec --locked`, see ADR-0111), or a `bunx <package>@<version>` pin. No hook
 # names a remote repository, so `pre-commit install-hooks` builds nothing.
 # Hooks without `stages` stay out of the post-checkout stage, which only links `.venv`.
 default_stages: [pre-commit, pre-merge-commit, pre-push, manual]
@@ -53,7 +53,7 @@ repos:
 
       - id: hadolint-docker
         name: Lint Dockerfiles
-        entry: hadolint
+        entry: mise -E dev exec --locked -- hadolint
         language: system
         types: [dockerfile]
 
@@ -79,7 +79,7 @@ repos:
       # shellcheck cannot parse zsh; the macOS bootstrap is checked with `zsh -n`.
       - id: shellcheck
         name: shellcheck
-        entry: shellcheck
+        entry: mise -E dev exec --locked -- shellcheck
         language: system
         types: [shell]
         exclude: '^\.agents/plugins/agentdev/bin/macos-bootstrap\.zsh$'
@@ -90,7 +90,7 @@ repos:
       - id: gitleaks
         name: Detect hardcoded secrets
         entry: >-
-          bash -c 'if [ -n "${GITLEAKS_LOG_OPTS:-}" ]; then
+          mise -E dev exec --locked -- bash -c 'if [ -n "${GITLEAKS_LOG_OPTS:-}" ]; then
           exec gitleaks git --redact --verbose --log-opts="$GITLEAKS_LOG_OPTS";
           elif [ -n "${PRE_COMMIT_FROM_REF:-}" ] && [ -n "${PRE_COMMIT_TO_REF:-}" ]; then
           exec gitleaks git --redact --verbose
@@ -103,7 +103,7 @@ repos:
 
       - id: actionlint
         name: Lint GitHub Actions workflow files
-        entry: actionlint
+        entry: mise -E dev exec --locked -- actionlint
         language: system
         types: [yaml]
         files: '^\.github/workflows/'
@@ -127,7 +127,7 @@ repos:
 
       - id: zizmor
         name: zizmor
-        entry: zizmor
+        entry: mise -E dev exec --locked -- zizmor
         language: system
         files: '^\.github/(actions|workflows)/.*\.ya?ml$'
 
@@ -209,7 +209,7 @@ repos:
       # in docs/knowledge/ or .iwe, or in the scaffold copy that a link points to.
       - id: iwe-schema-validate
         name: iwe-schema-validate
-        entry: iwe schema validate
+        entry: mise -E dev exec --locked -- iwe schema validate
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?(docs/knowledge/.*\.md|\.iwe/.*)$'
         pass_filenames: false
@@ -219,7 +219,7 @@ repos:
       # staged-out for review and re-add, matching CI's no-op check.
       - id: iwe-normalize
         name: iwe-normalize
-        entry: bash -c 'iwe normalize && git diff --exit-code'
+        entry: mise -E dev exec --locked -- bash -c 'iwe normalize && git diff --exit-code'
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?(docs/knowledge/.*\.md|\.iwe/.*)$'
         pass_filenames: false
