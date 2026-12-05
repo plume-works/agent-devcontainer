@@ -37,6 +37,7 @@ UV_STUB = """#!/usr/bin/env bash
 set -euo pipefail
 printf 'uv %s\\n' "$*" >> "$STUB_LOG"
 printf '%s\n' "${SKIP-<unset>}" >> "$STUB_LOG.skip"
+printf '%s\n' "${MISE_TRUSTED_CONFIG_PATHS-<unset>}" >> "$STUB_LOG.trusted"
 count_file="$STUB_LOG.precommit"
 count=$(( $(cat "$count_file" 2>/dev/null || echo 0) + 1 ))
 echo "$count" > "$count_file"
@@ -155,6 +156,16 @@ def test_nothing_changed_runs_nothing(repo: Path) -> None:
 def pre_commit_skips(root: Path) -> list[str]:
     """Return the SKIP value each pre-commit invocation saw."""
     return (root / 'stub.log.skip').read_text().splitlines()
+
+
+def test_pre_commit_trusts_the_clone_without_a_toolchain_change(repo: Path) -> None:
+    """The hooks' `mise exec` trusts the clone on every pass, whatever the bump changed."""
+    (repo / 'pins.yml').write_text('bumped\n')
+
+    code, _ = run(repo, STUB_PRECOMMIT_REWRITE=str(repo / 'gone.yml'))
+
+    assert code == 0
+    assert (repo / 'stub.log.trusted').read_text().splitlines() == [str(repo), str(repo)]
 
 
 def test_pre_commit_skips_the_default_branch_guard_on_every_pass(repo: Path) -> None:
