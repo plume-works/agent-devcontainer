@@ -55,6 +55,4 @@ if [[ -n "${AGENTDEV_EXTRA_CA_CERTS:-}" ]]; then
         exit 1
     fi
     cat "$AGENTDEV_EXTRA_CA_CERTS" > "$extra_ca"
-elif [[ -n "${NODE_EXTRA_CA_CERTS:-}" && -r "$NODE_EXTRA_CA_CERTS" ]]; then
-    cat "$NODE_EXTRA_CA_CERTS" > "$extra_ca"
 fi

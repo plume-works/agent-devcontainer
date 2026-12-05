@@ -71,9 +71,6 @@ bridge](adr/0029-opencode-reads-catalog-through-bridge.md)
 [PID 1 runs the create phase, and the image label declares the lifecycle
 commands](adr/0031-pid1-runs-the-create-phase.md)
 
-[The wheel RECORD is the integrity record of the
-runtime](adr/0032-runtime-integrity-from-wheel-record.md)
-
 [On OpenCode v2, hooks apply the tool limits of a catalog
 agent](adr/0035-v2-tool-limits-in-hooks.md)
 
