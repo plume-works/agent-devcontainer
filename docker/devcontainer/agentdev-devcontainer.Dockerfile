@@ -115,11 +115,6 @@ RUN --mount=type=bind,source=.claude-plugin,target=/tmp/catalog/.claude-plugin \
  && chown -R root:root "$AGENTDEV_CATALOG_DIR" \
  && chmod -R u=rwX,go=rX "$AGENTDEV_CATALOG_DIR"
 
-# The gh wrapper takes the base image's gh path, so every caller, git's credential helper
-# included, goes through it; see ADR-0074.
-RUN mv /usr/local/bin/gh /usr/bin/gh
-COPY --chmod=0755 docker/devcontainer/gh /usr/local/bin/gh
-
 # COPY --chmod gives the parent directories it creates the file's mode, which no account
 # but root could then traverse, so every target directory exists first.
 RUN install -d -m 0755 /etc/docker /etc/fish/conf.d /etc/agentdev/hooks/created.d \
