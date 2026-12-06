@@ -107,7 +107,7 @@ GID to the host user's.
 | JavaScript  | Bun; Playwright and MCP Inspector run through `bun --bun`              |
 | Agents      | Claude Code, OpenCode, and MCP Inspector                               |
 | Quality     | Ruff, ShellCheck, Zizmor, Prettier, Hadolint, Gitleaks, and Actionlint |
-| GitHub      | Git, Git LFS, `gh`, and a transparent host-token wrapper               |
+| GitHub      | Git, Git LFS, and `gh`                                                 |
 | Containers  | Docker CE, Buildx, and Compose under systemd                           |
 | Desktop     | Xpra with its HTML5 client, VirtualGL, Mesa, and Xvfb                  |
 | Credentials | Shared agent authentication                                            |

@@ -158,9 +158,6 @@ UID/GID pair](adr/0070-claude-credentials-shared-other-state-per-instance.md)
 [A cloud session works on its host, not in a Dev
 Container](adr/0071-cloud-sessions-work-on-the-host.md)
 
-[Only the gh wrapper of the image authenticates
-gh](adr/0074-image-gh-wrapper-is-the-only-gh-shim.md)
-
 [OpenCode runs with full access, merged into its configuration at each
 start](adr/0076-opencode-full-access-merged-at-each-start.md)
 
