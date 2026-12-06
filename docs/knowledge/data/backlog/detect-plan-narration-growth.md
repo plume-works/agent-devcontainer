@@ -3,9 +3,8 @@ type: task
 created: 2026-08-24
 stage: pending
 priority: low
-description: Investigate whether a plan absorbing a working logbook can be detected mechanically, which the shape gate cannot do today because narration has no reliable shape.
+description: Investigate whether a plan absorbing a working logbook can be detected mechanically, which a shape gate cannot do because narration has no reliable shape.
 sources:
-- resource: docs/knowledge/tests/test_plan_checkboxes.py
 - resource: docs/knowledge/data/plans/20260817-no-logbooks-in-the-graph.md
 - resource: AGENTS.md
 rank: 2400
@@ -19,13 +18,12 @@ implement skill's `## Capturing`. Nothing enforces it. A plan that absorbs a
 running account of an in-flight investigation is caught by a reader, or not at
 all.
 
-## Why the existing gate cannot do it
+## Why a shape gate cannot do it
 
-`docs/knowledge/tests/test_plan_checkboxes.py` is a shape gate: it matches
-checkbox lines, indented `- **Evidence:**` children, fences, and headings, and
-decides violations from structure alone. Narration has no such shape. It is
-ordinary prose in `## Context`, `## Approach`, or task rationale — the same
-constructs a legitimate plan uses for the same purpose.
+A shape gate matches checkbox lines, fences, and headings, and decides
+violations from structure alone. Narration has no such shape. It is ordinary
+prose in `## Context`, `## Approach`, or task rationale — the same constructs a
+legitimate plan uses for the same purpose.
 
 The measurable proxies do not survive contact:
 
@@ -51,8 +49,8 @@ trust, before writing a gate. Options worth evaluating:
 - An advisory LLM check in CI, reporting candidate passages for a human to
   judge, never blocking a merge.
 
-A gate that fires on healthy plans will be silenced, taking the honest checks in
-the same file with it. Report-only is the safer starting point.
+A gate that fires on healthy plans will be silenced. Report-only is the safer
+starting point.
 
 ## Why it is not urgent
 

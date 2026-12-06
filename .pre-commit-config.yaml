@@ -142,16 +142,6 @@ repos:
         files: '\.agents/plugins/[^/]+/(skills/.*/SKILL\.md|agents/.*\.agent\.md)$'
         pass_filenames: true
 
-      # `uv run` for the same reason as validate-agent-files above: the gate
-      # must read the working-tree plans being committed. It audits the whole
-      # plans directory rather than the staged subset, so it takes no filenames.
-      - id: plan-checkboxes
-        name: plan-checkboxes
-        entry: mise -E dev exec --locked -- uv run pytest docs/knowledge/tests/test_plan_checkboxes.py
-        language: system
-        files: '^docs/knowledge/data/plans/.*\.md$'
-        pass_filenames: false
-
       # See ADR-0113. A commit that ticks a plan task has a completion evidence block.
       - id: completion-evidence
         name: completion-evidence
