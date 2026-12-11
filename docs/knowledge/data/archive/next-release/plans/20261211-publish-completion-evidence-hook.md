@@ -7,6 +7,8 @@ sources:
 - resource: scripts/completion-evidence.py
 - resource: .pre-commit-config.yaml
 - resource: .agents/plugins/agentdev-iwe/README.md
+stage: done
+completed: 2026-12-11
 ---
 
 # Publish the completion evidence hook from the plugin
@@ -34,9 +36,10 @@ plugin `README.md` tells a consuming repository how to add the hook, with a
 commit of `main` as its `rev`.
 
 The active plan [Put decisions in the git
-history](20261115-decisions-in-git-history.md) names the old path of the script.
-Task 4 replaces the path there. Assumption: that plan is not shipped when Task 4
-runs. If it is shipped, the path to replace is in `AGENTS.md#project-memory`.
+history](../../../plans/20261115-decisions-in-git-history.md) names the old path
+of the script. Task 4 replaces the path there. Assumption: that plan is not
+shipped when Task 4 runs. If it is shipped, the path to replace is in
+`AGENTS.md#project-memory`.
 
 ## Implementation Steps
 
@@ -128,12 +131,13 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
 ## ADRs
 
 [The plugin publishes the completion evidence hook as a pre-commit
-hook](../adr/0115-plugin-publishes-the-completion-evidence-hook.md)
+hook](../../../adr/0115-plugin-publishes-the-completion-evidence-hook.md)
 
 ## Depends on
 
-None. [Put decisions in the git history](20261115-decisions-in-git-history.md)
-is related: Task 4 edits it.
+None. [Put decisions in the git
+history](../../../plans/20261115-decisions-in-git-history.md) is related: Task 4
+edits it.
 
 ## Verification
 

@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 ---
 
 # The plugin publishes the completion evidence hook as a pre-commit hook
