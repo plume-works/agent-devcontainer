@@ -91,7 +91,7 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
   `rev`, the hook `completion-evidence`, and `commit-msg` in
   `default_install_hook_types`. The section says that the hook needs `uv` on
   `PATH`.
-- [ ] `uv run validate_agent_files --recommend . --require-marketplace claude`
+- [x] `uv run validate_agent_files --recommend . --require-marketplace claude`
   passes.
 
 ### Task 4: Replace the old path in the plan that names it
