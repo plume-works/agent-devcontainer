@@ -55,7 +55,7 @@ directory with the `plugin_tmp_path` fixture: it imports nothing from
 
 - [x] `uv run pytest .agents/plugins/agentdev-iwe/tests/test_completion_evidence.py`
   passes.
-- [ ] `scripts/completion-evidence.py` and
+- [x] `scripts/completion-evidence.py` and
   `scripts/tests/test_completion_evidence.py` do not exist.
 - [ ] `uv run pre-commit run completion-evidence --hook-stage commit-msg --commit-msg-filename "$(git rev-parse --git-path COMMIT_EDITMSG)"`
   runs `.agents/plugins/agentdev-iwe/bin/completion-evidence check-message` and
