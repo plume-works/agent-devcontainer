@@ -179,3 +179,24 @@ The `rg` command prints nothing.
 - `docs/knowledge/data/plans/20261115-decisions-in-git-history.md#approach` ›
   "`.agents/plugins/agentdev-iwe/bin/completion-evidence show`" — the path that
   Task 4 writes.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-11.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship —
+  data/plans/20261211-publish-completion-evidence-hook, at commit
+  `66c4f58db693bdc3ce0c176e527834c1ba16df2e`
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  `data/adr/0115-plugin-publishes-the-completion-evidence-hook`
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — not applicable: the plan superseded no ADR
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-11
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  `data/archive/next-release/plans/20261211-publish-completion-evidence-hook`
