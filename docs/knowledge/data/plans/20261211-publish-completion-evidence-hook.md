@@ -101,7 +101,7 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
 
 - [x] `## Approach` and Task 2 of that plan name
   `.agents/plugins/agentdev-iwe/bin/completion-evidence show`.
-- [ ] `rg -n 'scripts/completion-evidence' docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
+- [x] `rg -n 'scripts/completion-evidence' docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
   prints nothing.
 
 ## Acceptance
