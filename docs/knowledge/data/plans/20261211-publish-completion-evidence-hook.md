@@ -79,7 +79,7 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
 `commit-msg` hook there with `pre-commit install`. Both repositories are under
 `plugin_tmp_path`, and `PRE_COMMIT_HOME` is a directory there too.
 
-- [ ] `uv run pytest .agents/plugins/agentdev-iwe/tests/test_published_hook.py`
+- [x] `uv run pytest .agents/plugins/agentdev-iwe/tests/test_published_hook.py`
   passes.
 
 ### Task 3: Tell a consuming repository how to add the hook

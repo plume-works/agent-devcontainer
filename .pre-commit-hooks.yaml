@@ -1,0 +1,8 @@
+# The hooks that this repository publishes for other repositories: see ADR-0115.
+- id: completion-evidence
+  name: completion-evidence
+  description: A commit that ticks a plan task has a completion evidence block.
+  entry: .agents/plugins/agentdev-iwe/bin/completion-evidence check-message
+  language: script
+  always_run: true
+  stages: [commit-msg]
