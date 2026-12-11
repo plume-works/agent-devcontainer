@@ -53,7 +53,7 @@ test finds the script through the `plugin_root` fixture and makes its scratch
 directory with the `plugin_tmp_path` fixture: it imports nothing from
 `scripts/tests/`.
 
-- [ ] `uv run pytest .agents/plugins/agentdev-iwe/tests/test_completion_evidence.py`
+- [x] `uv run pytest .agents/plugins/agentdev-iwe/tests/test_completion_evidence.py`
   passes.
 - [ ] `scripts/completion-evidence.py` and
   `scripts/tests/test_completion_evidence.py` do not exist.
@@ -157,11 +157,12 @@ The `rg` command prints nothing.
 
 ## Key references
 
-- `scripts/completion-evidence.py@check_message` — the check that the hook runs.
-- `scripts/completion-evidence.py@show` — the subcommand that the related plan
-  names.
-- `scripts/tests/test_completion_evidence.py@Repository` — the fixture
-  repository of the test that moves.
+- `.agents/plugins/agentdev-iwe/bin/completion-evidence@check_message` — the
+  check that the hook runs.
+- `.agents/plugins/agentdev-iwe/bin/completion-evidence@show` — the subcommand
+  that the related plan names.
+- `.agents/plugins/agentdev-iwe/tests/test_completion_evidence.py@Repository` —
+  the fixture repository of the moved test.
 - `.agents/plugins/agentdev-iwe/tests/conftest.py@plugin_root` and
   `.agents/plugins/agentdev-iwe/tests/conftest.py@plugin_tmp_path` — the
   fixtures that the moved test and the new test use.

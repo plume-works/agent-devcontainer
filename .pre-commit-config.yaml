@@ -145,7 +145,7 @@ repos:
       # See ADR-0113. A commit that ticks a plan task has a completion evidence block.
       - id: completion-evidence
         name: completion-evidence
-        entry: mise -E dev exec --locked -- uv run scripts/completion-evidence.py check-message
+        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/completion-evidence check-message
         language: system
         always_run: true
         stages: [commit-msg]
