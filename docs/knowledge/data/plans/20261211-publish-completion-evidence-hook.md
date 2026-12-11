@@ -86,7 +86,7 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
 
 **Files:** Modify: `.agents/plugins/agentdev-iwe/README.md`
 
-- [ ] `README.md` has a section that gives the `.pre-commit-config.yaml` entry
+- [x] `README.md` has a section that gives the `.pre-commit-config.yaml` entry
   for a consuming repository: this repository as `repo`, a commit of `main` as
   `rev`, the hook `completion-evidence`, and `commit-msg` in
   `default_install_hook_types`. The section says that the hook needs `uv` on
