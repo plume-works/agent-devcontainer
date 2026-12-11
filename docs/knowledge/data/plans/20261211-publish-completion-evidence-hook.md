@@ -54,7 +54,8 @@ directory with the `plugin_tmp_path` fixture: it imports nothing from
 `scripts/tests/`.
 
 - [ ] `uv run pytest .agents/plugins/agentdev-iwe/tests/test_completion_evidence.py`
-  passes, and `scripts/completion-evidence.py` and
+  passes.
+- [ ] `scripts/completion-evidence.py` and
   `scripts/tests/test_completion_evidence.py` do not exist.
 - [ ] `uv run pre-commit run completion-evidence --hook-stage commit-msg --commit-msg-filename .git/COMMIT_EDITMSG`
   runs `.agents/plugins/agentdev-iwe/bin/completion-evidence check-message` and
@@ -99,8 +100,8 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
 `docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
 
 - [ ] `## Approach` and Task 2 of that plan name
-  `.agents/plugins/agentdev-iwe/bin/completion-evidence show`, and
-  `rg -n 'scripts/completion-evidence' docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
+  `.agents/plugins/agentdev-iwe/bin/completion-evidence show`.
+- [ ] `rg -n 'scripts/completion-evidence' docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
   prints nothing.
 
 ## Acceptance
