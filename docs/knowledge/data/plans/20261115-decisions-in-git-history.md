@@ -39,10 +39,10 @@ that ADR.
 This plan adds to `AGENTS.md#project-memory` a sequence of places in which to
 find an answer: the code, then the git history, then a document. In the git
 history, the order is `git log` and `git blame`, then the squash commit body,
-then the commits of the pull request with `scripts/completion-evidence.py show`.
-A document is the last source, and an agent must not accept it as always
-correct. This order replaces the line that names `docs/knowledge/data/` as the
-correct source.
+then the commits of the pull request with
+`.agents/plugins/agentdev-iwe/bin/completion-evidence show`. A document is the
+last source, and an agent must not accept it as always correct. This order
+replaces the line that names `docs/knowledge/data/` as the correct source.
 
 Step 5 of `/agentdev:pr-gen-description` says that a pull request body refers to
 the data that a different document holds, and does not repeat it. This plan adds
@@ -66,9 +66,10 @@ to that rule an exception for a decision that an ADR also states.
 **Files:** Modify: `AGENTS.md`
 
 - [ ] `AGENTS.md#project-memory` gives the order: the code, then the git
-  history, then a document, and it names `scripts/completion-evidence.py show`.
-  `AGENTS.md` does not contain the line "treat `docs/knowledge/data/` as the
-  source of truth for project state and decisions".
+  history, then a document, and it names
+  `.agents/plugins/agentdev-iwe/bin/completion-evidence show`. `AGENTS.md` does
+  not contain the line "treat `docs/knowledge/data/` as the source of truth for
+  project state and decisions".
 
 ### Task 3: Permit a decision in the pull request body
 

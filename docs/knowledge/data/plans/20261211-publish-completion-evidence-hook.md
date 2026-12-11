@@ -99,7 +99,7 @@ commit as `rev`, and the hook `completion-evidence`, and installs the
 **Files:** Modify:
 `docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
 
-- [ ] `## Approach` and Task 2 of that plan name
+- [x] `## Approach` and Task 2 of that plan name
   `.agents/plugins/agentdev-iwe/bin/completion-evidence show`.
 - [ ] `rg -n 'scripts/completion-evidence' docs/knowledge/data/plans/20261115-decisions-in-git-history.md`
   prints nothing.
@@ -173,4 +173,5 @@ The `rg` command prints nothing.
 - `.agents/plugins/agentdev-iwe/pyproject.toml#project.dependencies` — the uv
   project in which the script runs.
 - `docs/knowledge/data/plans/20261115-decisions-in-git-history.md#approach` ›
-  "`scripts/completion-evidence.py show`" — the path that Task 4 replaces.
+  "`.agents/plugins/agentdev-iwe/bin/completion-evidence show`" — the path that
+  Task 4 writes.
