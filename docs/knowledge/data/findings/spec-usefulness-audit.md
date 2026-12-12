@@ -15,7 +15,7 @@ sources:
 ## Question
 
 [Shrink the knowledge base to an issue tracker and decision
-records](../archive/next-release/backlog/shrink-knowledge-base-to-issues-and-adrs.md)
+records](../archive/4.0.0/backlog/shrink-knowledge-base-to-issues-and-adrs.md)
 proposes deleting `data/spec/` and keeping source code with its tests as the
 only statement of behaviour, a registry of decision records for the reasons, and
 a glossary for project terms. What would that lose, and what has to exist before
@@ -385,5 +385,5 @@ which is the repository owner's proposal, on four conditions it makes concrete:
 The 16 undelivered guarantees are defects or wording to settle whether or not
 the specs go. This finding closes when a plan for [Shrink the knowledge base to
 an issue tracker and decision
-records](../archive/next-release/backlog/shrink-knowledge-base-to-issues-and-adrs.md)
+records](../archive/4.0.0/backlog/shrink-knowledge-base-to-issues-and-adrs.md)
 exists, or when the repository owner decides to keep the specs.

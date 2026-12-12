@@ -13,7 +13,7 @@ sources:
 ## Context
 
 [Plan tasks evidence and ADRs as git
-history](../archive/next-release/backlog/plan-evidence-and-decisions-in-git-history.md)
+history](../archive/4.0.0/backlog/plan-evidence-and-decisions-in-git-history.md)
 asks for the git history as the permanent record of decisions. The user gives
 the reason: a document becomes incorrect when no person keeps it correct. The
 specs that the graph removed are an example: the code did not agree with 4 of
@@ -111,7 +111,7 @@ last](../adr/0094-code-then-git-history-then-documents.md)
 ## Depends on
 
 [Put task evidence in the commit
-message](../archive/next-release/plans/20261115-completion-evidence-in-commit-messages.md)
+message](../archive/4.0.0/plans/20261115-completion-evidence-in-commit-messages.md)
 
 ## Verification
 
