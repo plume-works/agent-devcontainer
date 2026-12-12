@@ -6,11 +6,10 @@ stage: accepted
 # A running system has an as-built record
 
 The architecture notes mixed decisions, behaviour, findings, and procedures, and
-nothing kept them current, so [the single-home
-plan](../archive/4.0.0/plans/20261112-knowledge-base-single-home.md) retired the
-type. That left no home for the state of a running system that no tracked file
-gives: configuration that was made by hand, or that a device or an external
-account holds. An as-built record holds that state, and
+nothing kept them current, so the single-home plan retired the type. That left
+no home for the state of a running system that no tracked file gives:
+configuration that was made by hand, or that a device or an external account
+holds. An as-built record holds that state, and
 `docs/knowledge/schema/as-built.md` admits a statement only when it is true of
 the running system today, no tracked file states it, and it is not a choice
 between alternatives. Each fact outside the repository ends with where to read
