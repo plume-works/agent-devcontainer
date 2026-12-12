@@ -1,10 +1,9 @@
-"""Run the published `completion-evidence` hook from a consuming fixture repository."""
+"""Run the published `completion-evidence` hook with `pre-commit try-repo` in a fixture."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -21,83 +20,63 @@ IDENTITY = (
 )  # fmt: skip
 
 
-def run(root: Path, home: Path, *command: str) -> subprocess.CompletedProcess[str]:
-    """Run a command in a fixture repository, with the pre-commit cache under the scratch."""
+def run(root: Path, *command: str) -> subprocess.CompletedProcess[str]:
+    """Run a command in the consuming repository, with temporary files under the scratch."""
     env = {k: v for k, v in os.environ.items() if k not in GIT_VARIABLES}
     return subprocess.run(
         command,
         cwd=root,
-        env={**env, 'PRE_COMMIT_HOME': str(home)},
+        # `try-repo` keeps its clone and its pre-commit cache in a temporary directory.
+        env={**env, 'TMPDIR': str(root.parent)},
         capture_output=True,
         text=True,
         check=False,
     )
 
 
-def git(root: Path, home: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
-    """Run Git in a fixture repository with a fixed identity."""
-    return run(root, home, 'git', *IDENTITY, *arguments)
-
-
 @pytest.fixture
-def consumer(plugin_root: Path, plugin_tmp_path: Path) -> tuple[Path, Path]:
-    """
-    Return a consuming repository with a ticked plan task staged, and its pre-commit cache.
-
-    Its `commit-msg` hook is the hook that a scratch publisher repository publishes.
-    """
-    home = plugin_tmp_path / 'pre-commit-home'
-    publisher = plugin_tmp_path / 'publisher'
-    plugin = publisher / plugin_root.relative_to(plugin_root.parents[2])
-    shutil.copytree(
-        plugin_root / 'bin', plugin / 'bin', ignore=shutil.ignore_patterns('__pycache__')
-    )
-    shutil.copy(plugin_root / 'pyproject.toml', plugin)
-    shutil.copy(plugin_root.parents[2] / '.pre-commit-hooks.yaml', publisher)
-    assert git(publisher, home, 'init', '--quiet', '--initial-branch=main').returncode == 0
-    git(publisher, home, 'add', '--all')
-    assert git(publisher, home, 'commit', '--quiet', '-m', 'Publish').returncode == 0
-    revision = git(publisher, home, 'rev-parse', 'HEAD').stdout.strip()
-
+def consumer(plugin_tmp_path: Path) -> Path:
+    """Return a consuming repository with a ticked plan task staged."""
     root = plugin_tmp_path / 'consumer'
     (root / PLAN).parent.mkdir(parents=True)
     (root / PLAN).write_text(PLAN_TEXT)
-    (root / '.pre-commit-config.yaml').write_text(
-        'default_install_hook_types: [commit-msg]\n'
-        'repos:\n'
-        f'  - repo: {publisher}\n'
-        f'    rev: {revision}\n'
-        '    hooks:\n'
-        '      - id: completion-evidence\n'
-    )
-    assert git(root, home, 'init', '--quiet', '--initial-branch=main').returncode == 0
-    git(root, home, 'add', '--all')
-    assert git(root, home, 'commit', '--quiet', '-m', 'Add the plan').returncode == 0
-    installed = run(root, home, sys.executable, '-m', 'pre_commit', 'install')
-    assert installed.returncode == 0, installed.stderr
+    assert run(root, 'git', 'init', '--quiet', '--initial-branch=main').returncode == 0
+    run(root, 'git', 'add', '--all')
+    committed = run(root, 'git', *IDENTITY, 'commit', '--quiet', '-m', 'Add the plan')
+    assert committed.returncode == 0, committed.stderr
     (root / PLAN).write_text(PLAN_TEXT.replace('- [ ]', '- [x]'))
-    git(root, home, 'add', PLAN)
-    return root, home
+    run(root, 'git', 'add', PLAN)
+    return root
 
 
-def test_published_hook_refuses_a_tick_without_evidence(consumer: tuple[Path, Path]) -> None:
-    """A commit that ticks a plan task with no block fails, and the output names the task."""
-    root, home = consumer
+def try_published_hook(
+    consumer: Path, plugin_root: Path, message: str
+) -> subprocess.CompletedProcess[str]:
+    """Run the hook that this repository publishes on a commit message in the consumer."""
+    message_file = consumer.parent / 'COMMIT_EDITMSG'
+    message_file.write_text(message)
+    return run(
+        consumer, sys.executable, '-m', 'pre_commit', 'try-repo',
+        str(plugin_root.parents[2]), 'completion-evidence',
+        '--hook-stage', 'commit-msg', '--commit-msg-filename', str(message_file),
+    )  # fmt: skip
 
-    result = git(root, home, 'commit', '--quiet', '-m', 'Do the first task')
+
+def test_published_hook_refuses_a_tick_without_evidence(consumer: Path, plugin_root: Path) -> None:
+    """A message with no block for a ticked plan task fails, and the output names the task."""
+    result = try_published_hook(consumer, plugin_root, 'Do the first task\n')
 
     assert result.returncode != 0
     assert f'{PLAN}: First task.' in result.stdout + result.stderr
 
 
-def test_published_hook_accepts_a_tick_with_evidence(consumer: tuple[Path, Path]) -> None:
-    """A commit that ticks one plan task with a block succeeds."""
-    root, home = consumer
-
-    result = git(
-        root, home, 'commit', '--quiet', '-m',
+def test_published_hook_accepts_a_tick_with_evidence(consumer: Path, plugin_root: Path) -> None:
+    """A message with a block for the one ticked plan task passes."""
+    result = try_published_hook(
+        consumer, plugin_root,
         'Do the first task\n\n---\ncompletion evidence:\n`pytest` passed.\n',
     )  # fmt: skip
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert git(root, home, 'log', '--format=%s', '-1').stdout.strip() == 'Do the first task'
+    assert 'completion-evidence' in result.stdout
+    assert 'Passed' in result.stdout
