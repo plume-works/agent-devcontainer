@@ -12,12 +12,11 @@ sources:
 
 ## Context
 
-[Plan tasks evidence and ADRs as git
-history](../archive/next-release/backlog/plan-evidence-and-decisions-in-git-history.md)
-asks for the git history as the permanent record of decisions. The user gives
-the reason: a document becomes incorrect when no person keeps it correct. The
-specs that the graph removed are an example: the code did not agree with 4 of
-their 189 reasons ([ADR-0002](../adr/0002-decisions-are-adrs-in-the-graph.md)).
+"Plan tasks evidence and ADRs as git history" asks for the git history as the
+permanent record of decisions. The user gives the reason: a document becomes
+incorrect when no person keeps it correct. The specs that the graph removed are
+an example: the code did not agree with 4 of their 189 reasons
+([ADR-0002](../adr/0002-decisions-are-adrs-in-the-graph.md)).
 
 The squash merge writes the pull request body as the commit message
 (`squash_merge_commit_message: PR_BODY`). As a result, a decision in the body
@@ -110,8 +109,7 @@ last](../adr/0094-code-then-git-history-then-documents.md)
 
 ## Depends on
 
-[Put task evidence in the commit
-message](../archive/next-release/plans/20261115-completion-evidence-in-commit-messages.md)
+"Put task evidence in the commit message"
 
 ## Verification
 

@@ -7,7 +7,6 @@ sources:
 - resource: scripts/run-root-tests
 - resource: scripts/tests/conftest.py
 - resource: .github/workflows/ci.yml
-- resource: docs/knowledge/data/findings/spec-usefulness-audit.md
 ---
 
 # Bug: the root-test launcher guard against unmarked tests cannot operate
