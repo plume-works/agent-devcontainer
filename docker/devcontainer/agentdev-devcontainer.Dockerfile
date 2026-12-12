@@ -55,7 +55,7 @@ ENV MISE_SHARED_INSTALL_DIRS=/opt/mise/installs
 
 # Bun runs these npm packages' Node scripts, so their commands work without Node.js.
 # renovate: datasource=npm depName=playwright
-ARG PLAYWRIGHT_VERSION=1.65.1
+ARG PLAYWRIGHT_VERSION=1.65.2
 # renovate: datasource=npm depName=@modelcontextprotocol/inspector
 ARG MCP_INSPECTOR_VERSION=2.16.0
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
