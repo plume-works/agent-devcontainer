@@ -44,3 +44,24 @@ and enable both plugins:
 
 Run `/agentdev-iwe:iwe-bootstrap` in a repository with no `docs/knowledge/` yet,
 then `/agentdev-iwe:iwe-setup`.
+
+## Checking completion evidence
+
+The workflow needs a completion evidence block in the message of each commit
+that ticks a plan task. The `completion-evidence` hook refuses a commit that
+ticks a plan task with no block, or that ticks more than one. It is published as
+a [pre-commit](https://pre-commit.com/) hook. Add it to the
+`.pre-commit-config.yaml` of your repository, with a commit of `main` as `rev`:
+
+```yaml
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/plume-works/agent-devcontainer
+    rev: <commit of main>
+    hooks:
+      - id: completion-evidence
+```
+
+Then run `pre-commit install`. The hook runs at the `commit-msg` stage, which
+`pre-commit install` installs only when `default_install_hook_types` lists it.
+The hook needs `uv` on `PATH`.
