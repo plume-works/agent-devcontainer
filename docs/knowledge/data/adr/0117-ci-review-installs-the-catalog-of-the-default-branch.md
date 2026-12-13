@@ -11,22 +11,26 @@ A pull request that changes `pr-review` must not be reviewed by its own version:
 a skill that grades its own rules finds only the cases those rules create. So
 the review does not run the catalog of the checkout under review.
 `.github/actions/run-claude-responder/action.yml` clones the default branch of
-this repository and installs the catalog of that clone at user scope with
-`agentdev-runtime catalog install`. The image stages no catalog. The checkout
-under review declares the same marketplace name as a directory source in
-`.claude/settings.json`, so the action keeps the `extraKnownMarketplaces`
-entries of the user settings when it merges the settings layers. With the entry
-of the checkout in the user settings, Claude Code loads the catalog of the
-checkout. A changed skill reviews pull requests from the merge that puts it on
-the default branch.
+this repository and installs the catalog of that clone with
+`agentdev-runtime catalog install`, at local scope. The image stages no catalog.
+The checkout under review declares the same marketplace name as the directory
+`.` in `.claude/settings.json`. The local settings of the checkout win over that
+declaration, in Claude Code and in the settings merge of the action, so the
+review loads the clone. A changed skill reviews pull requests from the merge
+that puts it on the default branch.
 
 ## Considered Options
 
+- An install at user scope. Rejected: the settings merge of the action puts the
+  declaration of the checkout over the entry of the user settings, so the merge
+  would need a rule for marketplace entries.
 - The catalog staged in the image, as ADR-0100 decided. Rejected: the image then
   carries a catalog, an `agentdev-lib` wheel, and their tests for one CI job.
 - This repository as a GitHub marketplace source. Rejected: a plugin script then
   fetches `agentdev-lib` from PyPI, which is behind the default branch from the
-  merge of a version bump until its release. A clone runs its own copy.
+  merge of a version bump until its release. A clone runs its own copy. The
+  settings merge of the action also joins a GitHub entry with the directory
+  entry of the checkout into an entry that Claude Code ignores.
 - A commit pin that Renovate moves. Rejected: one more Renovate rule, and a pull
   request for each move.
 - The catalog of the pull request. Rejected for the reason in the first

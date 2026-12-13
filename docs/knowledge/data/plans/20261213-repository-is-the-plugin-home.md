@@ -455,8 +455,8 @@ pull request builds.
 - The catalog that the image stages under `/opt/agentdev`, and the review job
   that runs it. [Install the review catalog from the default
   branch](20261213-review-catalog-from-the-default-branch.md) covers them.
-- The Claude pre-approval and the install of the enabled plugins in the create
-  phase (ADR-0096).
+- The Claude pre-approval in the create phase.
+- The install of the enabled plugins in the create phase (ADR-0096).
 - `data/guides/worktree-hooks`: Remote Control still starts worktree sessions in
   a checkout of this repository through the worktree hooks.
 - An install path for OpenCode outside the Dev Container of this repository.

@@ -2,7 +2,7 @@
 type: plan
 created: 2026-12-13
 release: internal
-description: Make the review action install the catalog from a clone of the default branch, keep the marketplace entries of the user settings in its settings merge, and remove the catalog and the agentdev-lib wheel that the image stages.
+description: Make the review action install the catalog from a clone of the default branch at local scope, and remove the catalog and the agentdev-lib wheel that the image stages.
 sources:
 - resource: .github/actions/run-claude-responder/action.yml
 - resource: py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py
@@ -23,10 +23,10 @@ image serves only this repository
 ([ADR-0116](../adr/0116-image-serves-only-this-repository.md)), so the staged
 copy is a part of the image that one CI job uses.
 
-The `Merge Claude settings` step of the review action merges the project
-settings over the user settings. The checkout declares the marketplace
-`agent-devcontainer` as the directory `.`, so the merged entry names the
-checkout, and Claude Code then moves the marketplace to the checkout.
+The checkout under review declares the marketplace `agent-devcontainer` as the
+directory `.` in `.claude/settings.json`. The `Merge Claude settings` step of
+the review action merges the user settings, then the project settings, then the
+local settings of the checkout, and a later layer wins.
 
 [Switch this repository's AI review to
 quill-as-a-service](20261122-switch-agentdev-review-to-quill.md) removes the
@@ -35,10 +35,16 @@ review job. Until it ships, the job needs a catalog.
 ## Approach
 
 The review action clones the default branch and installs the catalog of the
-clone at user scope with `agentdev-runtime catalog install`, which removes an
-earlier registration of the same marketplace name first. The step gives the same
-result on an image with a staged catalog and on an image without one. The
-settings merge keeps the `extraKnownMarketplaces` entries of the user settings.
+clone with `agentdev-runtime catalog install`, at its default local scope. The
+command removes an earlier registration of the same marketplace name first, so
+the step works on an image with a staged catalog and on an image without one.
+The install writes the entry of the clone to the local settings of the checkout,
+which win over the declaration of the checkout in Claude Code and in the
+settings merge of the action. The merge does not change. The clone is a
+directory source, as the declaration of the checkout is, so the merge of the two
+entries gives one valid entry. A GitHub source merged with the declaration of
+the checkout gives an entry that Claude Code ignores.
+
 Then the image and the create phase stop staging and installing a catalog.
 [ADR-0117](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 records the decision.
@@ -51,19 +57,11 @@ records the decision.
 
 - [ ] A step after the lifecycle commands clones the default branch of
   `GITHUB_REPOSITORY`, at depth 1, to a directory under `RUNNER_TEMP`, and runs
-  `agentdev-runtime catalog install <clone> --claude-scope user`.
+  `agentdev-runtime catalog install <clone>` in the checkout under review.
 - [ ] The comments of the lifecycle step and of the new step name ADR-0117 and
   no catalog of the image.
 
-### Task 2: Keep the marketplace entries of the user settings in the merge
-
-**Files:** Modify: `.github/actions/run-claude-responder/action.yml`
-
-- [ ] The JSON that the `Merge Claude settings` step writes has, for each
-  marketplace name in the `extraKnownMarketplaces` of the user settings, the
-  entry of the user settings.
-
-### Task 3: Prove the wiring of the action on a scratch branch
+### Task 2: Prove the wiring of the action on a scratch branch
 
 **Closed by:** a run of `.github/workflows/ai-responder.yml` on a scratch branch
 whose copy of the action replaces the `Claude Responder` step with a step that
@@ -77,7 +75,7 @@ after the run.
   default branch.
 - [ ] The run shows the `update-branch` script of the clone exit 0.
 
-### Task 4: Stop staging the catalog in the image
+### Task 3: Stop staging the catalog in the image
 
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
 `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py`,
@@ -103,7 +101,7 @@ after the run.
   gives, and no other image test reads `AGENTDEV_CATALOG_DIR` or expects
   `agentdev` in the installed plugins of a checkout that has no catalog.
 
-### Task 5: Describe the catalog without the staged copy
+### Task 4: Describe the catalog without the staged copy
 
 **Files:** Modify: `README.md`, `docs/knowledge/data/product.md`,
 `.agents/plugins/agentdev/README.md`
@@ -120,7 +118,7 @@ after the run.
   phase of the Dev Container of this repository registers the OpenCode bridge of
   the checkout, and names no bridge that the image stages.
 
-### Task 6: Observe a review on an image without the staged catalog
+### Task 5: Observe a review on an image without the staged catalog
 
 **Closed by:** the first pull request that `ai-responder.yml` reviews after
 Renovate moves the image pin of `.github/workflows/ai-responder.yml` to an image
@@ -139,14 +137,9 @@ built from this change.
   skill of the catalog
 - **THEN** the review session loads `agentdev` and `agentdev-iwe` from the clone
   of the default branch, as that branch is when the job clones it, and not from
-  the checkout
-- **Checked at ship:** `.github/actions/run-claude-responder/action.yml`
-
-### Scenario: The settings merge keeps the marketplace entry of the user settings
-
-- **WHEN** the user settings and the settings of the checkout declare the
-  marketplace `agent-devcontainer` with different sources
-- **THEN** the merged settings carry the entry of the user settings
+  the checkout. On an image that stages a catalog, the install removes the
+  staged registration first, and Claude Code then deletes the plugin entries
+  from the working copy of `.claude/settings.json` in the checkout of the job
 - **Checked at ship:** `.github/actions/run-claude-responder/action.yml`
 
 ### Scenario: The create phase installs no catalog
@@ -210,8 +203,8 @@ pull request builds.
 
 ## Out of scope
 
-- The Claude pre-approval and the install of the enabled plugins in the create
-  phase (ADR-0096).
+- The Claude pre-approval in the create phase.
+- The install of the enabled plugins in the create phase (ADR-0096).
 - The catalog of each worktree (ADR-0057).
 - The removal of the review job, which the quill-as-a-service plan owns.
 - A pin of the review catalog to a commit.
@@ -221,12 +214,13 @@ pull request builds.
 - `.github/actions/run-claude-responder/action.yml › "name: Run devcontainer lifecycle commands"`
   — the create and start phases; the new step follows it.
 - `.github/actions/run-claude-responder/action.yml › "name: Merge Claude settings"`
-  — the `jq` merge of the settings layers.
+  — merges the user, project, and local settings in that order; it does not
+  change.
 - `py_packages/agentdev_runtime/agentdev_runtime/catalog.py@claude` — removes an
   earlier registration of the marketplace name, then adds the root and installs
   its plugins.
-- `py_packages/agentdev_runtime/agentdev_runtime/catalog.py@main` — the
-  `catalog install <root> --claude-scope user` command.
+- `py_packages/agentdev_runtime/agentdev_runtime/catalog.py@install` — the
+  `catalog install <root>` command installs at local scope by default.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@created` — the
   staged install.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@attached` — the
