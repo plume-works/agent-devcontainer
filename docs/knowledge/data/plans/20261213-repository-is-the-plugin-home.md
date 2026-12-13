@@ -474,8 +474,6 @@ pull request builds.
   the firewall call.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@main` — reads
   `ENABLE_FIREWALL` and locks egress down on an error.
-- `py_packages/agentdev_runtime/agentdev_runtime/health.py@OPTIONAL_USER_UNITS`
-  — the Xpra unit that `status` reports.
 - `py_packages/agentdev_runtime/agentdev_runtime/doctor.py@services` — the Xpra
   and firewall checks.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@created`,
@@ -488,9 +486,7 @@ pull request builds.
   the settings table.
 - `py_packages/agentdev_runtime/agentdev_runtime/settings.py@Settings.boolean` —
   its only callers read `AGENTDEV_SKIP_XPRA` and `ENABLE_FIREWALL`.
-- `.devcontainer/devcontainer.json#containerEnv.ENABLE_FIREWALL`,
-  `.devcontainer/devcontainer.json#forwardPorts`,
-  `.devcontainer/devcontainer.json#portsAttributes`.
+- `.devcontainer/devcontainer.json#containerEnv.ENABLE_FIREWALL`.
 - `.devcontainer/docker-compose.yml#services.devcontainer.hostname`.
 - `.devcontainer/devcontainer-init.sh` — the block under "Remote Control names
   its environment after this hostname."
