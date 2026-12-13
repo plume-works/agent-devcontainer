@@ -174,7 +174,7 @@ A helper that loses its last caller goes with that caller.
 
 **Files:** Modify: `docs/knowledge/data/product.md`
 
-- [ ] `## What is it` has this body, word for word:
+- [x] `## What is it` has this body, word for word:
 
   ``` markdown
   The home of the `agentdev` and `agentdev-iwe` plugins for Claude Code and
@@ -185,7 +185,7 @@ A helper that loses its last caller goes with that caller.
   plugins here needs. It is not a product for other projects.
   ```
 
-- [ ] `## Users` has this body, word for word:
+- [x] `## Users` has this body, word for word:
 
   ``` markdown
   Two audiences:
@@ -203,7 +203,7 @@ A helper that loses its last caller goes with that caller.
   come first.
   ```
 
-- [ ] `## Platforms` has this body:
+- [x] `## Platforms` has this body:
 
   ``` markdown
   - **Distribution**: the plugins, through this repository's Claude Code plugin
@@ -225,7 +225,7 @@ A helper that loses its last caller goes with that caller.
     editor; a non-container/bare-metal install path.
   ```
 
-- [ ] In `## Stack`, these four entries of **Key entry points** replace the
+- [x] In `## Stack`, these four entries of **Key entry points** replace the
   entries for `.agents/plugins/agentdev/`, the mise files, `.devcontainer/`, and
   `py_packages/agentdev_runtime/`:
 
@@ -244,7 +244,7 @@ A helper that loses its last caller goes with that caller.
       lifecycle commands. systemd supervises the services.
   ```
 
-- [ ] `## Constraints` has no entry for `agentdev-runtime firewall apply`.
+- [x] `## Constraints` has no entry for `agentdev-runtime firewall apply`.
 
 ### Task 7: Rewrite `README.md` for the plugin home
 
