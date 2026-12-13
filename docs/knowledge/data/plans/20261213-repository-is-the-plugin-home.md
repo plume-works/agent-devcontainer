@@ -487,7 +487,6 @@ pull request builds.
 - `scripts/tests/test_agentdev_devcontainer_image.py@assert_ready` — asserts the
   Xpra unit state.
 - `scripts/tests/test_devcontainer_init.py` — the tests of the init script.
-- `README.md#firewall-and-desktop`, `README.md#quick-start`,
-  `README.md#the-plugin-catalog`.
+- `README.md#the-plugin-catalog`.
 - `.agents/plugins/agentdev/README.md#installing-in-claude-code`,
   `.agents/plugins/agentdev-iwe/README.md#installing-in-claude-code`.
