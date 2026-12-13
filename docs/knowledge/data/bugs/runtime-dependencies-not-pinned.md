@@ -5,7 +5,6 @@ stage: pending
 severity: low
 sources:
 - resource: py_packages/agentdev_runtime/pyproject.toml
-- resource: docs/knowledge/data/findings/spec-usefulness-audit.md
 ---
 
 # Bug: the runtime package installs a dependency from a version range

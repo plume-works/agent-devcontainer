@@ -5,7 +5,6 @@ stage: pending
 severity: low
 sources:
 - resource: .agents/plugins/agentdev/skills/git-new-branch/agent-code/git-new-branch
-- resource: docs/knowledge/data/findings/spec-usefulness-audit.md
 ---
 
 # Bug: a git-new-branch hint puts the remote name into a command line without quotes

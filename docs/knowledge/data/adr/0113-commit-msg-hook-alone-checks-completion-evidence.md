@@ -38,7 +38,7 @@ Git command. The plan carries no `- **Evidence:**` line.
   task in a commit that already ticks one passes, and that commit carries two
   ticks and one block.
 - After the squash merge, the commits of a pull request with their blocks are
-  only at `refs/pull/<N>/head` on GitHub. `scripts/completion-evidence.py show`
-  reads them from there.
+  only at `refs/pull/<N>/head` on GitHub. The `show` subcommand of the
+  completion evidence script reads them from there.
 - The hook does not stop a commit that uses `--no-verify`. `show` then prints no
   evidence for its tick.

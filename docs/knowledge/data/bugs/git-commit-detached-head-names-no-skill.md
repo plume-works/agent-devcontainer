@@ -6,7 +6,6 @@ severity: low
 sources:
 - resource: .agents/plugins/agentdev/skills/git-commit/agent-code/git-commit
 - resource: .agents/plugins/agentdev/skills/git-commit/SKILL.md
-- resource: docs/knowledge/data/findings/spec-usefulness-audit.md
 ---
 
 # Bug: the git-commit skill's detached-`HEAD` refusal names no skill

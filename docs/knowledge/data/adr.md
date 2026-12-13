@@ -230,3 +230,6 @@ evidence](adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
 
 [Pre-commit hooks run their mise tools through mise
 exec](adr/0114-hooks-run-mise-tools-through-mise-exec.md)
+
+[The plugin publishes the completion evidence hook as a pre-commit
+hook](adr/0115-plugin-publishes-the-completion-evidence-hook.md)

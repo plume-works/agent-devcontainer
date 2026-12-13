@@ -15,3 +15,5 @@ stage: living
 [3.0.0](releases/3.0.0.md)
 
 [3.0.1](releases/3.0.1.md)
+
+[4.0.0](releases/4.0.0.md)

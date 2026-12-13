@@ -1,20 +1,14 @@
-"""Run scripts/completion-evidence.py against fixture repositories."""
+"""Run the `completion-evidence` script against fixture repositories."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from dataclasses import dataclass
 import os
 from pathlib import Path
-import shutil
 import subprocess
-import sys
-from uuid import uuid4
 
 import pytest
-from scratch import TMP_ROOT
 
-SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/completion-evidence.py'
 PLAN = 'docs/knowledge/data/plans/20260101-fixture.md'
 PLAN_TEXT = (
     '# Fixture\n\n## Implementation Steps\n\n'
@@ -35,6 +29,7 @@ class Repository:
     """A fixture repository with one plan."""
 
     root: Path
+    script: Path
 
     def env(self) -> dict[str, str]:
         """Return the environment with no inherited Git location."""
@@ -81,7 +76,7 @@ class Repository:
     def run(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         """Run the script in the repository."""
         return subprocess.run(
-            [sys.executable, str(SCRIPT), *arguments],
+            [str(self.script), *arguments],
             cwd=self.root,
             env=self.env(),
             capture_output=True,
@@ -97,30 +92,32 @@ class Repository:
 
 
 @pytest.fixture
-def scratch() -> Iterator[Path]:
-    """Give an empty directory under the scratch root of the tests."""
-    TMP_ROOT.mkdir(exist_ok=True)
-    root = TMP_ROOT / f'completion-evidence-{uuid4().hex}'
-    root.mkdir()
-    yield root
-    shutil.rmtree(root)
+def script(plugin_root: Path) -> Path:
+    """Return the script that the plugin ships."""
+    return plugin_root / 'bin' / 'completion-evidence'
 
 
 @pytest.fixture
-def hooks(scratch: Path) -> Path:
+def scratch(plugin_tmp_path: Path) -> Path:
+    """Give the empty scratch directory of the test."""
+    return plugin_tmp_path
+
+
+@pytest.fixture
+def hooks(scratch: Path, script: Path) -> Path:
     """Give a hooks directory whose `commit-msg` hook runs `check-message`."""
     directory = scratch / 'hooks'
     directory.mkdir()
     hook = directory / 'commit-msg'
-    hook.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{SCRIPT}" check-message "$1"\n')
+    hook.write_text(f'#!/bin/sh\nexec "{script}" check-message "$1"\n')
     hook.chmod(0o755)
     return directory
 
 
 @pytest.fixture
-def repo(scratch: Path) -> Repository:
+def repo(scratch: Path, script: Path) -> Repository:
     """Return a repository on `main` whose one commit adds a plan with open tasks."""
-    repository = Repository(scratch / 'work')
+    repository = Repository(scratch / 'work', script)
     repository.root.mkdir()
     repository.git('init', '--quiet', '--initial-branch=main')
     (repository.root / PLAN).parent.mkdir(parents=True)
