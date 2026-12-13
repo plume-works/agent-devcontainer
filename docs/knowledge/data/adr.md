@@ -233,3 +233,9 @@ exec](adr/0114-hooks-run-mise-tools-through-mise-exec.md)
 
 [The plugin publishes the completion evidence hook as a pre-commit
 hook](adr/0115-plugin-publishes-the-completion-evidence-hook.md)
+
+[The agentdev-devcontainer image serves only this
+repository](adr/0116-image-serves-only-this-repository.md)
+
+[The CI review installs the catalog of the default
+branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
