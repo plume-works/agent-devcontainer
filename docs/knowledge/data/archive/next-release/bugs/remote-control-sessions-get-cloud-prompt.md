@@ -1,6 +1,6 @@
 ---
 type: bug
-stage: pending
+stage: cancelled
 severity: medium
 description: Sessions spawned by `claude remote-control` on an agentdev container receive Claude Code's cloud-session instructions, which wrongly state that the session runs in Anthropic's cloud without `gh`, and those instructions override this repository's own workflow.
 sources:

@@ -322,14 +322,14 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
 `docs/knowledge/data/bugs.md`, `docs/knowledge/data/glossary.md`,
 `docs/user-stories/agent-containers.md`
 
-- [ ] `iwe delete` removed the two guides and the someday idea, and their hubs
+- [x] `iwe delete` removed the two guides and the someday idea, and their hubs
   hold no link to them.
-- [ ] The three bugs are at `stage: cancelled` in
+- [x] The three bugs are at `stage: cancelled` in
   `data/archive/next-release/bugs/`, moved with `iwe rename`, and `data/bugs.md`
   holds no link to them.
-- [ ] In `data/glossary.md`, **Root bootstrap** names no firewall, and the
+- [x] In `data/glossary.md`, **Root bootstrap** names no firewall, and the
   **Allowlist** entry is gone.
-- [ ] `docs/user-stories/agent-containers.md` keeps `## Developer of agentdev`
+- [x] `docs/user-stories/agent-containers.md` keeps `## Developer of agentdev`
   without the Coder story, and has no `## Agentdev user` and no `## Image tree`
   section.
 
