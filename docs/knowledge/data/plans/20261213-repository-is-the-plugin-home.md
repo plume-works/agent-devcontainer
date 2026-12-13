@@ -84,10 +84,10 @@ A helper that loses its last caller goes with that caller.
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
 `.github/workflows/ci.yml`
 
-- [ ] The Dockerfile installs no `playwright` and no
+- [x] The Dockerfile installs no `playwright` and no
   `@modelcontextprotocol/inspector`, sets no `PLAYWRIGHT_BROWSERS_PATH`, and
   carries no `PLAYWRIGHT_VERSION` or `MCP_INSPECTOR_VERSION` argument or label.
-- [ ] The `dev-container-ci` job runs no `playwright` command.
+- [x] The `dev-container-ci` job runs no `playwright` command.
 
 ### Task 3: Remove the egress firewall
 

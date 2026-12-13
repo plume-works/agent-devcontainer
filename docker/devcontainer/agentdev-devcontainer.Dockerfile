@@ -34,26 +34,6 @@ RUN --mount=type=bind,source=scripts/install-toolchain,target=/tmp/toolchain/scr
 # a version the image lacks under the user's own data dir: see ADR-0114.
 ENV MISE_SHARED_INSTALL_DIRS=/opt/mise/installs
 
-# Bun runs these npm packages' Node scripts, so their commands work without Node.js.
-# renovate: datasource=npm depName=playwright
-ARG PLAYWRIGHT_VERSION=1.65.2
-# renovate: datasource=npm depName=@modelcontextprotocol/inspector
-ARG MCP_INSPECTOR_VERSION=2.16.0
-ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-RUN BUN_INSTALL=/usr/local bun add --global --exact \
-      "playwright@${PLAYWRIGHT_VERSION}" "@modelcontextprotocol/inspector@${MCP_INSPECTOR_VERSION}" \
- && for bin in playwright mcp-inspector; do \
-      target=$(readlink -f "/usr/local/bin/$bin"); rm "/usr/local/bin/$bin"; \
-      printf '#!/bin/sh\nexec /usr/local/bin/bun --bun %s "$@"\n' "$target" > "/usr/local/bin/$bin"; \
-      chmod 0755 "/usr/local/bin/$bin"; \
-    done \
- && install -d -o root -g root -m 0755 /opt/playwright \
- && apt-get update --error-on=any \
- && playwright install --with-deps chromium \
- && chmod -R a+rwX /opt/playwright \
- && [ "$(playwright --version)" = "Version ${PLAYWRIGHT_VERSION}" ] \
- && rm -rf /var/lib/apt/lists/*
-
 # uv tools on the system interpreter, outside every home; the bind mounts are writable because
 # setuptools writes its egg-info beside the source.
 # A pin the build verifies: bump it with py_packages/validate_agent_files/pyproject.toml.
@@ -153,7 +133,6 @@ LABEL devcontainer.metadata='[{ \
 LABEL org.opencontainers.image.title="agentdev-devcontainer"
 LABEL org.opencontainers.image.description="Dev Container for agent-driven development on plume-works/devcontainer-base: the agentdev catalog, an opt-in egress firewall, and stable lifecycle commands."
 LABEL org.opencontainers.image.version.agentdev="$AGENTDEV_PLUGIN_VERSION"
-LABEL org.opencontainers.image.version.playwright="$PLAYWRIGHT_VERSION"
 LABEL org.opencontainers.image.version.validate-agent-files="$VALIDATE_AGENT_FILES_VERSION"
 
 HEALTHCHECK --interval=15s --timeout=10s --start-period=5m --retries=3 \
