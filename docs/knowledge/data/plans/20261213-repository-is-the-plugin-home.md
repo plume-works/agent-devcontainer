@@ -164,11 +164,11 @@ A helper that loses its last caller goes with that caller.
 `.devcontainer/devcontainer-init.sh`, `.devcontainer/docker-compose.yml`,
 `scripts/tests/test_devcontainer_init.py`
 
-- [ ] `.devcontainer/devcontainer-init.sh` writes no `CONTAINER_HOSTNAME` and
+- [x] `.devcontainer/devcontainer-init.sh` writes no `CONTAINER_HOSTNAME` and
   reads no `CODER_WORKSPACE_NAME`.
-- [ ] The `devcontainer` service of `.devcontainer/docker-compose.yml` has no
+- [x] The `devcontainer` service of `.devcontainer/docker-compose.yml` has no
   `hostname` key.
-- [ ] `test_the_init_script_writes_no_container_hostname` passes.
+- [x] `test_the_init_script_writes_no_container_hostname` passes.
 
 ### Task 6: Describe the plugin home in `product.md`
 
