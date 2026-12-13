@@ -10,13 +10,7 @@ so projects consume it by version instead of copying files around.
 
 ## Installing in Claude Code
 
-Working inside the `agentdev-devcontainer` image, there is no setup step:
-the image stages the catalog and installs every plugin it publishes at user
-scope once the container is created, without a clone or network access. It is an ordinary install, so updating
-it means updating the image, and a project that declares its own marketplace
-composes with it the usual way.
-
-Everywhere else, add to your repository's `.claude/settings.json` — strict JSON, so no comments
+Add to your repository's `.claude/settings.json` — strict JSON, so no comments
 and no trailing commas (unlike `devcontainer.json`):
 
 ```json
@@ -123,10 +117,8 @@ Every bundled script runs through `uv run`, so `uv` is required: on first use
 it installs the script's dependencies, including the `agentdev-lib` package from
 PyPI. Most skills shell out to tools rather than reimplementing them. Depending on
 which ones you use, you will also need `git`, an authenticated `gh` CLI, and
-Docker (for `devcontainer-sandbox`). The
-[devcontainer image](https://github.com/plume-works/agent-devcontainer) ships
-all of them preinstalled, but the plugin works in any environment that has the
-tools a given skill needs.
+Docker (for `devcontainer-sandbox`). The plugin works in any environment that
+has the tools a given skill needs.
 
 ## Tests
 

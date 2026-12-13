@@ -269,7 +269,7 @@ The maintainer approved this outline, word for word:
 The quill plan is [Switch this repository's AI review to
 quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
 
-- [ ] `README.md` starts with this text, before `## The plugin catalog`:
+- [x] `README.md` starts with this text, before `## The plugin catalog`:
 
   ``` markdown
   # agent-devcontainer
@@ -301,10 +301,10 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
   README also gives the pre-commit configuration for its hook.
   ```
 
-- [ ] The sections that follow are in the order and the state that the outline
+- [x] The sections that follow are in the order and the state that the outline
   gives. `## Development environment` holds the privileged-mode warning.
 
-- [ ] The `## Installing in Claude Code` section of each plugin README starts
+- [x] The `## Installing in Claude Code` section of each plugin README starts
   with the settings for a repository, with no paragraph about the
   `agentdev-devcontainer` image, and `## What it expects` of the `agentdev`
   README names no image that ships the tools.
