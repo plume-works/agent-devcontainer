@@ -18,7 +18,6 @@
 py_packages/agentdev_lib/tests
 !py_packages/validate_agent_files
 !py_packages/agentdev_runtime
-!.devcontainer/firewall-allowlist.txt
 **/__pycache__
 **/*.pyc
 **/.pytest_cache

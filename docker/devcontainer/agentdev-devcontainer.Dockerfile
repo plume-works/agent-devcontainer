@@ -5,11 +5,10 @@ FROM ghcr.io/plume-works/devcontainer-base:edge@sha256:6e8618e0b21d6739dac1a80db
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-# From the base image's dated Ubuntu archive snapshot. iptables and ipset serve the egress
-# firewall; fuse-overlayfs the nested engine.
+# From the base image's dated Ubuntu archive snapshot; fuse-overlayfs serves the nested engine.
 RUN apt-get update --error-on=any \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      bash-completion dirmngr ffmpeg fuse-overlayfs ipset iptables locales \
+      bash-completion dirmngr ffmpeg fuse-overlayfs locales \
       lsb-release openssh-client python3-argcomplete python3-pip \
       python3-setuptools python3-venv tzdata unzip wget xz-utils \
  && locale-gen en_US.UTF-8 \
@@ -84,7 +83,6 @@ RUN install -d -m 0755 /etc/docker /etc/fish/conf.d /etc/agentdev/hooks/created.
 COPY --chmod=0644 docker/devcontainer/daemon.json /etc/docker/daemon.json
 COPY --chmod=0644 docker/devcontainer/agentdev.fish /etc/fish/conf.d/agentdev.fish
 COPY --chmod=0644 docker/devcontainer/xdg-runtime.sh /etc/profile.d/agentdev-xdg-runtime.sh
-COPY --chmod=0644 .devcontainer/firewall-allowlist.txt /etc/agentdev/firewall-allowlist.txt
 # Ubuntu's skeleton .bashrc would shorten the system-wide history settings again.
 RUN --mount=type=bind,source=docker/devcontainer/shell.bashrc,target=/tmp/shell.bashrc \
     cat /tmp/shell.bashrc >> /etc/bash.bashrc \
@@ -131,7 +129,7 @@ LABEL devcontainer.metadata='[{ \
   "waitFor": "postStartCommand" \
 }]'
 LABEL org.opencontainers.image.title="agentdev-devcontainer"
-LABEL org.opencontainers.image.description="Dev Container for agent-driven development on plume-works/devcontainer-base: the agentdev catalog, an opt-in egress firewall, and stable lifecycle commands."
+LABEL org.opencontainers.image.description="Dev Container for agent-driven development on plume-works/devcontainer-base: the agentdev catalog and stable lifecycle commands."
 LABEL org.opencontainers.image.version.agentdev="$AGENTDEV_PLUGIN_VERSION"
 LABEL org.opencontainers.image.version.validate-agent-files="$VALIDATE_AGENT_FILES_VERSION"
 

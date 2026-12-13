@@ -7,9 +7,6 @@ from dataclasses import dataclass, field
 import os
 from pathlib import Path
 
-TRUE_WORDS = frozenset({'1', 'true', 'yes', 'on'})
-FALSE_WORDS = frozenset({'0', 'false', 'no', 'off', ''})
-
 
 @dataclass(frozen=True)
 class Derived:
@@ -143,13 +140,6 @@ VARIABLES: tuple[Variable, ...] = (
     # Lifecycle and services.
     Variable('AGENTDEV_READY_TIMEOUT', 'Seconds `postStartCommand` waits for ready.', '900'),
     Variable('AGENTDEV_HEALTH_TIMEOUT', 'Seconds each health-report check may run.', '30'),
-    # Firewall.
-    Variable('ENABLE_FIREWALL', '`true` applies the egress firewall.', 'false'),
-    Variable(
-        'FIREWALL_ALLOWLIST',
-        'Firewall allowlist; unset, a Dev Container reads its checkout copy when present.',
-        '/etc/agentdev/firewall-allowlist.txt',
-    ),
     # Workspace and project.
     Variable('AGENTDEV_CATALOG_DIR', 'Catalog to register instead of the checkout.'),
     Variable('AGENTDEV_SKIP_PRE_COMMIT', 'Non-empty skips pre-commit hook registration.'),
@@ -165,10 +155,9 @@ BY_NAME: Mapping[str, Variable] = {variable.name: variable for variable in VARIA
 
 @dataclass
 class Settings:
-    """Environment values resolved against their defaults, with every error kept."""
+    """Environment values resolved against their defaults."""
 
     environ: Mapping[str, str] = field(default_factory=lambda: dict(os.environ))
-    errors: list[str] = field(default_factory=list)
 
     @property
     def home(self) -> str:
@@ -190,17 +179,6 @@ class Settings:
 
     def path(self, name: str) -> Path:
         return Path(self.get(name))
-
-    def boolean(self, name: str) -> bool:
-        raw = self.get(name).strip().lower()
-        if raw in TRUE_WORDS:
-            return True
-        if raw not in FALSE_WORDS:
-            self.errors.append(
-                f'{name} must be 1, true, yes, on, 0, false, no, off, or empty; '
-                f'got {self.raw(name)!r}'
-            )
-        return False
 
     def get_default(self, name: str) -> str:
         """Return the default, ignoring the environment."""

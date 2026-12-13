@@ -40,8 +40,6 @@ from the code.
 | `AGENTDEV_SKIP_CLAUDE_PREAPPROVE` | empty                                         | Non-empty skips the Claude workspace pre-approval.                                  |
 | `AGENTDEV_READY_TIMEOUT`          | `900`                                         | Seconds `postStartCommand` waits for ready.                                         |
 | `AGENTDEV_HEALTH_TIMEOUT`         | `30`                                          | Seconds each health-report check may run.                                           |
-| `ENABLE_FIREWALL`                 | `false`                                       | `true` applies the egress firewall.                                                 |
-| `FIREWALL_ALLOWLIST`              | `/etc/agentdev/firewall-allowlist.txt`        | Firewall allowlist; unset, a Dev Container reads its checkout copy when present.    |
 | `AGENTDEV_CATALOG_DIR`            | empty                                         | Catalog to register instead of the checkout.                                        |
 | `AGENTDEV_SKIP_PRE_COMMIT`        | empty                                         | Non-empty skips pre-commit hook registration.                                       |
 | `AGENTDEV_VENV_ROOT`              | `/uv/venvs`                                   | Directory holding each checkout's uv environment, linked from its `.venv`.          |

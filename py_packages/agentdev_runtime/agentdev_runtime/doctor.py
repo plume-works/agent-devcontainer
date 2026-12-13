@@ -34,8 +34,6 @@ REQUIRED_TOOLS = (
 VERSION_ARGS = {'gitleaks': ('version',)}
 AI_TOOLS = ('claude', 'opencode')
 DETAIL_LIMIT = 160
-FALSE_WORDS = {'false', '0', 'no', 'off', ''}
-TRUE_WORDS = {'true', '1', 'yes', 'on'}
 
 
 @dataclass
@@ -113,7 +111,7 @@ def ai_tools(report: Report) -> None:
         report.check_command(tool, tool, '--version')
 
 
-def services(report: Report, firewall: str) -> None:
+def services(report: Report) -> None:
     print('== Services ==')
     report.check(
         'dockerd',
@@ -122,19 +120,6 @@ def services(report: Report, firewall: str) -> None:
         '--format',
         '{{.ServerVersion}} containers={{.Containers}} running={{.ContainersRunning}}',
     )
-    if firewall in TRUE_WORDS:
-        report.check(
-            'runtime firewall',
-            'bash',
-            '-c',
-            "sudo iptables -S OUTPUT | grep -Fq -- '--match-set allowed-domains dst'",
-        )
-    elif firewall in FALSE_WORDS:
-        report.result('runtime firewall', 'SKIP', 'disabled by configuration')
-    else:
-        report.result(
-            'runtime firewall', 'FAIL', 'ENABLE_FIREWALL must be true or a documented false value'
-        )
 
 
 def auth(report: Report, settings: env.Settings) -> None:
@@ -192,7 +177,7 @@ def main(argv: list[str]) -> int:
     runtime(report)
     toolchain(report)
     ai_tools(report)
-    services(report, settings.get('ENABLE_FIREWALL'))
+    services(report)
     auth(report, settings)
     network(report)
     print('== Summary ==')

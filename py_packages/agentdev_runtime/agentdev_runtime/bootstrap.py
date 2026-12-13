@@ -2,8 +2,7 @@
 Root bootstrap that ``agentdev-bootstrap.service`` runs before the Docker engine starts.
 
 It hands the container's environment to the image's systemd units, initializes the runtime
-account's storage, trusts the extra CA, and applies the firewall. The runtime never changes
-ownership recursively. See ADR-0070 and ADR-0107.
+account's storage, and trusts the extra CA. The runtime never changes ownership recursively. See ADR-0070 and ADR-0107.
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ import sys
 import time
 from typing import NoReturn
 
-from agentdev_runtime import firewall as egress, settings as env, trust
+from agentdev_runtime import settings as env, trust
 
 PREFIX = 'agentdev-runtime bootstrap'
 AGENTS = ('claude', 'opencode')
@@ -197,36 +196,15 @@ def run(settings: env.Settings, environment_file: Path = ENVIRONMENT_FILE) -> in
     prepare_storage(settings, account)
     install_extra_ca(settings)
     log(f'account {user} ({account.pw_uid}:{account.pw_gid}) ready')
-    return egress.apply(settings)
-
-
-def firewall_requested(environ: dict[str, str]) -> bool:
-    """Read ``ENABLE_FIREWALL`` as ``Settings.boolean`` does; refuse an unrecognized value."""
-    settings = env.Settings(environ=environ)
-    requested = settings.boolean('ENABLE_FIREWALL')
-    if settings.errors:
-        fail(settings.errors[0])
-    return requested
+    return 0
 
 
 def main(argv: list[str]) -> int:
     if argv:
         print('usage: agentdev-runtime bootstrap', file=sys.stderr)
         return 2
-    environ = container_environment()
-    # An unrecognized ENABLE_FIREWALL value locks egress down until it is fixed.
-    requested = True
     try:
-        requested = firewall_requested(environ)
-        # The firewall and the units read the exact word.
-        environ['ENABLE_FIREWALL'] = 'true' if requested else 'false'
-        return run(env.Settings(environ=environ))
+        return run(env.Settings(environ=container_environment()))
     except (BootstrapError, OSError) as error:
         print(f'{PREFIX}: {error}', file=sys.stderr, flush=True)
-        if requested:
-            egress.lock_down(egress.System())
         return 1
-    except BaseException:
-        if requested:
-            egress.lock_down(egress.System())
-        raise

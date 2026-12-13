@@ -46,23 +46,6 @@ def test_an_undeclared_variable_is_refused() -> None:
         Settings({}).get('AGENTDEV_NOT_A_SETTING')
 
 
-@pytest.mark.parametrize('raw', ['1', 'true', 'YES', 'on'])
-def test_boolean_true_words(raw: str) -> None:
-    settings = Settings({'ENABLE_FIREWALL': raw})
-    assert settings.boolean('ENABLE_FIREWALL') is True
-    assert settings.errors == []
-
-
-def test_boolean_rejects_other_words() -> None:
-    settings = Settings({'ENABLE_FIREWALL': 'maybe'})
-    assert settings.boolean('ENABLE_FIREWALL') is False
-    assert settings.errors and 'ENABLE_FIREWALL' in settings.errors[0]
-
-
-def test_the_firewall_default_is_off() -> None:
-    assert Settings({}).boolean('ENABLE_FIREWALL') is False
-
-
 def test_numeric_defaults_parse() -> None:
     for variable in VARIABLES:
         default = variable.default

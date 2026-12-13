@@ -31,12 +31,6 @@ def _catalog(argv: list[str]) -> int:
     return catalog.main(argv)
 
 
-def _firewall(argv: list[str]) -> int:
-    from agentdev_runtime import firewall
-
-    return firewall.main(argv)
-
-
 def _health(argv: list[str]) -> int:
     from agentdev_runtime import health
 
@@ -84,7 +78,6 @@ PASSTHROUGH: dict[str, tuple[Passthrough, str]] = {
     'git': (_git, 'git trust and HTTPS credentials for the checkout'),
     'bootstrap': (_bootstrap, 'the root bootstrap systemd runs before the Docker engine'),
     'catalog': (_catalog, 'register a catalog root with Claude Code and OpenCode'),
-    'firewall': (_firewall, 'apply the egress firewall when ENABLE_FIREWALL=true'),
     'health': (_health, 'readiness and the status of the systemd units'),
     'state': (_state, 'agent state: policy and pre-approval'),
 }

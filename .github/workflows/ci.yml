@@ -228,7 +228,6 @@ jobs:
             gitleaks version
             actionlint --version | head -n 1
             if command -v go; then echo 'unexpected Go toolchain on PATH' >&2; exit 1; fi
-            command -v iptables ipset
             command -v ssh ssh-keygen
 
             # The bundled validator must be the image's copy, not the project

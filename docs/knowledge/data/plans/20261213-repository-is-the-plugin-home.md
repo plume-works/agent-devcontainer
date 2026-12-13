@@ -107,21 +107,21 @@ A helper that loses its last caller goes with that caller.
 `scripts/tests/test_environment_health.py`, `.devcontainer/devcontainer.json`,
 `.dockerignore`, `.github/workflows/ci.yml`
 
-- [ ] The root bootstrap ends after it trusts the extra CA: `bootstrap.py`
+- [x] The root bootstrap ends after it trusts the extra CA: `bootstrap.py`
   imports no firewall module, reads no `ENABLE_FIREWALL`, and locks nothing down
   on an error.
-- [ ] `agentdev-runtime` has no `firewall` command, `settings.py` declares no
+- [x] `agentdev-runtime` has no `firewall` command, `settings.py` declares no
   `ENABLE_FIREWALL` or `FIREWALL_ALLOWLIST` variable, and
   `agentdev-runtime doctor` prints no `runtime firewall` line.
-- [ ] The Dockerfile installs no `ipset` and no `iptables` of its own, and
+- [x] The Dockerfile installs no `ipset` and no `iptables` of its own, and
   copies no allowlist. The nested engine keeps the `iptables` that the
   `docker-ce` package of the base image depends on.
-- [ ] `docker.service.d/agentdev.conf` still requires
+- [x] `docker.service.d/agentdev.conf` still requires
   `agentdev-bootstrap.service`, and its comment and the description of
   `agentdev-bootstrap.service` name no firewall.
-- [ ] `.devcontainer/devcontainer.json` sets no `ENABLE_FIREWALL`, and the
+- [x] `.devcontainer/devcontainer.json` sets no `ENABLE_FIREWALL`, and the
   `dev-container-ci` job checks for no `iptables` or `ipset`.
-- [ ] `test_the_bootstrap_runs_no_firewall_command` passes.
+- [x] `test_the_bootstrap_runs_no_firewall_command` passes.
 
 ### Task 4: Remove the extension points for other projects
 
