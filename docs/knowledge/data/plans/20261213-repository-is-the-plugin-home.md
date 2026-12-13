@@ -480,9 +480,6 @@ pull request builds.
   three `hooks.run` calls.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@main` — the
   `hooks` command.
-- `.devcontainer/docker-compose.yml#services.devcontainer.hostname`.
-- `.devcontainer/devcontainer-init.sh` — the block under "Remote Control names
-  its environment after this hostname."
 - `.github/workflows/ci.yml#jobs.dev-container-ci` — the smoke commands for
   `xpra`, `iptables ipset`, and `playwright`.
 - `.github/workflows/ci.yml#jobs.devcontainer-acceptance` — runs the image
