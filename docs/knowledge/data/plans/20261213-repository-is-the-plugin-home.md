@@ -484,9 +484,6 @@ pull request builds.
   `hooks` command.
 - `py_packages/agentdev_runtime/agentdev_runtime/settings.py@markdown_table` —
   the settings table.
-- `py_packages/agentdev_runtime/agentdev_runtime/settings.py@Settings.boolean` —
-  its only callers read `AGENTDEV_SKIP_XPRA` and `ENABLE_FIREWALL`.
-- `.devcontainer/devcontainer.json#containerEnv.ENABLE_FIREWALL`.
 - `.devcontainer/docker-compose.yml#services.devcontainer.hostname`.
 - `.devcontainer/devcontainer-init.sh` — the block under "Remote Control names
   its environment after this hostname."
