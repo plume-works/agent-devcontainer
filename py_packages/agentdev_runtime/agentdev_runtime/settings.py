@@ -141,7 +141,6 @@ VARIABLES: tuple[Variable, ...] = (
         'Non-empty skips the Claude workspace pre-approval.',
     ),
     # Lifecycle and services.
-    Variable('AGENTDEV_SKIP_XPRA', 'True leaves Xpra out.'),
     Variable('AGENTDEV_READY_TIMEOUT', 'Seconds `postStartCommand` waits for ready.', '900'),
     Variable('AGENTDEV_HEALTH_TIMEOUT', 'Seconds each health-report check may run.', '30'),
     # Firewall.
@@ -151,7 +150,6 @@ VARIABLES: tuple[Variable, ...] = (
         'Firewall allowlist; unset, a Dev Container reads its checkout copy when present.',
         '/etc/agentdev/firewall-allowlist.txt',
     ),
-    Variable('AGENTDEV_XPRA_PORT', 'Xpra port.', '14500'),
     # Workspace and project.
     Variable('AGENTDEV_CATALOG_DIR', 'Catalog to register instead of the checkout.'),
     Variable('AGENTDEV_SKIP_PRE_COMMIT', 'Non-empty skips pre-commit hook registration.'),
@@ -160,16 +158,6 @@ VARIABLES: tuple[Variable, ...] = (
         "Directory holding each checkout's uv environment, linked from its `.venv`.",
         '/uv/venvs',
     ),
-    # Xpra.
-    Variable('XPRA_HOST', 'Xpra bind address.', '127.0.0.1'),
-    Variable('XPRA_VIDEO_ENCODERS', 'Xpra video encoders.', 'x264,vpx'),
-    Variable(
-        'XPRA_LOG_FILE',
-        'Background Xpra log.',
-        Derived('$PWD/.tmp/xpra.log', lambda s: f'{os.getcwd()}/.tmp/xpra.log'),
-    ),
-    Variable('XPRA_PASSWORD', 'Xpra password; none when empty.'),
-    Variable('DISPLAY', 'X display Xpra serves.'),
 )
 
 BY_NAME: Mapping[str, Variable] = {variable.name: variable for variable in VARIABLES}

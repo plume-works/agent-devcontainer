@@ -64,20 +64,20 @@ A helper that loses its last caller goes with that caller.
 `.github/actions/run-claude-responder/action.yml`, `.github/workflows/ci.yml`,
 `.github/renovate.json`, `AGENTS.md`
 
-- [ ] The Dockerfile installs no Xpra package, no Mesa or Xvfb package, and no
+- [x] The Dockerfile installs no Xpra package, no Mesa or Xvfb package, and no
   VirtualGL; it copies and enables no `agentdev-xpra.service`, masks no Xpra
   unit, sets no `DISPLAY`, and exposes no port `14500`.
-- [ ] `agentdev-runtime` has no `xpra` command, and `settings.py` declares no
+- [x] `agentdev-runtime` has no `xpra` command, and `settings.py` declares no
   `AGENTDEV_SKIP_XPRA`, `AGENTDEV_XPRA_PORT`, `XPRA_*`, or `DISPLAY` variable.
-- [ ] `agentdev-runtime health status` prints the core units only, and
+- [x] `agentdev-runtime health status` prints the core units only, and
   `agentdev-runtime doctor` checks no `xpra` tool, port, or process.
-- [ ] `.devcontainer/devcontainer.json` has no `forwardPorts` and no
+- [x] `.devcontainer/devcontainer.json` has no `forwardPorts` and no
   `portsAttributes`.
-- [ ] The privileged-mode comment of `.devcontainer/docker-compose.yml`, the
+- [x] The privileged-mode comment of `.devcontainer/docker-compose.yml`, the
   environment of the review action, the smoke commands of the `dev-container-ci`
   job, and the mise rule of `.github/renovate.json` name no Xpra, no VirtualGL,
   and no `mise.image.toml`.
-- [ ] `AGENTS.md#tests` has no rule for a test that starts an X display.
+- [x] `AGENTS.md#tests` has no rule for a test that starts an X display.
 
 ### Task 2: Remove Playwright and the MCP Inspector
 

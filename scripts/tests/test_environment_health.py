@@ -28,7 +28,6 @@ def _run_health(
     fail_commands: frozenset[str] = frozenset(),
     firewall: str = 'false',
     health_timeout: str = '30',
-    processes_present: bool = True,
     sleep_commands: frozenset[str] = frozenset(),
     environ: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
@@ -54,9 +53,6 @@ esac
 case ",${{SLEEP_COMMANDS:-}}," in
   *",$command_name,"*) sleep 2 ;;
 esac
-if [[ "$command_name" == pgrep && "${{PROCESSES_PRESENT:-true}}" != true ]]; then
-  exit 1
-fi
 case "$command_name:$*" in
   "gh:auth status"*) printf '%s\\n' SHOULD_NOT_APPEAR ;;
   "git:config --get-all credential.https://github.com.helper") printf '%s\\n' 'helper-with-SECRET_VALUE' ;;
@@ -81,14 +77,12 @@ esac
         'iwe',
         'jq',
         'opencode',
-        'pgrep',
         'pre-commit',
         'python3',
         'ruff',
         'shellcheck',
         'sudo',
         'uv',
-        'xpra',
     }
     for command in commands:
         if command in missing:
@@ -103,7 +97,6 @@ esac
         'AGENTDEV_HEALTH_TIMEOUT': health_timeout,
         'HOME': str(home),
         'PATH': f'{fake_bin}:/usr/bin:/bin',
-        'PROCESSES_PRESENT': str(processes_present).lower(),
         'SLEEP_COMMANDS': ','.join(sorted(sleep_commands)),
         **(environ or {}),
     }
@@ -158,13 +151,6 @@ def test_missing_required_tool_fails_health_check(tmp_path: Path) -> None:
     assert 'Overall: FAIL' in result.stdout
 
 
-def test_absent_processes_fail_without_printing_command_lines(tmp_path: Path) -> None:
-    result = _run_health(tmp_path, processes_present=False)
-    assert result.returncode == 1
-    assert re.search(r'^xpra process\s+FAIL\b', result.stdout, re.MULTILINE)
-    assert 'pgrep -f' not in result.stdout
-
-
 def test_command_failure_sets_aggregate_failure(tmp_path: Path) -> None:
     result = _run_health(tmp_path, fail_commands=frozenset({'opencode'}))
     assert result.returncode == 1
@@ -186,7 +172,8 @@ def test_command_timeout_sets_aggregate_failure(tmp_path: Path) -> None:
 def test_a_complete_environment_is_healthy(tmp_path: Path) -> None:
     result = _run_health(tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert 'Overall: PASS' in result.stdout
+    assert not re.search(r'^xpra', result.stdout, re.MULTILINE)
+    assert result.stdout.rstrip().endswith('Overall: PASS')
 
 
 def test_documented_false_firewall_values_are_skipped(tmp_path: Path) -> None:

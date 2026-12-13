@@ -29,7 +29,6 @@ REQUIRED_TOOLS = (
     'gitleaks',
     'actionlint',
     'iwe',
-    'xpra',
 )
 # gitleaks prints its version through a subcommand; every other tool takes --version.
 VERSION_ARGS = {'gitleaks': ('version',)}
@@ -123,19 +122,6 @@ def services(report: Report, firewall: str) -> None:
         '--format',
         '{{.ServerVersion}} containers={{.Containers}} running={{.ContainersRunning}}',
     )
-    report.check(
-        'xpra http :14500',
-        'curl',
-        '-fsS',
-        '-o',
-        '/dev/null',
-        '-w',
-        '%{http_code}',
-        '--max-time',
-        '5',
-        'http://127.0.0.1:14500/',
-    )
-    report.check('xpra process', 'bash', '-c', "pgrep -f '[x]pra' >/dev/null")
     if firewall in TRUE_WORDS:
         report.check(
             'runtime firewall',

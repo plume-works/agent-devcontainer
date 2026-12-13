@@ -43,12 +43,6 @@ def _health(argv: list[str]) -> int:
     return health.main(argv)
 
 
-def _xpra(argv: list[str]) -> int:
-    from agentdev_runtime import xpra
-
-    return xpra.main(argv)
-
-
 def _git(argv: list[str]) -> int:
     from agentdev_runtime import git
 
@@ -93,7 +87,6 @@ PASSTHROUGH: dict[str, tuple[Passthrough, str]] = {
     'firewall': (_firewall, 'apply the egress firewall when ENABLE_FIREWALL=true'),
     'health': (_health, 'readiness and the status of the systemd units'),
     'state': (_state, 'agent state: policy and pre-approval'),
-    'xpra': (_xpra, 'the Xpra server with its HTML5 client'),
 }
 
 

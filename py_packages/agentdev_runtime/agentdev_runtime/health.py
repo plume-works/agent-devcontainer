@@ -11,9 +11,8 @@ from __future__ import annotations
 import subprocess
 import sys
 
-# Required for the editor to attach; Xpra is a convenience and only reported.
+# Required for the editor to attach.
 CORE_UNITS = ('agentdev-bootstrap.service', 'docker.service', 'agentdev-created.service')
-OPTIONAL_USER_UNITS = ('agentdev-xpra.service',)
 USAGE = 'usage: agentdev-runtime health ready|status'
 
 
@@ -30,10 +29,9 @@ def _run(command: list[str], timeout: float = 10) -> subprocess.CompletedProcess
         return None
 
 
-def unit_states(units: tuple[str, ...], user: bool = False) -> dict[str, str]:
+def unit_states(units: tuple[str, ...]) -> dict[str, str]:
     """Map each unit to its ``systemctl is-active`` word; ``unknown`` when systemd cannot say."""
-    scope = ['--user'] if user else []
-    result = _run(['systemctl', *scope, 'is-active', *units])
+    result = _run(['systemctl', 'is-active', *units])
     words = result.stdout.split() if result is not None else []
     if len(words) != len(units):
         return dict.fromkeys(units, 'unknown')
@@ -63,8 +61,6 @@ def status() -> int:
     states = unit_states(CORE_UNITS)
     for unit, state in states.items():
         print(f'{unit}: {state}')
-    for unit, state in unit_states(OPTIONAL_USER_UNITS, user=True).items():
-        print(f'{unit} (user): {state}')
     broken = [unit for unit, state in states.items() if state == 'failed']
     for unit in broken:
         print(f'  log: journalctl -u {unit} -b --no-pager')

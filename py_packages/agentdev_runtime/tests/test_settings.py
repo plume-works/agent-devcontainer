@@ -48,15 +48,15 @@ def test_an_undeclared_variable_is_refused() -> None:
 
 @pytest.mark.parametrize('raw', ['1', 'true', 'YES', 'on'])
 def test_boolean_true_words(raw: str) -> None:
-    settings = Settings({'AGENTDEV_SKIP_XPRA': raw})
-    assert settings.boolean('AGENTDEV_SKIP_XPRA') is True
+    settings = Settings({'ENABLE_FIREWALL': raw})
+    assert settings.boolean('ENABLE_FIREWALL') is True
     assert settings.errors == []
 
 
 def test_boolean_rejects_other_words() -> None:
-    settings = Settings({'AGENTDEV_SKIP_XPRA': 'maybe'})
-    assert settings.boolean('AGENTDEV_SKIP_XPRA') is False
-    assert settings.errors and 'AGENTDEV_SKIP_XPRA' in settings.errors[0]
+    settings = Settings({'ENABLE_FIREWALL': 'maybe'})
+    assert settings.boolean('ENABLE_FIREWALL') is False
+    assert settings.errors and 'ENABLE_FIREWALL' in settings.errors[0]
 
 
 def test_the_firewall_default_is_off() -> None:

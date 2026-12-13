@@ -32,14 +32,6 @@
     "MISE_TRUSTED_CONFIG_PATHS": "/workspaces"
   },
 
-  "forwardPorts": [14500],
-  "portsAttributes": {
-    // No requireLocalPort: the Ports panel can map Xpra to a different local port.
-    "14500": {
-      "label": "Xpra HTML5",
-      "onAutoForward": "silent"
-    }
-  },
   "mounts": [
     {
       // Sibling checkout opened as ../project by agent-devcontainer-and-project.code-workspace;
@@ -139,7 +131,6 @@
           "shellcheck",
           "venv",
           "virtualenv",
-          "xpra",
           "zizmor"
         ]
       }

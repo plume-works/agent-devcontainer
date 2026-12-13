@@ -9,8 +9,8 @@ services:
     # No `init` or `command`: the image's systemd is PID 1, runs the services, and reaps
     # every orphan.
 
-    # Nested Docker and the host GPU for Xpra/VirtualGL need privileged mode, which grants
-    # elevated host access: use it only in trusted environments.
+    # Nested Docker needs privileged mode, which grants elevated host access: use it only in
+    # trusted environments.
     privileged: true
 
     environment:
