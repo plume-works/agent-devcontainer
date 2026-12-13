@@ -142,20 +142,20 @@ A helper that loses its last caller goes with that caller.
 `scripts/tests/test_agentdev_devcontainer_image.py`,
 `.github/actions/run-claude-responder/action.yml`, `.github/workflows/ci.yml`
 
-- [ ] The lifecycle phases run no hook: `lifecycle.py` has no `hooks` command
+- [x] The lifecycle phases run no hook: `lifecycle.py` has no `hooks` command
   and no `hooks.run` call, and `settings.py` declares no `AGENTDEV_HOOKS_ROOT`.
-- [ ] The Dockerfile makes no `/etc/agentdev/hooks` directory, and its comments
+- [x] The Dockerfile makes no `/etc/agentdev/hooks` directory, and its comments
   name no consumer descriptor and no derived image.
-- [ ] `agentdev-runtime` has no `settings` command, `settings.py` has no
+- [x] `agentdev-runtime` has no `settings` command, `settings.py` has no
   `markdown_table`, and `py_packages/agentdev_runtime/README.md` has no
   `## Settings` section.
-- [ ] `scripts/tests/test_agentdev_devcontainer_image.py` has no test of a
+- [x] `scripts/tests/test_agentdev_devcontainer_image.py` has no test of a
   derived image, and the `devcontainer-acceptance` job's comment names no
   derived consumer.
-- [ ] The review action runs no `agentdev-runtime lifecycle hooks` command.
-- [ ] `test_a_removed_command_is_refused` and
+- [x] The review action runs no `agentdev-runtime lifecycle hooks` command.
+- [x] `test_a_removed_command_is_refused` and
   `test_the_hooks_command_is_refused` pass.
-- [ ] `test_the_image_carries_no_desktop_browser_firewall_or_hook_directory`
+- [x] `test_the_image_carries_no_desktop_browser_firewall_or_hook_directory`
   asserts each absence that its scenario gives.
 
 ### Task 5: Stop naming the container for Remote Control

@@ -77,9 +77,7 @@ RUN --mount=type=bind,source=.claude-plugin,target=/tmp/catalog/.claude-plugin \
 
 # COPY --chmod gives the parent directories it creates the file's mode, which no account
 # but root could then traverse, so every target directory exists first.
-RUN install -d -m 0755 /etc/docker /etc/fish/conf.d /etc/agentdev/hooks/created.d \
-      /etc/agentdev/hooks/started.d /etc/agentdev/hooks/attached.d \
-      /etc/systemd/system/docker.service.d
+RUN install -d -m 0755 /etc/docker /etc/fish/conf.d /etc/systemd/system/docker.service.d
 COPY --chmod=0644 docker/devcontainer/daemon.json /etc/docker/daemon.json
 COPY --chmod=0644 docker/devcontainer/agentdev.fish /etc/fish/conf.d/agentdev.fish
 COPY --chmod=0644 docker/devcontainer/xdg-runtime.sh /etc/profile.d/agentdev-xdg-runtime.sh
@@ -95,7 +93,7 @@ COPY --chmod=0644 docker/devcontainer/systemd/docker.service.d/agentdev.conf \
 RUN systemctl enable agentdev-bootstrap.service agentdev-created.service
 
 # Tools with their own root store read the system one, so an added CA reaches them all.
-# See ADR-0024. A consumer descriptor or a derived image can change the other defaults.
+# See ADR-0024.
 # Do not set UV_CACHE_DIR, UV_PYTHON_INSTALL_DIR, or PRE_COMMIT_HOME: their defaults are on the home volume.
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \

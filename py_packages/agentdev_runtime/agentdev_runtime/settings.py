@@ -10,7 +10,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class Derived:
-    """A default computed from other settings; ``text`` is how the README shows it."""
+    """A default computed from other settings; ``text`` describes it."""
 
     text: str
     compute: Callable[[Settings], str]
@@ -56,7 +56,6 @@ VARIABLES: tuple[Variable, ...] = (
         'Per-container lifecycle markers.',
         '/var/lib/agentdev/lifecycle',
     ),
-    Variable('AGENTDEV_HOOKS_ROOT', 'Derived-image lifecycle hook root.', '/etc/agentdev/hooks'),
     Variable(
         'AGENTDEV_EXTRA_CA_CERTS',
         'PEM bundle the bootstrap adds to the system trust store; absent or empty adds none.',
@@ -189,23 +188,3 @@ class Settings:
     def _known(name: str) -> None:
         if name not in BY_NAME:
             raise KeyError(f'{name} is not a declared agentdev-runtime setting')
-
-
-def _describe_default(default: Default) -> str:
-    if isinstance(default, Derived):
-        return default.text if ' ' in default.text else f'`{default.text}`'
-    return f'`{default}`' if default else 'empty'
-
-
-def markdown_table() -> str:
-    """Render the settings as the Markdown table the package README carries."""
-    rows = [
-        '| Variable | Default | Meaning |',
-        '| --- | --- | --- |',
-    ]
-    for variable in VARIABLES:
-        rows.append(
-            f'| `{variable.name}` | {_describe_default(variable.default)} '
-            f'| {variable.description} |'
-        )
-    return '\n'.join(rows)

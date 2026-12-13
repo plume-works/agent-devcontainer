@@ -1,11 +1,7 @@
 """The settings module: one default per variable."""
 
-from pathlib import Path
-
 from agentdev_runtime.settings import BY_NAME, Settings, VARIABLES
 import pytest
-
-README = Path(__file__).resolve().parents[1] / 'README.md'
 
 
 def test_every_variable_is_declared_once() -> None:
@@ -13,19 +9,14 @@ def test_every_variable_is_declared_once() -> None:
     assert len(names) == len(set(names))
 
 
-def test_the_readme_lists_every_variable() -> None:
-    text = README.read_text()
-    missing = [v.name for v in VARIABLES if f'| `{v.name}` ' not in text]
-    assert not missing
-
-
 def test_environment_wins_over_the_default() -> None:
-    assert Settings({'AGENTDEV_HOOKS_ROOT': '/x'}).get('AGENTDEV_HOOKS_ROOT') == '/x'
+    assert Settings({'AGENTDEV_LIFECYCLE_DIR': '/x'}).get('AGENTDEV_LIFECYCLE_DIR') == '/x'
 
 
 def test_an_empty_value_takes_the_default() -> None:
     assert (
-        Settings({'AGENTDEV_HOOKS_ROOT': ''}).get('AGENTDEV_HOOKS_ROOT') == '/etc/agentdev/hooks'
+        Settings({'AGENTDEV_LIFECYCLE_DIR': ''}).get('AGENTDEV_LIFECYCLE_DIR')
+        == '/var/lib/agentdev/lifecycle'
     )
 
 

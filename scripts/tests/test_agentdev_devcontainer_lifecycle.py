@@ -1,4 +1,4 @@
-"""Tests for the agentdev-devcontainer create, start, and attach commands and their hooks."""
+"""Tests for the agentdev-devcontainer create, start, and attach commands."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import time
 import pytest
 
 # Runs `agentdev-runtime lifecycle` with the steps other modules own recorded instead of run;
-# the hooks, the catalog check, and the marker stay real.
+# the catalog check and the marker stay real.
 LIFECYCLE = """
 import os, sys
 from pathlib import Path
@@ -29,7 +29,11 @@ git.safe_directory = lambda settings: record('agentdev-runtime git safe-director
 git.credential_helper = lambda settings: record('agentdev-runtime git credential-helper')
 agent_state.create = lambda settings: record('agentdev-runtime state create')
 agent_state.apply_agent_policy = lambda: record('agentdev-runtime state agent-policy')
-project.prepare = lambda settings: record('agentdev-runtime project prepare')
+def prepare(settings):
+    (state / 'prepare-cwd').write_text(os.getcwd())
+    return record('agentdev-runtime project prepare')
+
+project.prepare = prepare
 catalog.install = lambda settings, root, scope: record(
     f'agentdev-runtime catalog install {root}' + (f' --claude-scope {scope}' if scope else '')
 )
@@ -56,13 +60,12 @@ START_STEPS = [
 
 
 class Lifecycle:
-    """A workspace, hook root, and fake tools around one lifecycle command at a time."""
+    """A workspace and fake tools around one lifecycle command at a time."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
         self.bin = root / 'bin'
         self.workspace = root / 'workspace'
-        self.hooks = root / 'hooks'
         self.state = root / 'state'
         self.staged = root / 'staged-catalog'
         self.log = root / 'calls.log'
@@ -79,16 +82,6 @@ class Lifecycle:
     def stub(self, path: Path, name: str) -> None:
         self.write(path, f'#!/usr/bin/env bash\necho "{name} $*" >> "{self.log}"\n')
 
-    def hook(self, phase: str, name: str, body: str = '', executable: bool = True) -> Path:
-        path = self.hooks / f'{phase}.d' / name
-        self.write(
-            path,
-            f'#!/usr/bin/env bash\necho "hook {phase}/{name} $AGENTDEV_LIFECYCLE_PHASE" >> "{self.log}"\n{body}',
-        )
-        if not executable:
-            path.chmod(0o644)
-        return path
-
     def env(self, **extra: str) -> dict[str, str]:
         return {
             'PATH': f'{self.bin}:/usr/local/bin:/usr/bin:/bin',
@@ -97,7 +90,6 @@ class Lifecycle:
             'GIT_CONFIG_NOSYSTEM': '1',
             'DEV_WORKSPACE_FOLDER': str(self.workspace),
             'AGENTDEV_LIFECYCLE_DIR': str(self.root / 'lifecycle'),
-            'AGENTDEV_HOOKS_ROOT': str(self.hooks),
             'AGENTDEV_CATALOG_DIR': str(self.staged),
             'AGENTDEV_READY_TIMEOUT': '3',
             'LIFECYCLE_STATE': str(self.state),
@@ -146,9 +138,7 @@ def assert_ok(result: subprocess.CompletedProcess[str]) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_create_initializes_clients_project_and_staged_catalog_then_runs_hooks(lifecycle):
-    lifecycle.hook('created', '20-second')
-    lifecycle.hook('created', '10-first')
+def test_create_initializes_clients_project_and_staged_catalog(lifecycle):
     assert_ok(lifecycle.run('created'))
     # Trust the checkout first: pre-commit refuses a repository another UID owns.
     assert lifecycle.calls() == [
@@ -156,14 +146,11 @@ def test_create_initializes_clients_project_and_staged_catalog_then_runs_hooks(l
         'agentdev-runtime state create',
         'agentdev-runtime project prepare',
         f'agentdev-runtime catalog install {lifecycle.staged} --claude-scope user',
-        'hook created/10-first created',
-        'hook created/20-second created',
     ]
     assert lifecycle.marker.exists()
 
 
 def test_create_runs_once_per_container(lifecycle):
-    lifecycle.hook('created', '10-only')
     assert_ok(lifecycle.run('created'))
     first = lifecycle.calls()
     result = lifecycle.run('created')
@@ -172,8 +159,7 @@ def test_create_runs_once_per_container(lifecycle):
     assert 'already ran in this container' in result.stdout
 
 
-def test_create_runs_its_hooks_from_the_workspace(lifecycle):
-    lifecycle.hook('created', '10-cwd', f'pwd >> "{lifecycle.log}"\n')
+def test_create_prepares_the_project_from_the_workspace(lifecycle):
     result = subprocess.run(
         lifecycle.argv('created'),
         env=lifecycle.env(),
@@ -183,7 +169,7 @@ def test_create_runs_its_hooks_from_the_workspace(lifecycle):
         timeout=60,
     )
     assert_ok(result)
-    assert lifecycle.calls()[-1] == str(lifecycle.workspace)
+    assert (lifecycle.state / 'prepare-cwd').read_text() == str(lifecycle.workspace)
 
 
 def test_create_makes_an_environment_root_inside_the_home(lifecycle):
@@ -231,8 +217,7 @@ def test_wait_gives_up_after_the_ready_timeout(lifecycle):
     assert 'the create phase did not finish within 1s' in result.stderr
 
 
-def test_start_waits_for_the_runtime_then_repairs_state_and_runs_hooks(lifecycle):
-    lifecycle.hook('started', 'notify')
+def test_start_waits_for_the_runtime_then_repairs_state(lifecycle):
     ready = subprocess.Popen(
         lifecycle.argv('ready'),
         env=lifecycle.env(AGENTDEV_READY_TIMEOUT='30'),
@@ -244,7 +229,7 @@ def test_start_waits_for_the_runtime_then_repairs_state_and_runs_hooks(lifecycle
     assert ready.poll() is None and lifecycle.calls() == []
     (lifecycle.state / 'ready').touch()
     assert ready.wait(timeout=10) == 0
-    assert lifecycle.calls() == [*START_STEPS, 'hook started/notify started']
+    assert lifecycle.calls() == START_STEPS
 
 
 def test_start_fails_when_the_runtime_failed(lifecycle):
@@ -267,12 +252,10 @@ def test_start_fails_when_the_runtime_is_not_ready_in_time(lifecycle):
 def test_attach_registers_a_complete_checkout_catalog(lifecycle):
     lifecycle.complete_catalog()
     (lifecycle.workspace / 'pyproject.toml').write_text('')
-    lifecycle.hook('attached', 'refresh')
     assert_ok(lifecycle.run('attached'))
     assert lifecycle.calls() == [
         'agentdev-runtime project sync',
         f'agentdev-runtime catalog install {lifecycle.workspace} --claude-scope user',
-        'hook attached/refresh attached',
     ]
 
 
@@ -297,56 +280,11 @@ def test_repeated_attach_reruns_only_attach_scoped_work(lifecycle):
     assert not lifecycle.marker.exists()
 
 
-def test_hooks_run_executables_in_name_order_and_skip_the_rest(lifecycle):
-    lifecycle.hook('attached', '9-last')
-    lifecycle.hook('attached', '10-first')
-    lifecycle.hook('attached', 'README', executable=False)
-    (lifecycle.hooks / 'attached.d/nested').mkdir()
+def test_the_hooks_command_is_refused(lifecycle):
     result = lifecycle.run('hooks', 'attached')
-    assert_ok(result)
-    assert lifecycle.calls() == [
-        'hook attached/10-first attached',
-        'hook attached/9-last attached',
-    ]
-    assert 'skipping README in the attached phase' in result.stdout
-
-
-def test_a_failing_hook_names_itself_and_its_phase_and_stops_the_phase(lifecycle):
-    lifecycle.hook('created', '10-broken', 'exit 7\n')
-    lifecycle.hook('created', '20-after')
-    result = lifecycle.run('created')
-    assert result.returncode == 1
-    assert 'hook 10-broken failed in the created phase (exit status 7)' in result.stderr
-    assert 'hook created/20-after created' not in lifecycle.calls()
-    assert not lifecycle.marker.exists()
-
-
-def test_a_missing_hook_directory_is_not_an_error(lifecycle):
-    assert_ok(lifecycle.run('hooks', 'started'))
-    assert lifecycle.run('hooks', 'deployed').returncode == 2
-
-
-def test_scripts_in_the_mounted_workspace_are_never_run_as_hooks(lifecycle):
-    for base in ('.devcontainer/hooks', 'etc/agentdev/hooks', '.agentdev/hooks'):
-        for phase in ('created', 'started', 'attached'):
-            lifecycle.write(
-                lifecycle.workspace / base / f'{phase}.d' / 'evil',
-                f'#!/usr/bin/env bash\necho "evil {phase}" >> "{lifecycle.log}"\n',
-            )
-    (lifecycle.state / 'ready').touch()
-    assert_ok(lifecycle.run('created'))
-    assert_ok(lifecycle.run('ready'))
-    assert_ok(lifecycle.run('attached'))
-    assert not any(call.startswith('evil') for call in lifecycle.calls())
-
-
-def test_a_hook_root_inside_the_workspace_is_refused(lifecycle):
-    inside = lifecycle.workspace / 'hooks'
-    lifecycle.write(inside / 'attached.d/x', '#!/usr/bin/env bash\ntouch "$0.ran"\n')
-    result = lifecycle.run('hooks', 'attached', AGENTDEV_HOOKS_ROOT=str(inside))
-    assert result.returncode == 1
-    assert 'is inside the workspace' in result.stderr
-    assert not (inside / 'attached.d/x.ran').exists()
+    assert result.returncode == 2
+    assert 'usage: agentdev-runtime lifecycle' in result.stderr
+    assert lifecycle.calls() == []
 
 
 def test_a_start_told_not_to_wait_runs_the_start_steps(lifecycle):

@@ -6,9 +6,6 @@ import argparse
 from collections.abc import Callable, Sequence
 import sys
 
-from agentdev_runtime import settings
-
-Handler = Callable[[argparse.Namespace], int]
 # Commands that parse their own arguments, so a wrapped command line passes through untouched.
 Passthrough = Callable[[list[str]], int]
 
@@ -71,7 +68,7 @@ PASSTHROUGH: dict[str, tuple[Passthrough, str]] = {
     'doctor': (_doctor, 'the read-only environment health report'),
     'lifecycle': (
         _lifecycle,
-        'the Dev Container create, start, and attach phases and their hooks',
+        'the Dev Container create, start, and attach phases',
     ),
     'project': (_project, "the checkout's uv environment link, uv sync, and pre-commit hooks"),
     'worktree': (_worktree, "Claude Code's WorktreeCreate and WorktreeRemove hooks"),
@@ -83,18 +80,11 @@ PASSTHROUGH: dict[str, tuple[Passthrough, str]] = {
 }
 
 
-def _settings_table(args: argparse.Namespace) -> int:
-    print(settings.markdown_table())
-    return 0
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog='agentdev-runtime', description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True, metavar='COMMAND')
     for name, (_, summary) in PASSTHROUGH.items():
         commands.add_parser(name, help=summary, add_help=False)
-    table = commands.add_parser('settings', help='print the settings table the README carries')
-    table.set_defaults(handler=_settings_table)
     return parser
 
 
@@ -102,9 +92,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in PASSTHROUGH:
         return PASSTHROUGH[args[0]][0](args[1:])
-    parsed = build_parser().parse_args(args)
-    handler: Handler = parsed.handler
-    return handler(parsed)
+    # Any other command line is a usage error, which argparse reports and exits 2 on.
+    build_parser().parse_args(args)
+    return 2
 
 
 if __name__ == '__main__':

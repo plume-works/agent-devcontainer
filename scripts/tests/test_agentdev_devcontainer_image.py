@@ -1,5 +1,5 @@
 """
-Dev Container acceptance for agentdev-devcontainer, through direct and derived consumers.
+Dev Container acceptance for agentdev-devcontainer, through a direct consumer.
 
 Runs against the explicit image in AGENTDEV_DEVCONTAINER_TEST_IMAGE with the Dev Containers
 CLI, through create, repeated attach, stop/start, and rebuild.
@@ -177,41 +177,14 @@ def test_a_direct_consumer_runs_each_phase_exactly_when_specified(consumer):
     assert_ready(box)
 
 
-def test_a_derived_image_keeps_the_managed_lifecycle_and_runs_its_hooks_in_order(consumer):
-    box = consumer('derived')
+def test_the_image_carries_no_desktop_browser_firewall_or_hook_directory(consumer):
+    box = consumer('direct')
     box.up()
     assert_ready(box)
-    assert box.exec('fixture-tool').stdout.strip() == 'fixture-tool from-the-descriptor'
-    assert box.lines('.hook-phases') == [
-        'created',
-        'created-after',
-        'started',
-        'started-after',
-        'attached',
-        'attached-after',
-    ]
-    assert not (box.workspace / '.evil').exists()
-
-    box.up()
-    assert box.lines('.hook-phases')[6:] == ['attached', 'attached-after']
-    subprocess.run(['docker', 'stop', box.container()], check=True, capture_output=True)
-    box.up()
-    assert box.lines('.hook-phases')[8:] == [
-        'started',
-        'started-after',
-        'attached',
-        'attached-after',
-    ]
-    box.up('--remove-existing-container')
-    assert box.lines('.hook-phases')[12:] == [
-        'created',
-        'created-after',
-        'started',
-        'started-after',
-        'attached',
-        'attached-after',
-    ]
-    assert not (box.workspace / '.evil').exists()
+    for tool in ('xpra', 'vglrun', 'playwright', 'mcp-inspector', 'ipset'):
+        assert box.exec(f'command -v {tool}', check=False).returncode != 0, tool
+    assert box.exec('systemctl --user cat agentdev-xpra.service', check=False).returncode != 0
+    box.exec('test ! -e /etc/agentdev/hooks')
 
 
 def test_the_image_gives_the_dev_account_its_home_and_a_home_volume():
