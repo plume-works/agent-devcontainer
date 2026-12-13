@@ -468,8 +468,6 @@ pull request builds.
   VirtualGL, Playwright, firewall package, hook directory, and allowlist lines.
 - `py_packages/agentdev_runtime/agentdev_runtime/cli.py@PASSTHROUGH` — the
   command table with `xpra` and `firewall`.
-- `py_packages/agentdev_runtime/agentdev_runtime/cli.py@_settings_table` — the
-  `settings` command.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@run` — ends with
   the firewall call.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@main` — reads
@@ -482,8 +480,6 @@ pull request builds.
   three `hooks.run` calls.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@main` — the
   `hooks` command.
-- `py_packages/agentdev_runtime/agentdev_runtime/settings.py@markdown_table` —
-  the settings table.
 - `.devcontainer/docker-compose.yml#services.devcontainer.hostname`.
 - `.devcontainer/devcontainer-init.sh` — the block under "Remote Control names
   its environment after this hostname."
@@ -493,8 +489,6 @@ pull request builds.
   tests.
 - `scripts/tests/test_agentdev_devcontainer_image.py@assert_ready` — asserts the
   Xpra unit state.
-- `scripts/tests/test_agentdev_devcontainer_image.py@test_a_derived_image_keeps_the_managed_lifecycle_and_runs_its_hooks_in_order`
-  — the derived-image test.
 - `scripts/tests/test_devcontainer_init.py` — the tests of the init script.
 - `README.md#firewall-and-desktop`, `README.md#quick-start`,
   `README.md#the-plugin-catalog`.
