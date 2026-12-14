@@ -55,10 +55,10 @@ records the decision.
 
 **Files:** Modify: `.github/actions/run-claude-responder/action.yml`
 
-- [ ] A step after the lifecycle commands clones the default branch of
+- [x] A step after the lifecycle commands clones the default branch of
   `GITHUB_REPOSITORY`, at depth 1, to a directory under `RUNNER_TEMP`, and runs
   `agentdev-runtime catalog install <clone>` in the checkout under review.
-- [ ] The comments of the lifecycle step and of the new step name ADR-0117 and
+- [x] The comments of the lifecycle step and of the new step name ADR-0117 and
   no catalog of the image.
 
 ### Task 2: Prove the wiring of the action on a scratch branch
