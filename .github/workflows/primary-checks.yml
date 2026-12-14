@@ -139,4 +139,6 @@ jobs:
     with:
       caller_event_name: ${{ github.event_name }}
       clean_build: ${{ github.event_name == 'workflow_dispatch' && inputs.clean_build || false }}
-      force_run: ${{ github.event_name == 'workflow_dispatch' }}
+      # A release tag always builds, so promote attaches its version tags to an image.
+      force_run: >-
+        ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}
