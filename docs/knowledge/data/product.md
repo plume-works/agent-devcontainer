@@ -100,8 +100,6 @@ come first.
 - Images are pinned by tag **and** digest everywhere they're consumed
   (`devcontainer-compose-pins.yml`, the image's `FROM`); moving off a pin is a
   deliberate Renovate-driven update, never a silent float.
-- The staged `agentdev` catalog inside the image is root-owned and read-only;
-  updating it requires rebuilding the image, not a runtime patch.
 - `py_packages/validate_agent_files` must remain installable and testable with
   zero knowledge of this repository — it is released independently.
 - License: MIT.

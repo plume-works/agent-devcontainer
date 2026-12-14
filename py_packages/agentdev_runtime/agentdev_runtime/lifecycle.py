@@ -1,7 +1,7 @@
 """
 The Dev Container lifecycle commands: create, start, and attach phases.
 
-``created`` prepares client state, project dependencies and hooks, and the staged catalog;
+``created`` prepares client state, project dependencies and hooks, and enabled plugins;
 ``ready`` waits for the systemd units and repairs per-start state; ``attached`` syncs and layers
 a complete checkout catalog. See ADR-0031 and ADR-0044.
 """
@@ -90,14 +90,6 @@ def created(settings: env.Settings) -> None:
         agent_state.create(settings)
     prepare_venv_root(settings)
     project.prepare(settings)
-    # The client-state volumes shadow the build-time install, so install the staged catalog
-    # again at user scope; the attach phase layers a complete checkout catalog on top.
-    staged = settings.raw('AGENTDEV_CATALOG_DIR')
-    if staged and Path(staged).is_dir():
-        with agent_state.config_lock(settings):
-            catalog.install(settings, staged, 'user')
-    else:
-        print('No catalog staged in the image; skipping the image-scoped plugin install.')
     with agent_state.config_lock(settings):
         catalog.install_enabled(workspace_of(settings))
     # Before any Claude session starts: it reads the worktree hooks only then.
@@ -159,7 +151,7 @@ def attached(settings: env.Settings) -> None:
         with agent_state.config_lock(settings):
             catalog.install(settings, folder, 'user')
     else:
-        print(f'{folder} ships no complete agentdev catalog; keeping the staged catalog.')
+        print(f'{folder} ships no complete agentdev catalog; installing none.')
 
 
 def main(argv: list[str]) -> int:

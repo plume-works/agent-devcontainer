@@ -37,6 +37,7 @@ project.prepare = prepare
 catalog.install = lambda settings, root, scope: record(
     f'agentdev-runtime catalog install {root}' + (f' --claude-scope {scope}' if scope else '')
 )
+catalog.install_enabled = lambda folder: record(f'agentdev-runtime catalog install-enabled {folder}')
 project.sync = lambda settings: record('agentdev-runtime project sync')
 health.ready = lambda: 0 if (state / 'ready').exists() else 1
 
@@ -67,9 +68,8 @@ class Lifecycle:
         self.bin = root / 'bin'
         self.workspace = root / 'workspace'
         self.state = root / 'state'
-        self.staged = root / 'staged-catalog'
         self.log = root / 'calls.log'
-        for directory in (self.bin, self.workspace, self.state, self.staged):
+        for directory in (self.bin, self.workspace, self.state):
             directory.mkdir(parents=True)
         (root / 'home').mkdir()
         self.stub(self.bin / 'sudo', 'sudo')
@@ -90,7 +90,6 @@ class Lifecycle:
             'GIT_CONFIG_NOSYSTEM': '1',
             'DEV_WORKSPACE_FOLDER': str(self.workspace),
             'AGENTDEV_LIFECYCLE_DIR': str(self.root / 'lifecycle'),
-            'AGENTDEV_CATALOG_DIR': str(self.staged),
             'AGENTDEV_READY_TIMEOUT': '3',
             'LIFECYCLE_STATE': str(self.state),
             'CALL_LOG': str(self.log),
@@ -138,14 +137,18 @@ def assert_ok(result: subprocess.CompletedProcess[str]) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_create_initializes_clients_project_and_staged_catalog(lifecycle):
-    assert_ok(lifecycle.run('created'))
+def test_create_installs_no_catalog(lifecycle):
+    catalog = lifecycle.root / 'catalog'
+    (catalog / '.claude-plugin').mkdir(parents=True)
+    (catalog / '.claude-plugin/marketplace.json').write_text('{}')
+    # A descriptor that still names a catalog directory gets no install of it.
+    assert_ok(lifecycle.run('created', AGENTDEV_CATALOG_DIR=str(catalog)))
     # Trust the checkout first: pre-commit refuses a repository another UID owns.
     assert lifecycle.calls() == [
         'agentdev-runtime git safe-directory',
         'agentdev-runtime state create',
         'agentdev-runtime project prepare',
-        f'agentdev-runtime catalog install {lifecycle.staged} --claude-scope user',
+        f'agentdev-runtime catalog install-enabled {lifecycle.workspace}',
     ]
     assert lifecycle.marker.exists()
 
@@ -182,13 +185,6 @@ def test_create_leaves_an_environment_root_outside_the_home_alone(lifecycle):
     root = lifecycle.root / 'uv/venvs'
     assert_ok(lifecycle.run('created', AGENTDEV_VENV_ROOT=str(root)))
     assert not (lifecycle.root / 'uv').exists()
-
-
-def test_create_without_a_staged_catalog_skips_its_install(lifecycle):
-    result = lifecycle.run('created', AGENTDEV_CATALOG_DIR='')
-    assert_ok(result)
-    assert not any('catalog' in call for call in lifecycle.calls())
-    assert 'No catalog staged in the image' in result.stdout
 
 
 def test_wait_returns_only_after_a_create_phase_finished(lifecycle):
@@ -260,7 +256,7 @@ def test_attach_registers_a_complete_checkout_catalog(lifecycle):
 
 
 @pytest.mark.parametrize('missing', ['.claude-plugin/marketplace.json', '.agents/opencode-bridge'])
-def test_attach_keeps_the_staged_catalog_for_an_incomplete_checkout(lifecycle, missing):
+def test_attach_installs_nothing_for_an_incomplete_checkout(lifecycle, missing):
     lifecycle.complete_catalog()
     target = lifecycle.workspace / missing
     if target.is_dir():
@@ -270,7 +266,7 @@ def test_attach_keeps_the_staged_catalog_for_an_incomplete_checkout(lifecycle, m
     result = lifecycle.run('attached')
     assert_ok(result)
     assert lifecycle.calls() == []
-    assert 'keeping the staged catalog' in result.stdout
+    assert 'ships no complete agentdev catalog; installing none.' in result.stdout
 
 
 def test_repeated_attach_reruns_only_attach_scoped_work(lifecycle):

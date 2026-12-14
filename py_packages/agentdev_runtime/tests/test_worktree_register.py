@@ -57,7 +57,6 @@ def test_the_create_phase_registers_the_hooks(
             **os.environ,
             'DEV_WORKSPACE_FOLDER': str(folder),
             'AGENTDEV_LIFECYCLE_DIR': str(tmp_path / 'lifecycle'),
-            'AGENTDEV_CATALOG_DIR': '',
         }
     )
     lifecycle.created(settings)
