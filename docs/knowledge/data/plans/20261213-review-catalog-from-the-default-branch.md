@@ -107,15 +107,15 @@ deleted after the run.
 **Files:** Modify: `README.md`, `docs/knowledge/data/product.md`,
 `.agents/plugins/agentdev/README.md`
 
-- [ ] `README.md#the-plugin-catalog` says that the Dev Container of this
+- [x] `README.md#the-plugin-catalog` says that the Dev Container of this
   repository installs the catalog of the checkout at each editor attachment, and
   names no staged catalog and no version that the image carries.
-- [ ] `README.md#pull-request-automation` says that a review uses the catalog of
+- [x] `README.md#pull-request-automation` says that a review uses the catalog of
   the default branch, so a pull request that changes a review skill is reviewed
   by the merged skill.
-- [ ] `docs/knowledge/data/product.md#constraints` has no entry for a staged
+- [x] `docs/knowledge/data/product.md#constraints` has no entry for a staged
   catalog.
-- [ ] `## Installing in OpenCode` of the `agentdev` README says that the attach
+- [x] `## Installing in OpenCode` of the `agentdev` README says that the attach
   phase of the Dev Container of this repository registers the OpenCode bridge of
   the checkout, and names no bridge that the image stages.
 
