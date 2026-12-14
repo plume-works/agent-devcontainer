@@ -397,6 +397,51 @@ jobs:
         with:
           github-token: ${{ github.token }}
 
+  # A release tag with no image input change reuses the tested main image; see ADR-0118.
+  promote-release-image:
+    name: Promote tested image to the release
+    runs-on: ${{ vars.AMD_ONLY == '1' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    permissions:
+      contents: read
+      packages: write
+    needs: paths-filter
+    if: needs.paths-filter.outputs.pass != 'true' && startsWith(github.ref, 'refs/tags/v')
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.REGISTRY_USERNAME }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Find the tested image
+        id: tested
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
+        run: |
+          echo "digest=$(.github/actions/docker/promote/tested-ancestor-digest.py "${IMAGE}")" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Promote agentdev devcontainer image
+        uses: $/.github/actions/docker/promote
+        with:
+          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
+          digest: ${{ steps.tested.outputs.digest }}
+          registry: ${{ env.REGISTRY }}
+          registry-username: ${{ env.REGISTRY_USERNAME }}
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log debug stats
+        if: ${{ always() }}
+        uses: $/.github/actions/log-debug-stats
+        with:
+          github-token: ${{ github.token }}
+
   finished:
     name: CI finished
     needs:
@@ -408,6 +453,7 @@ jobs:
         candidate-pre-commit,
         devcontainer-acceptance,
         promote-dev-image,
+        promote-release-image,
       ]
     runs-on: ubuntu-latest
     permissions: {}
