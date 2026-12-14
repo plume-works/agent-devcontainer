@@ -7,6 +7,8 @@ sources:
 - resource: docker/devcontainer/agentdev-devcontainer.Dockerfile
 - resource: py_packages/agentdev_runtime/agentdev_runtime/cli.py
 - resource: README.md
+stage: done
+completed: 2026-12-14
 ---
 
 # Make this repository the home of the plugins
@@ -28,9 +30,10 @@ images. No file under `.agents/` uses one of these parts, and
 ## Approach
 
 One rule decides each file. A thing goes when it exists only for one of the
-image parts that [ADR-0116](../adr/0116-image-serves-only-this-repository.md)
-removes, for another project that consumes the image, or for the Coder workflow,
-Remote Control included. Everything else stays.
+image parts that
+[ADR-0116](../../../adr/0116-image-serves-only-this-repository.md) removes, for
+another project that consumes the image, or for the Coder workflow, Remote
+Control included. Everything else stays.
 
 - The image and `agentdev_runtime` lose the desktop, the browser, the firewall,
   the hook directories, and the settings table. The image is still built and
@@ -267,7 +270,7 @@ The maintainer approved this outline, word for word:
 ```
 
 The quill plan is [Switch this repository's AI review to
-quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
+quill-as-a-service](../../../plans/20261122-switch-agentdev-review-to-quill.md).
 
 - [x] `README.md` starts with this text, before `## The plugin catalog`:
 
@@ -398,7 +401,7 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
 ## ADRs
 
 [The agentdev-devcontainer image serves only this
-repository](../adr/0116-image-serves-only-this-repository.md)
+repository](../../../adr/0116-image-serves-only-this-repository.md)
 
 ## Depends on
 
@@ -454,7 +457,8 @@ pull request builds.
 
 - The catalog that the image stages under `/opt/agentdev`, and the review job
   that runs it. [Install the review catalog from the default
-  branch](20261213-review-catalog-from-the-default-branch.md) covers them.
+  branch](../../../plans/20261213-review-catalog-from-the-default-branch.md)
+  covers them.
 - The Claude pre-approval in the create phase.
 - The install of the enabled plugins in the create phase (ADR-0096).
 - `data/guides/worktree-hooks`: Remote Control still starts worktree sessions in
