@@ -42,8 +42,7 @@ The install writes the entry of the clone to the local settings of the checkout,
 which win over the declaration of the checkout in Claude Code and in the
 settings merge of the action. The merge does not change. The clone is a
 directory source, as the declaration of the checkout is, so the merge of the two
-entries gives one valid entry. A GitHub source merged with the declaration of
-the checkout gives an entry that Claude Code ignores.
+entries gives one valid entry.
 
 Then the image and the create phase stop staging and installing a catalog.
 [ADR-0117](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
@@ -68,8 +67,9 @@ whose copy of the action replaces the `Claude Responder` step with a step that
 starts `claude -p` with `--output-format stream-json --verbose`, prints the
 plugin paths of the `init` event, and runs
 `skills/update-branch/agent-code/update-branch --help` from the clone. Its
-commits carry `[skip ci]`. The scratch branch and its pull request are deleted
-after the run.
+commits carry no `[skip ci]`, which would skip `ai-responder.yml` too, so the
+other workflows run beside it. The scratch branch and its pull request are
+deleted after the run.
 
 - [ ] The run shows `agentdev` and `agentdev-iwe` loaded from the clone of the
   default branch.
@@ -89,8 +89,8 @@ after the run.
   `agentdev-lib` wheel, and has no `AGENTDEV_PLUGIN_VERSION`,
   `AGENTDEV_CATALOG_DIR`, or `UV_FIND_LINKS`, and no
   `org.opencontainers.image.version.agentdev` label.
-- [ ] The create phase installs no catalog, and `settings.py` declares no
-  `AGENTDEV_CATALOG_DIR`.
+- [ ] The create phase installs no catalog.
+- [ ] `settings.py` declares no `AGENTDEV_CATALOG_DIR`.
 - [ ] The attach phase of a checkout with no complete catalog prints a message
   that names no staged catalog.
 - [ ] `test_create_installs_no_catalog` passes.
@@ -98,8 +98,9 @@ after the run.
 - [ ] The docstrings and comments of `catalog.py` name no staged catalog and no
   user scope of the image.
 - [ ] `test_the_image_stages_no_catalog` asserts each absence that its scenario
-  gives, and no other image test reads `AGENTDEV_CATALOG_DIR` or expects
-  `agentdev` in the installed plugins of a checkout that has no catalog.
+  gives.
+- [ ] No other image test reads `AGENTDEV_CATALOG_DIR` or expects `agentdev` in
+  the installed plugins of a checkout that has no catalog.
 
 ### Task 4: Describe the catalog without the staged copy
 
