@@ -244,6 +244,7 @@ jobs:
 
             # The tests that the runtime account skips run as root.
             # They must not leave a root-owned file.
+            mkdir -p .tmp
             touch .tmp/root-tests.stamp
             scripts/run-root-tests -n 8 scripts/tests
             left="$(find . /tmp/agentdev-tests -newer .tmp/root-tests.stamp -user root -print 2>/dev/null | head -n 5)"

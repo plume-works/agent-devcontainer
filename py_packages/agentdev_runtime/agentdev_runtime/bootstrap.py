@@ -2,7 +2,8 @@
 Root bootstrap that ``agentdev-bootstrap.service`` runs before the Docker engine starts.
 
 It hands the container's environment to the image's systemd units, initializes the runtime
-account's storage, and trusts the extra CA. The runtime never changes ownership recursively. See ADR-0070 and ADR-0107.
+account's storage, and trusts the extra CA.
+The runtime never changes ownership recursively. See ADR-0070 and ADR-0107.
 """
 
 from __future__ import annotations

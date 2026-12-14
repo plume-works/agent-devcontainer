@@ -7,6 +7,8 @@ sources:
 - resource: docker/devcontainer/agentdev-devcontainer.Dockerfile
 - resource: py_packages/agentdev_runtime/agentdev_runtime/cli.py
 - resource: README.md
+stage: done
+completed: 2026-12-14
 ---
 
 # Make this repository the home of the plugins
@@ -28,9 +30,10 @@ images. No file under `.agents/` uses one of these parts, and
 ## Approach
 
 One rule decides each file. A thing goes when it exists only for one of the
-image parts that [ADR-0116](../adr/0116-image-serves-only-this-repository.md)
-removes, for another project that consumes the image, or for the Coder workflow,
-Remote Control included. Everything else stays.
+image parts that
+[ADR-0116](../../../adr/0116-image-serves-only-this-repository.md) removes, for
+another project that consumes the image, or for the Coder workflow, Remote
+Control included. Everything else stays.
 
 - The image and `agentdev_runtime` lose the desktop, the browser, the firewall,
   the hook directories, and the settings table. The image is still built and
@@ -267,7 +270,7 @@ The maintainer approved this outline, word for word:
 ```
 
 The quill plan is [Switch this repository's AI review to
-quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
+quill-as-a-service](../../../plans/20261122-switch-agentdev-review-to-quill.md).
 
 - [x] `README.md` starts with this text, before `## The plugin catalog`:
 
@@ -398,7 +401,7 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
 ## ADRs
 
 [The agentdev-devcontainer image serves only this
-repository](../adr/0116-image-serves-only-this-repository.md)
+repository](../../../adr/0116-image-serves-only-this-repository.md)
 
 ## Depends on
 
@@ -454,7 +457,8 @@ pull request builds.
 
 - The catalog that the image stages under `/opt/agentdev`, and the review job
   that runs it. [Install the review catalog from the default
-  branch](20261213-review-catalog-from-the-default-branch.md) covers them.
+  branch](../../../plans/20261213-review-catalog-from-the-default-branch.md)
+  covers them.
 - The Claude pre-approval in the create phase.
 - The install of the enabled plugins in the create phase (ADR-0096).
 - `data/guides/worktree-hooks`: Remote Control still starts worktree sessions in
@@ -490,3 +494,26 @@ pull request builds.
 - `README.md#the-plugin-catalog`.
 - `.agents/plugins/agentdev/README.md#installing-in-claude-code`,
   `.agents/plugins/agentdev-iwe/README.md#installing-in-claude-code`.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-14.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship —
+  data/plans/20261213-repository-is-the-plugin-home (commit
+  8b98edde80e24ec951a2ec385271b5acc76ed054)
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  data/adr/0116-image-serves-only-this-repository
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — correct:
+  data/archive/next-release/adr/0107-devcontainer-image-on-plume-devcontainer-base,
+  data/archive/next-release/adr/0021-configuration-is-documented-variables
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-14
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  data/archive/next-release/plans/20261213-repository-is-the-plugin-home

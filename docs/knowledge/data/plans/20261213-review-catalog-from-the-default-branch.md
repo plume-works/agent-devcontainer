@@ -176,9 +176,9 @@ branch](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 ## Depends on
 
 [Make this repository the home of the
-plugins](20261213-repository-is-the-plugin-home.md) removes the hook command
-that the review action runs and the settings table that lists
-`AGENTDEV_CATALOG_DIR`.
+plugins](../archive/next-release/plans/20261213-repository-is-the-plugin-home.md)
+removes the hook command that the review action runs and the settings table that
+lists `AGENTDEV_CATALOG_DIR`.
 
 ## Verification
 
