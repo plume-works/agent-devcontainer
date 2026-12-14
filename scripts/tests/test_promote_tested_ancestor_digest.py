@@ -58,12 +58,12 @@ class Fixture:
         """Publish a sha-<short> image labelled with `revision` (default: `sha`)."""
         (self.registry / f'sha-{sha[:7]}').write_text(f'{revision or sha} {digest}\n')
 
-    def run(self) -> subprocess.CompletedProcess[str]:
+    def run(self, *args: str) -> subprocess.CompletedProcess[str]:
         env = _clean_env()
         env['PATH'] = f'{self.bin_dir}{os.pathsep}{env["PATH"]}'
         env['FAKE_REGISTRY'] = str(self.registry)
         return subprocess.run(
-            [str(SCRIPT), IMAGE], cwd=self.repo, env=env, text=True, capture_output=True
+            [str(SCRIPT), IMAGE, *args], cwd=self.repo, env=env, text=True, capture_output=True
         )
 
 
@@ -120,5 +120,12 @@ def test_an_image_labelled_with_another_commit_is_skipped(fixture):
 
 def test_no_built_ancestor_fails(fixture):
     result = fixture.run()
+    assert result.returncode != 0
+    assert result.stdout == ''
+
+
+def test_an_image_beyond_the_search_bound_is_not_found(fixture):
+    fixture.push(fixture.shas[0], 'sha256:too-old')
+    result = fixture.run('2')
     assert result.returncode != 0
     assert result.stdout == ''

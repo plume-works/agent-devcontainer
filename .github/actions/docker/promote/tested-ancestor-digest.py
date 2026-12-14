@@ -49,7 +49,8 @@ def tested_digest(image: str, max_commits: int) -> str | None:
     """Return the digest of the newest image built from HEAD's first-parent history."""
     shas = _git('rev-list', '--first-parent', f'--max-count={max_commits}', 'HEAD').split()
     for sha in shas:
-        ref = f'{image}:sha-{_git("rev-parse", "--short=7", sha)}'
+        # docker/metadata-action's type=sha tag always uses exactly 7 characters.
+        ref = f'{image}:sha-{sha[:7]}'
         config = _inspect(ref, 'Image')
         if config is None:
             continue
