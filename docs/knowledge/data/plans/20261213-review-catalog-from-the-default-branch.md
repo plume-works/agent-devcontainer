@@ -85,21 +85,21 @@ deleted after the run.
 `scripts/tests/test_agentdev_devcontainer_lifecycle.py`,
 `scripts/tests/test_agentdev_devcontainer_image.py`
 
-- [ ] The Dockerfile copies no catalog to `/opt/agentdev`, builds no
+- [x] The Dockerfile copies no catalog to `/opt/agentdev`, builds no
   `agentdev-lib` wheel, and has no `AGENTDEV_PLUGIN_VERSION`,
   `AGENTDEV_CATALOG_DIR`, or `UV_FIND_LINKS`, and no
   `org.opencontainers.image.version.agentdev` label.
-- [ ] The create phase installs no catalog.
-- [ ] `settings.py` declares no `AGENTDEV_CATALOG_DIR`.
-- [ ] The attach phase of a checkout with no complete catalog prints a message
+- [x] The create phase installs no catalog.
+- [x] `settings.py` declares no `AGENTDEV_CATALOG_DIR`.
+- [x] The attach phase of a checkout with no complete catalog prints a message
   that names no staged catalog.
-- [ ] `test_create_installs_no_catalog` passes.
-- [ ] `test_attach_installs_nothing_for_an_incomplete_checkout` passes.
-- [ ] The docstrings and comments of `catalog.py` name no staged catalog and no
+- [x] `test_create_installs_no_catalog` passes.
+- [x] `test_attach_installs_nothing_for_an_incomplete_checkout` passes.
+- [x] The docstrings and comments of `catalog.py` name no staged catalog and no
   user scope of the image.
-- [ ] `test_the_image_stages_no_catalog` asserts each absence that its scenario
+- [x] `test_the_image_stages_no_catalog` asserts each absence that its scenario
   gives.
-- [ ] No other image test reads `AGENTDEV_CATALOG_DIR` or expects `agentdev` in
+- [x] No other image test reads `AGENTDEV_CATALOG_DIR` or expects `agentdev` in
   the installed plugins of a checkout that has no catalog.
 
 ### Task 4: Describe the catalog without the staged copy
