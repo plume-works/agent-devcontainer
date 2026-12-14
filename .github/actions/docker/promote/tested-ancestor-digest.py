@@ -18,7 +18,9 @@ REVISION_LABEL = 'org.opencontainers.image.revision'
 
 def _git(*args: str) -> str:
     """Return the stripped stdout of a git command."""
-    return subprocess.run(['git', *args], check=True, text=True, capture_output=True).stdout.strip()
+    return subprocess.run(
+        ['git', *args], check=True, text=True, capture_output=True
+    ).stdout.strip()
 
 
 def _inspect(ref: str, field: str) -> object | None:
@@ -51,8 +53,10 @@ def tested_digest(image: str, max_commits: int) -> str | None:
         config = _inspect(ref, 'Image')
         if config is None:
             continue
-        revision = next((labels[REVISION_LABEL] for labels in _labels(config)
-                         if REVISION_LABEL in labels), None)
+        revision = next(
+            (labels[REVISION_LABEL] for labels in _labels(config) if REVISION_LABEL in labels),
+            None,
+        )
         # A short sha can collide; only an image labelled with this exact commit counts.
         if revision != sha:
             continue
@@ -71,8 +75,10 @@ def main(argv: list[str]) -> int:
     max_commits = int(argv[2]) if len(argv) == 3 else 200
     digest = tested_digest(image, max_commits)
     if digest is None:
-        print(f'No image of {image} built from the last {max_commits} commits of HEAD',
-              file=sys.stderr)
+        print(
+            f'No image of {image} built from the last {max_commits} commits of HEAD',
+            file=sys.stderr,
+        )
         return 1
     print(digest)
     return 0
