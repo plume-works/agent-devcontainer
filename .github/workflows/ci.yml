@@ -424,7 +424,7 @@ jobs:
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
         run: |
-          echo "digest=$(.github/actions/docker/promote/tested-ancestor-digest.sh "${IMAGE}")" \
+          echo "digest=$(.github/actions/docker/promote/tested-ancestor-digest.py "${IMAGE}")" \
             >> "$GITHUB_OUTPUT"
 
       - name: Promote agentdev devcontainer image

@@ -14,7 +14,7 @@ import pytest
 from scratch import TMP_ROOT
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / '.github/actions/docker/promote/tested-ancestor-digest.sh'
+SCRIPT = REPO_ROOT / '.github/actions/docker/promote/tested-ancestor-digest.py'
 IMAGE = 'registry.invalid/owner/image'
 
 # Serves `buildx imagetools inspect <image>:<tag> --format ...` from $FAKE_REGISTRY/<tag>.
