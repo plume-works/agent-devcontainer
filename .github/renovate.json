@@ -54,7 +54,7 @@
       "groupName": "plume-works base image"
     },
     {
-      "description": "The toolchain mise.toml, mise.dev.toml, and mise.image.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. See ADR-0111.",
+      "description": "The toolchain mise.toml and mise.dev.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. See ADR-0111.",
       "matchManagers": ["mise"],
       "groupName": "toolchain"
     },

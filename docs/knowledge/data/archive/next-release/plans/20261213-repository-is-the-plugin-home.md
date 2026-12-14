@@ -7,6 +7,8 @@ sources:
 - resource: docker/devcontainer/agentdev-devcontainer.Dockerfile
 - resource: py_packages/agentdev_runtime/agentdev_runtime/cli.py
 - resource: README.md
+stage: done
+completed: 2026-12-14
 ---
 
 # Make this repository the home of the plugins
@@ -28,9 +30,10 @@ images. No file under `.agents/` uses one of these parts, and
 ## Approach
 
 One rule decides each file. A thing goes when it exists only for one of the
-image parts that [ADR-0116](../adr/0116-image-serves-only-this-repository.md)
-removes, for another project that consumes the image, or for the Coder workflow,
-Remote Control included. Everything else stays.
+image parts that
+[ADR-0116](../../../adr/0116-image-serves-only-this-repository.md) removes, for
+another project that consumes the image, or for the Coder workflow, Remote
+Control included. Everything else stays.
 
 - The image and `agentdev_runtime` lose the desktop, the browser, the firewall,
   the hook directories, and the settings table. The image is still built and
@@ -64,30 +67,30 @@ A helper that loses its last caller goes with that caller.
 `.github/actions/run-claude-responder/action.yml`, `.github/workflows/ci.yml`,
 `.github/renovate.json`, `AGENTS.md`
 
-- [ ] The Dockerfile installs no Xpra package, no Mesa or Xvfb package, and no
+- [x] The Dockerfile installs no Xpra package, no Mesa or Xvfb package, and no
   VirtualGL; it copies and enables no `agentdev-xpra.service`, masks no Xpra
   unit, sets no `DISPLAY`, and exposes no port `14500`.
-- [ ] `agentdev-runtime` has no `xpra` command, and `settings.py` declares no
+- [x] `agentdev-runtime` has no `xpra` command, and `settings.py` declares no
   `AGENTDEV_SKIP_XPRA`, `AGENTDEV_XPRA_PORT`, `XPRA_*`, or `DISPLAY` variable.
-- [ ] `agentdev-runtime health status` prints the core units only, and
+- [x] `agentdev-runtime health status` prints the core units only, and
   `agentdev-runtime doctor` checks no `xpra` tool, port, or process.
-- [ ] `.devcontainer/devcontainer.json` has no `forwardPorts` and no
+- [x] `.devcontainer/devcontainer.json` has no `forwardPorts` and no
   `portsAttributes`.
-- [ ] The privileged-mode comment of `.devcontainer/docker-compose.yml`, the
+- [x] The privileged-mode comment of `.devcontainer/docker-compose.yml`, the
   environment of the review action, the smoke commands of the `dev-container-ci`
   job, and the mise rule of `.github/renovate.json` name no Xpra, no VirtualGL,
   and no `mise.image.toml`.
-- [ ] `AGENTS.md#tests` has no rule for a test that starts an X display.
+- [x] `AGENTS.md#tests` has no rule for a test that starts an X display.
 
 ### Task 2: Remove Playwright and the MCP Inspector
 
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
 `.github/workflows/ci.yml`
 
-- [ ] The Dockerfile installs no `playwright` and no
+- [x] The Dockerfile installs no `playwright` and no
   `@modelcontextprotocol/inspector`, sets no `PLAYWRIGHT_BROWSERS_PATH`, and
   carries no `PLAYWRIGHT_VERSION` or `MCP_INSPECTOR_VERSION` argument or label.
-- [ ] The `dev-container-ci` job runs no `playwright` command.
+- [x] The `dev-container-ci` job runs no `playwright` command.
 
 ### Task 3: Remove the egress firewall
 
@@ -107,21 +110,21 @@ A helper that loses its last caller goes with that caller.
 `scripts/tests/test_environment_health.py`, `.devcontainer/devcontainer.json`,
 `.dockerignore`, `.github/workflows/ci.yml`
 
-- [ ] The root bootstrap ends after it trusts the extra CA: `bootstrap.py`
+- [x] The root bootstrap ends after it trusts the extra CA: `bootstrap.py`
   imports no firewall module, reads no `ENABLE_FIREWALL`, and locks nothing down
   on an error.
-- [ ] `agentdev-runtime` has no `firewall` command, `settings.py` declares no
+- [x] `agentdev-runtime` has no `firewall` command, `settings.py` declares no
   `ENABLE_FIREWALL` or `FIREWALL_ALLOWLIST` variable, and
   `agentdev-runtime doctor` prints no `runtime firewall` line.
-- [ ] The Dockerfile installs no `ipset` and no `iptables` of its own, and
+- [x] The Dockerfile installs no `ipset` and no `iptables` of its own, and
   copies no allowlist. The nested engine keeps the `iptables` that the
   `docker-ce` package of the base image depends on.
-- [ ] `docker.service.d/agentdev.conf` still requires
+- [x] `docker.service.d/agentdev.conf` still requires
   `agentdev-bootstrap.service`, and its comment and the description of
   `agentdev-bootstrap.service` name no firewall.
-- [ ] `.devcontainer/devcontainer.json` sets no `ENABLE_FIREWALL`, and the
+- [x] `.devcontainer/devcontainer.json` sets no `ENABLE_FIREWALL`, and the
   `dev-container-ci` job checks for no `iptables` or `ipset`.
-- [ ] `test_the_bootstrap_runs_no_firewall_command` passes.
+- [x] `test_the_bootstrap_runs_no_firewall_command` passes.
 
 ### Task 4: Remove the extension points for other projects
 
@@ -142,20 +145,20 @@ A helper that loses its last caller goes with that caller.
 `scripts/tests/test_agentdev_devcontainer_image.py`,
 `.github/actions/run-claude-responder/action.yml`, `.github/workflows/ci.yml`
 
-- [ ] The lifecycle phases run no hook: `lifecycle.py` has no `hooks` command
+- [x] The lifecycle phases run no hook: `lifecycle.py` has no `hooks` command
   and no `hooks.run` call, and `settings.py` declares no `AGENTDEV_HOOKS_ROOT`.
-- [ ] The Dockerfile makes no `/etc/agentdev/hooks` directory, and its comments
+- [x] The Dockerfile makes no `/etc/agentdev/hooks` directory, and its comments
   name no consumer descriptor and no derived image.
-- [ ] `agentdev-runtime` has no `settings` command, `settings.py` has no
+- [x] `agentdev-runtime` has no `settings` command, `settings.py` has no
   `markdown_table`, and `py_packages/agentdev_runtime/README.md` has no
   `## Settings` section.
-- [ ] `scripts/tests/test_agentdev_devcontainer_image.py` has no test of a
+- [x] `scripts/tests/test_agentdev_devcontainer_image.py` has no test of a
   derived image, and the `devcontainer-acceptance` job's comment names no
   derived consumer.
-- [ ] The review action runs no `agentdev-runtime lifecycle hooks` command.
-- [ ] `test_a_removed_command_is_refused` and
+- [x] The review action runs no `agentdev-runtime lifecycle hooks` command.
+- [x] `test_a_removed_command_is_refused` and
   `test_the_hooks_command_is_refused` pass.
-- [ ] `test_the_image_carries_no_desktop_browser_firewall_or_hook_directory`
+- [x] `test_the_image_carries_no_desktop_browser_firewall_or_hook_directory`
   asserts each absence that its scenario gives.
 
 ### Task 5: Stop naming the container for Remote Control
@@ -164,17 +167,17 @@ A helper that loses its last caller goes with that caller.
 `.devcontainer/devcontainer-init.sh`, `.devcontainer/docker-compose.yml`,
 `scripts/tests/test_devcontainer_init.py`
 
-- [ ] `.devcontainer/devcontainer-init.sh` writes no `CONTAINER_HOSTNAME` and
+- [x] `.devcontainer/devcontainer-init.sh` writes no `CONTAINER_HOSTNAME` and
   reads no `CODER_WORKSPACE_NAME`.
-- [ ] The `devcontainer` service of `.devcontainer/docker-compose.yml` has no
+- [x] The `devcontainer` service of `.devcontainer/docker-compose.yml` has no
   `hostname` key.
-- [ ] `test_the_init_script_writes_no_container_hostname` passes.
+- [x] `test_the_init_script_writes_no_container_hostname` passes.
 
 ### Task 6: Describe the plugin home in `product.md`
 
 **Files:** Modify: `docs/knowledge/data/product.md`
 
-- [ ] `## What is it` has this body, word for word:
+- [x] `## What is it` has this body, word for word:
 
   ``` markdown
   The home of the `agentdev` and `agentdev-iwe` plugins for Claude Code and
@@ -185,7 +188,7 @@ A helper that loses its last caller goes with that caller.
   plugins here needs. It is not a product for other projects.
   ```
 
-- [ ] `## Users` has this body, word for word:
+- [x] `## Users` has this body, word for word:
 
   ``` markdown
   Two audiences:
@@ -203,7 +206,7 @@ A helper that loses its last caller goes with that caller.
   come first.
   ```
 
-- [ ] `## Platforms` has this body:
+- [x] `## Platforms` has this body:
 
   ``` markdown
   - **Distribution**: the plugins, through this repository's Claude Code plugin
@@ -225,7 +228,7 @@ A helper that loses its last caller goes with that caller.
     editor; a non-container/bare-metal install path.
   ```
 
-- [ ] In `## Stack`, these four entries of **Key entry points** replace the
+- [x] In `## Stack`, these four entries of **Key entry points** replace the
   entries for `.agents/plugins/agentdev/`, the mise files, `.devcontainer/`, and
   `py_packages/agentdev_runtime/`:
 
@@ -244,7 +247,7 @@ A helper that loses its last caller goes with that caller.
       lifecycle commands. systemd supervises the services.
   ```
 
-- [ ] `## Constraints` has no entry for `agentdev-runtime firewall apply`.
+- [x] `## Constraints` has no entry for `agentdev-runtime firewall apply`.
 
 ### Task 7: Rewrite `README.md` for the plugin home
 
@@ -267,9 +270,9 @@ The maintainer approved this outline, word for word:
 ```
 
 The quill plan is [Switch this repository's AI review to
-quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
+quill-as-a-service](../../../plans/20261122-switch-agentdev-review-to-quill.md).
 
-- [ ] `README.md` starts with this text, before `## The plugin catalog`:
+- [x] `README.md` starts with this text, before `## The plugin catalog`:
 
   ``` markdown
   # agent-devcontainer
@@ -301,10 +304,10 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
   README also gives the pre-commit configuration for its hook.
   ```
 
-- [ ] The sections that follow are in the order and the state that the outline
+- [x] The sections that follow are in the order and the state that the outline
   gives. `## Development environment` holds the privileged-mode warning.
 
-- [ ] The `## Installing in Claude Code` section of each plugin README starts
+- [x] The `## Installing in Claude Code` section of each plugin README starts
   with the settings for a repository, with no paragraph about the
   `agentdev-devcontainer` image, and `## What it expects` of the `agentdev`
   README names no image that ships the tools.
@@ -322,14 +325,14 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
 `docs/knowledge/data/bugs.md`, `docs/knowledge/data/glossary.md`,
 `docs/user-stories/agent-containers.md`
 
-- [ ] `iwe delete` removed the two guides and the someday idea, and their hubs
+- [x] `iwe delete` removed the two guides and the someday idea, and their hubs
   hold no link to them.
-- [ ] The three bugs are at `stage: cancelled` in
+- [x] The three bugs are at `stage: cancelled` in
   `data/archive/next-release/bugs/`, moved with `iwe rename`, and `data/bugs.md`
   holds no link to them.
-- [ ] In `data/glossary.md`, **Root bootstrap** names no firewall, and the
+- [x] In `data/glossary.md`, **Root bootstrap** names no firewall, and the
   **Allowlist** entry is gone.
-- [ ] `docs/user-stories/agent-containers.md` keeps `## Developer of agentdev`
+- [x] `docs/user-stories/agent-containers.md` keeps `## Developer of agentdev`
   without the Coder story, and has no `## Agentdev user` and no `## Image tree`
   section.
 
@@ -398,7 +401,7 @@ quill-as-a-service](20261122-switch-agentdev-review-to-quill.md).
 ## ADRs
 
 [The agentdev-devcontainer image serves only this
-repository](../adr/0116-image-serves-only-this-repository.md)
+repository](../../../adr/0116-image-serves-only-this-repository.md)
 
 ## Depends on
 
@@ -454,7 +457,8 @@ pull request builds.
 
 - The catalog that the image stages under `/opt/agentdev`, and the review job
   that runs it. [Install the review catalog from the default
-  branch](20261213-review-catalog-from-the-default-branch.md) covers them.
+  branch](../../../plans/20261213-review-catalog-from-the-default-branch.md)
+  covers them.
 - The Claude pre-approval in the create phase.
 - The install of the enabled plugins in the create phase (ADR-0096).
 - `data/guides/worktree-hooks`: Remote Control still starts worktree sessions in
@@ -468,14 +472,10 @@ pull request builds.
   VirtualGL, Playwright, firewall package, hook directory, and allowlist lines.
 - `py_packages/agentdev_runtime/agentdev_runtime/cli.py@PASSTHROUGH` — the
   command table with `xpra` and `firewall`.
-- `py_packages/agentdev_runtime/agentdev_runtime/cli.py@_settings_table` — the
-  `settings` command.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@run` — ends with
   the firewall call.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@main` — reads
   `ENABLE_FIREWALL` and locks egress down on an error.
-- `py_packages/agentdev_runtime/agentdev_runtime/health.py@OPTIONAL_USER_UNITS`
-  — the Xpra unit that `status` reports.
 - `py_packages/agentdev_runtime/agentdev_runtime/doctor.py@services` — the Xpra
   and firewall checks.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@created`,
@@ -484,26 +484,36 @@ pull request builds.
   three `hooks.run` calls.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@main` — the
   `hooks` command.
-- `py_packages/agentdev_runtime/agentdev_runtime/settings.py@markdown_table` —
-  the settings table.
-- `py_packages/agentdev_runtime/agentdev_runtime/settings.py@Settings.boolean` —
-  its only callers read `AGENTDEV_SKIP_XPRA` and `ENABLE_FIREWALL`.
-- `.devcontainer/devcontainer.json#containerEnv.ENABLE_FIREWALL`,
-  `.devcontainer/devcontainer.json#forwardPorts`,
-  `.devcontainer/devcontainer.json#portsAttributes`.
-- `.devcontainer/docker-compose.yml#services.devcontainer.hostname`.
-- `.devcontainer/devcontainer-init.sh` — the block under "Remote Control names
-  its environment after this hostname."
 - `.github/workflows/ci.yml#jobs.dev-container-ci` — the smoke commands for
   `xpra`, `iptables ipset`, and `playwright`.
 - `.github/workflows/ci.yml#jobs.devcontainer-acceptance` — runs the image
   tests.
 - `scripts/tests/test_agentdev_devcontainer_image.py@assert_ready` — asserts the
   Xpra unit state.
-- `scripts/tests/test_agentdev_devcontainer_image.py@test_a_derived_image_keeps_the_managed_lifecycle_and_runs_its_hooks_in_order`
-  — the derived-image test.
 - `scripts/tests/test_devcontainer_init.py` — the tests of the init script.
-- `README.md#firewall-and-desktop`, `README.md#quick-start`,
-  `README.md#the-plugin-catalog`.
+- `README.md#the-plugin-catalog`.
 - `.agents/plugins/agentdev/README.md#installing-in-claude-code`,
   `.agents/plugins/agentdev-iwe/README.md#installing-in-claude-code`.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-14.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship —
+  data/plans/20261213-repository-is-the-plugin-home (commit
+  8b98edde80e24ec951a2ec385271b5acc76ed054)
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  data/adr/0116-image-serves-only-this-repository
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — correct:
+  data/archive/next-release/adr/0107-devcontainer-image-on-plume-devcontainer-base,
+  data/archive/next-release/adr/0021-configuration-is-documented-variables
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-14
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  data/archive/next-release/plans/20261213-repository-is-the-plugin-home

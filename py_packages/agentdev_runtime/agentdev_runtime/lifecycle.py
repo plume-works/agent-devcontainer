@@ -21,7 +21,6 @@ from agentdev_runtime import (
     catalog,
     git,
     health,
-    hooks,
     project,
     settings as env,
     worktree,
@@ -40,7 +39,7 @@ class NotReady(LifecycleError):
 
 
 def workspace_of(settings: env.Settings) -> str:
-    """Return the checkout and export it, so every step and hook sees the same one."""
+    """Return the checkout and export it, so every step sees the same one."""
     folder = settings.get('DEV_WORKSPACE_FOLDER')
     os.environ['DEV_WORKSPACE_FOLDER'] = folder
     return folder
@@ -82,7 +81,7 @@ def created(settings: env.Settings) -> None:
     if marker.is_file():
         print(f'{PREFIX}: the create phase already ran in this container.')
         return
-    # Hooks inherit the working directory; systemd starts this phase elsewhere.
+    # The project steps run in the checkout; systemd starts this phase elsewhere.
     os.chdir(workspace_of(settings))
     claim_project(settings)
     # Before the project's hooks: pre-commit refuses a checkout another UID owns until trusted.
@@ -104,7 +103,6 @@ def created(settings: env.Settings) -> None:
     # Before any Claude session starts: it reads the worktree hooks only then.
     with agent_state.config_lock(settings):
         worktree.register()
-    hooks.run(settings, 'created')
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.touch()
 
@@ -149,11 +147,10 @@ def ready(settings: env.Settings, wait: bool) -> None:
     check(git.credential_helper(settings), 'the git credential helper setup')
     with agent_state.config_lock(settings):
         agent_state.apply_agent_policy()
-    hooks.run(settings, 'started')
 
 
 def attached(settings: env.Settings) -> None:
-    """Run the attach phase: project environment, catalog, attached hooks."""
+    """Run the attach phase: project environment and catalog."""
     folder = workspace_of(settings)
     subprocess.run(['git', 'config', '--global', 'gpg.ssh.program', 'ssh-keygen'], check=True)
     if (Path(folder) / 'pyproject.toml').is_file():
@@ -163,16 +160,10 @@ def attached(settings: env.Settings) -> None:
             catalog.install(settings, folder, 'user')
     else:
         print(f'{folder} ships no complete agentdev catalog; keeping the staged catalog.')
-    hooks.run(settings, 'attached')
 
 
 def main(argv: list[str]) -> int:
-    usage = (
-        'usage: agentdev-runtime lifecycle created [--wait] | ready [--no-wait] | attached'
-        ' | hooks created|started|attached'
-    )
-    if argv[:1] == ['hooks']:
-        return hooks.main(argv[1:])
+    usage = 'usage: agentdev-runtime lifecycle created [--wait] | ready [--no-wait] | attached'
     settings = env.Settings()
     commands = {
         ('created',): lambda: created(settings),
@@ -189,7 +180,6 @@ def main(argv: list[str]) -> int:
         command()
     except (
         LifecycleError,
-        hooks.HookError,
         project.ProjectError,
         agent_state.StateError,
         catalog.CatalogError,

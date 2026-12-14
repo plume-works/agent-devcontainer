@@ -14,10 +14,6 @@
   // ADR-0031. A declaration here too runs each command two times.
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "containerEnv": {
-    // The firewall is installed in the image but inert until this is "true".
-    // See .devcontainer/firewall-allowlist.txt for the allowed destinations.
-    "ENABLE_FIREWALL": "false",
-
     "DEVCONTAINER_ID": "${devcontainerId}",
     "DEV_WORKSPACE_FOLDER": "/workspaces/${localWorkspaceFolderBasename}",
     // From the host environment or the hosting platform's secret store; empty when unset.
@@ -32,14 +28,6 @@
     "MISE_TRUSTED_CONFIG_PATHS": "/workspaces"
   },
 
-  "forwardPorts": [14500],
-  "portsAttributes": {
-    // No requireLocalPort: the Ports panel can map Xpra to a different local port.
-    "14500": {
-      "label": "Xpra HTML5",
-      "onAutoForward": "silent"
-    }
-  },
   "mounts": [
     {
       // Sibling checkout opened as ../project by agent-devcontainer-and-project.code-workspace;
@@ -139,7 +127,6 @@
           "shellcheck",
           "venv",
           "virtualenv",
-          "xpra",
           "zizmor"
         ]
       }

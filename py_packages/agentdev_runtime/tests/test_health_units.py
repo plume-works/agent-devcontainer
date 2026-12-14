@@ -6,12 +6,9 @@ from agentdev_runtime import health
 import pytest
 
 SYSTEMCTL = """#!/bin/sh
-shift_user=""
-[ "$1" = --user ] && shift && shift_user=1
 [ "$1" = is-active ] || exit 64
 shift
 for unit in "$@"; do
-  if [ -n "$shift_user" ]; then echo "${USER_STATE:-active}"; continue; fi
   case "$unit" in
     "$FAILED_UNIT") echo failed ;;
     *) echo "${SYSTEM_STATE:-active}" ;;
@@ -61,11 +58,12 @@ def test_status_points_at_the_journal_of_a_failed_unit(
     stubs: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv('FAILED_UNIT', 'agentdev-bootstrap.service')
-    monkeypatch.setenv('USER_STATE', 'inactive')
 
     assert health.status() == 1
     out = capsys.readouterr().out
-    assert 'agentdev-xpra.service (user): inactive' in out
+    assert [line.split(':')[0] for line in out.splitlines() if not line.startswith(' ')] == list(
+        health.CORE_UNITS
+    )
     assert 'journalctl -u agentdev-bootstrap.service -b --no-pager' in out
 
 
