@@ -71,9 +71,9 @@ commits carry no `[skip ci]`, which would skip `ai-responder.yml` too, so the
 other workflows run beside it. The scratch branch and its pull request are
 deleted after the run.
 
-- [ ] The run shows `agentdev` and `agentdev-iwe` loaded from the clone of the
+- [x] The run shows `agentdev` and `agentdev-iwe` loaded from the clone of the
   default branch.
-- [ ] The run shows the `update-branch` script of the clone exit 0.
+- [x] The run shows the `update-branch` script of the clone exit 0.
 
 ### Task 3: Stop staging the catalog in the image
 
