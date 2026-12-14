@@ -136,21 +136,31 @@ runs:
           echo "name=${APP_SLUG}[bot]"
         } >>"$GITHUB_OUTPUT"
 
-    # Do not set track_progress: the review must reach the pull request as a submitted review.
+    # Scratch: replaces the Claude Responder step to observe the loaded catalog.
     - name: Claude Responder
       id: claude_responder
-      uses: anthropics/claude-code-action@v1
-      with:
-        # The image's managed settings block the action's own installer.
-        path_to_claude_code_executable: /usr/local/bin/claude
-        claude_code_oauth_token: ${{ inputs.claude-code-oauth-token }}
-        github_token: ${{ steps.app_token.outputs.token }}
-        bot_id: ${{ steps.app_bot.outputs.id }}
-        bot_name: ${{ steps.app_bot.outputs.name }}
-        settings: ${{ steps.claude_settings.outputs.json }}
-        claude_args: ${{ steps.claude_args.outputs.args }}
-        show_full_output: true
-        prompt: ${{ inputs.prompt }}
+      shell: bash
+      env:
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-code-oauth-token }}
+        SETTINGS: ${{ steps.claude_settings.outputs.json }}
+      run: |
+        mkdir -p "${HOME}/.claude"
+        user="${HOME}/.claude/settings.json"
+        [[ -f "${user}" ]] || echo '{}' >"${user}"
+        jq -s '.[0] + .[1]' "${user}" <(printf '%s' "${SETTINGS}") >"${user}.new"
+        mv "${user}.new" "${user}"
+        echo '--- local settings of the checkout'
+        cat .claude/settings.local.json || true
+        echo '--- claude plugin list'
+        claude plugin list || true
+        out="${RUNNER_TEMP}/claude-init.jsonl"
+        /usr/local/bin/claude -p 'Reply with the single word ok.' --max-turns 1 \
+          --output-format stream-json --verbose >"${out}" || true
+        echo '--- plugins of the init event'
+        jq -c 'select(.type == "system" and .subtype == "init") | .plugins' "${out}"
+        echo '--- update-branch --help from the clone'
+        "${RUNNER_TEMP}/agentdev-catalog/.agents/plugins/agentdev/skills/update-branch/agent-code/update-branch" --help
+        echo "update-branch exit: $?"
 
     # The finished review takes the request: see ADR-0059. A
     # cancelled review keeps the label for the run that replaced it, and another
