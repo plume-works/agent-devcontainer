@@ -228,11 +228,6 @@ pull request builds.
   message for a checkout with no complete catalog.
 - `py_packages/agentdev_runtime/agentdev_runtime/settings.py@VARIABLES` —
   declares `AGENTDEV_CATALOG_DIR`.
-- `docker/devcontainer/agentdev-devcontainer.Dockerfile › "ENV AGENTDEV_CATALOG_DIR=/opt/agentdev"`
-  — the staging layer.
-- `scripts/tests/test_agentdev_devcontainer_lifecycle.py@test_create_without_a_staged_catalog_skips_its_install`,
-  `scripts/tests/test_agentdev_devcontainer_lifecycle.py@test_attach_keeps_the_staged_catalog_for_an_incomplete_checkout`
-  — the tests that the new tests replace.
 - `.github/workflows/ai-responder.yml` — pins the image of the review job.
 - `README.md#the-plugin-catalog`, `README.md#pull-request-automation`,
   `docs/knowledge/data/product.md#constraints`,
