@@ -5,8 +5,9 @@ Reject line-number references and unresolved anchors in the knowledge graph.
 
 Runs from the repository root and scans `docs/knowledge/data/**/*.md` and the Markdown files that
 each glob argument matches, except those under the archive. Lists every violation as
-``path:line [rule] message`` and exits 1 when there is any. ``IGNORE_LIST`` maps a file to the back-ticked spans in it that are not anchors;
-an entry that skips no unresolved anchor is a violation.
+``path:line [rule] message`` and exits 1 when there is any. ``IGNORE_LIST`` maps a file to the
+back-ticked spans in it that are not anchors; an entry that skips no unresolved anchor is a
+violation.
 The anchor syntax, both checks, and their scopes: see ADR-0119.
 """
 

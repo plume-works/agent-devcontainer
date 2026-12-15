@@ -133,7 +133,7 @@ def test_files_outside_scope_are_ignored(write: Write, run: Run) -> None:
 )
 def test_archived_documents_are_not_checked(write: Write, run: Run, relative: str) -> None:
     """A record under the archive is neither re-verified nor maintained."""
-    write(relative, '# Old\n\nsee `scripts/gone.py:120` and line 42\n')
+    write(relative, '---\nstage: pending\n---\n# Old\n\nsee `gone.py:120` and `gone.py@main`\n')
     result = run()
     assert result.returncode == 0, result.stdout
 
