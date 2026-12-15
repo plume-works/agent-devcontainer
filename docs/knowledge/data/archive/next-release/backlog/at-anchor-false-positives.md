@@ -1,12 +1,13 @@
 ---
 type: task
-stage: pending
+stage: done
 priority: low
 created: 2026-11-24
 description: Add an ignore list of span-and-file pairs so .agents/plugins/agentdev-iwe/bin/check-anchors skips a back-ticked name@ref span, such as a GitHub Action ref, that is not a code anchor.
 sources:
 - resource: .agents/plugins/agentdev-iwe/bin/check-anchors
 - resource: https://github.com/plume-works/agent-devcontainer/pull/991
+completed: 2026-12-15
 ---
 
 # Skip name@ref spans that are not anchors in the anchor checker
