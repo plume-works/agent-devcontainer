@@ -65,10 +65,16 @@ version = "0.0.0"
 source = { virtual = ".agents/plugins/agentdev-iwe" }
 dependencies = [
     { name = "agentdev-lib" },
+    { name = "json5" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "agentdev-lib", editable = "py_packages/agentdev_lib" }]
+requires-dist = [
+    { name = "agentdev-lib", editable = "py_packages/agentdev_lib" },
+    { name = "json5", specifier = ">=0.17.3" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
+]
 
 [[package]]
 name = "agentdev-lib"

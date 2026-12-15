@@ -192,7 +192,7 @@ rg -n "AGENTDEV_CATALOG_DIR|AGENTDEV_PLUGIN_VERSION|UV_FIND_LINKS|staged|stages 
   .github/actions/run-claude-responder/action.yml README.md \
   docs/knowledge/data/product.md .agents/plugins/agentdev/README.md
 iwe schema validate
-uv run scripts/check-anchors.py
+uv run pre-commit run check-anchors
 ```
 
 The `rg` command prints nothing.

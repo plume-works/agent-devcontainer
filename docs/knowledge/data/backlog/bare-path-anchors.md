@@ -3,9 +3,9 @@ type: task
 stage: pending
 priority: medium
 created: 2026-11-08
-description: Decide if scripts/check-anchors.py must also check that a bare back-ticked path names a file that exists, or if a bare path stays a reference that the resolver does not check.
+description: Decide if .agents/plugins/agentdev-iwe/bin/check-anchors must also check that a bare back-ticked path names a file that exists, or if a bare path stays a reference that the resolver does not check.
 sources:
-- resource: scripts/check-anchors.py
+- resource: .agents/plugins/agentdev-iwe/bin/check-anchors
 - resource: docs/knowledge/data/plans/20261108-line-free-anchors.md
 ---
 
@@ -13,12 +13,12 @@ sources:
 
 `AGENTS.md#best-practices-for-agents` › "NEVER RECORD LINE NUMBERS" counts a
 bare `<path>` that names a full file as an anchor, and says that
-`scripts/check-anchors.py` enforces the graph and the catalog.
-`scripts/check-anchors.py@anchors` gives only spans that hold `@`, `#`, or a
-quote, as Task 2 of the line-free anchors plan defines an anchor. So a bare
-back-ticked path under an active plan's `## Key references`, in an open bug or
-backlog item, or in a guide is never checked for existence. The rule and the
-code disagree until one of them changes.
+`.agents/plugins/agentdev-iwe/bin/check-anchors` enforces the graph and the
+catalog. `.agents/plugins/agentdev-iwe/bin/check-anchors@anchors` gives only
+spans that hold `@`, `#`, or a quote, as Task 2 of the line-free anchors plan
+defines an anchor. So a bare back-ticked path under an active plan's
+`## Key references`, in an open bug or backlog item, or in a guide is never
+checked for existence. The rule and the code disagree until one of them changes.
 
 The work is to decide one of:
 

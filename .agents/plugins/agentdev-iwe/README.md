@@ -65,3 +65,49 @@ repos:
 Then run `pre-commit install`. The hook runs at the `commit-msg` stage, which
 `pre-commit install` installs only when `default_install_hook_types` lists it.
 The hook needs `uv` on `PATH`.
+
+## Checking the knowledge graph
+
+More hooks enforce rules that the schema documents of the knowledge base
+state. Add them under the same `repo` and `rev` as `completion-evidence`:
+
+```yaml
+repos:
+  - repo: https://github.com/plume-works/agent-devcontainer
+    rev: <commit of main>
+    hooks:
+      - id: completion-evidence
+      - id: ship-records
+      - id: hub-order
+      - id: banned-frontmatter-keys
+      - id: check-anchors
+      - id: shared-ranks
+```
+
+- `ship-records` checks the Ship review of a plan, the `## Fix` section of a
+  done bug, the links of a release page, and that each work item and ADR is
+  inside or outside `docs/knowledge/data/archive/` as its stage needs.
+- `hub-order` checks that each hub that `[schemas.hub]` binds in
+  `.iwe/config.toml` lists its members sorted by key, and that the binding names
+  every `type: hub` document.
+- `banned-frontmatter-keys` checks that no document under
+  `docs/knowledge/data/` sets `status`, `generated`, or `verified`.
+- `check-anchors` checks that no document under `docs/knowledge/data/` records
+  a line number, and that each code anchor resolves in a guide, an as-built
+  document, an open bug or task, and the `## Key references` of an active plan.
+  It runs on every commit, because a rename in any file can break an anchor.
+- `shared-ranks` prints the work items that share a `rank`. Equal ranks are
+  valid, so it never fails.
+
+A commit runs each hook on the documents it changes. To check the whole graph
+in CI, run each hook over every file:
+
+```sh
+pre-commit run ship-records --all-files
+pre-commit run hub-order --all-files
+pre-commit run banned-frontmatter-keys --all-files
+pre-commit run check-anchors --all-files
+pre-commit run shared-ranks --all-files
+```
+
+These hooks also need `uv` on `PATH`.
