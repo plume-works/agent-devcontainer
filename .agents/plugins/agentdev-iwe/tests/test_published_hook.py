@@ -190,10 +190,10 @@ def test_published_check_anchors_hook_skips_a_listed_span_only_in_its_file(
     assert 'hypervisor.md' not in result.stdout
 
 
-def test_published_check_anchors_hook_leaves_line_numbers_in_the_archive(
+def test_published_check_anchors_hook_does_not_read_the_archive(
     plugin_tmp_path: Path, plugin_root: Path
 ) -> None:
-    """Line numbers pass in an archived plan and still fail in a live guide."""
+    """A line number passes in an archived plan and still fails in a live guide."""
     files = {
         'docs/knowledge/data/archive/1.0.0/plans/20260101-old.md': '# Old\n\nSee `gone.py:7`.\n',
         'docs/knowledge/data/guides/setup.md': '# Setup\n\nSee `gone.py:7`.\n',

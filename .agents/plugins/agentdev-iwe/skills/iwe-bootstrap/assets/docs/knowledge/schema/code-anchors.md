@@ -1,8 +1,7 @@
 # Code anchors
 
 An anchor names a place in a file. A document never records a line number: it is
-wrong the next time the file changes. The check skips `data/archive/`, so a
-finished record keeps the line numbers it was written with.
+wrong the next time the file changes.
 
 - Code: `path@Class.method` or `path@function`.
 - Markdown: `path#heading-slug`.

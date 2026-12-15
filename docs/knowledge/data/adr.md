@@ -240,5 +240,5 @@ branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 [A release without a build reuses the tested main
 image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
 
-[Live text names places by anchors; archived records keep their line
-numbers](adr/0119-archived-records-keep-their-line-numbers.md)
+[Committed text outside the archive names places by anchors, not by line
+numbers](adr/0119-anchors-not-line-numbers-outside-the-archive.md)

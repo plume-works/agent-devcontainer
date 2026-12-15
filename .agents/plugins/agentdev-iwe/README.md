@@ -95,8 +95,8 @@ repos:
 - `check-anchors` checks that no document under `docs/knowledge/data/` records
   a line number, and that each code anchor resolves in a guide, an as-built
   document, an open bug or task, and the `## Key references` of an active plan.
-  It skips line numbers under `data/archive/`, so a finished record keeps the
-  ones it was written with.
+  It does not read `data/archive/`: archived records are neither re-verified
+  nor maintained.
   It runs on every commit, because a rename in any file can break an anchor.
   A back-ticked `name@ref` span that is not an anchor, such as an e-mail
   address or an SSH destination, goes in `docs/knowledge/check-anchors-ignore.yml`.

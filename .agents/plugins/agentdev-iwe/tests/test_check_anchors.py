@@ -131,8 +131,8 @@ def test_files_outside_scope_are_ignored(write: Write, run: Run) -> None:
         'docs/knowledge/data/archive/2.1.0/bugs/old.md',
     ],
 )
-def test_archived_documents_keep_their_line_numbers(write: Write, run: Run, relative: str) -> None:
-    """A finished record under the archive keeps the line numbers it was written with."""
+def test_archived_documents_are_not_checked(write: Write, run: Run, relative: str) -> None:
+    """A record under the archive is neither re-verified nor maintained."""
     write(relative, '# Old\n\nsee `scripts/gone.py:120` and line 42\n')
     result = run()
     assert result.returncode == 0, result.stdout
