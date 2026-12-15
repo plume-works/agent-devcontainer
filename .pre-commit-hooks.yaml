@@ -6,3 +6,25 @@
   language: script
   always_run: true
   stages: [commit-msg]
+
+- id: ship-records
+  name: ship-records
+  description: Ship records are well formed and each work item and ADR is on the side of the archive its stage needs.
+  entry: .agents/plugins/agentdev-iwe/bin/ship-records
+  language: script
+  files: '^docs/knowledge/data/(adr|archive|backlog|bugs|plans|releases)/.*\.md$'
+
+- id: hub-order
+  name: hub-order
+  description: Every hub of the knowledge graph lists its members sorted by key.
+  entry: .agents/plugins/agentdev-iwe/bin/hub-order
+  language: script
+  files: '^(\.iwe/config\.toml|docs/knowledge/data/[^/]+\.md)$'
+  pass_filenames: false
+
+- id: banned-frontmatter-keys
+  name: banned-frontmatter-keys
+  description: No knowledge graph document sets `status`, `generated`, or `verified`.
+  entry: .agents/plugins/agentdev-iwe/bin/banned-frontmatter-keys
+  language: script
+  files: '^docs/knowledge/data/.*\.md$'

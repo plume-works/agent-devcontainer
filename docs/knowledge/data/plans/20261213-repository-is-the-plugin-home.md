@@ -441,7 +441,7 @@ rg -n -F '`agentdev-devcontainer` image' .agents/plugins/agentdev/README.md \
   .agents/plugins/agentdev-iwe/README.md
 iwe schema validate
 uv run scripts/check-anchors.py
-uv run scripts/check-ship-records.py
+.agents/plugins/agentdev-iwe/bin/ship-records $(git ls-files 'docs/knowledge/data/*.md')
 ```
 
 The two `rg` commands print nothing.

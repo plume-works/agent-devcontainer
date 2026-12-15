@@ -153,7 +153,7 @@ repos:
       # Ship records, archive placement, and link-free release pages.
       - id: ship-records
         name: ship-records
-        entry: mise -E dev exec --locked -- uv run scripts/check-ship-records.py
+        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/ship-records
         language: system
         files: '^docs/knowledge/data/(adr|archive|backlog|bugs|plans|releases)/.*\.md$'
         pass_filenames: true
@@ -170,9 +170,17 @@ repos:
       # ADR-0008.
       - id: banned-frontmatter-keys
         name: banned-frontmatter-keys
-        entry: mise -E dev exec --locked -- uv run pytest docs/knowledge/tests/test_banned_frontmatter_keys.py
+        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/banned-frontmatter-keys
         language: system
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?docs/knowledge/data/.*\.md$'
+        pass_filenames: true
+
+      # A hub lists its members sorted by key, so parallel pull requests insert at different lines.
+      - id: hub-order
+        name: hub-order
+        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/hub-order
+        language: system
+        files: '^(\.iwe/config\.toml|docs/knowledge/data/[^/]+\.md)$'
         pass_filenames: false
 
       # Each plugin pins the exact agentdev-lib version; see ADR-0105.

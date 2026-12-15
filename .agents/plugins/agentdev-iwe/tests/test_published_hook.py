@@ -1,4 +1,4 @@
-"""Run the published `completion-evidence` hook with `pre-commit try-repo` in a fixture."""
+"""Run the published hooks with `pre-commit try-repo` in fixture repositories."""
 
 from __future__ import annotations
 
@@ -79,4 +79,74 @@ def test_published_hook_accepts_a_tick_with_evidence(consumer: Path, plugin_root
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'completion-evidence' in result.stdout
+    assert 'Passed' in result.stdout
+
+
+BUG = '---\ntype: bug\nstage: done\n---\n\n# Bug: example\n\n## Symptom\n\nIt breaks.\n'
+HUB_CONFIG = '[workspace]\npath = "docs/knowledge"\n\n[schemas.hub]\nmatch = ["data/plans"]\n'
+HUB = '---\ntype: hub\n---\n\n# Plans\n\n'
+GRAPH_HOOKS = {
+    'ship-records': (
+        {'docs/knowledge/data/archive/1.0.0/bugs/example.md': BUG},
+        {'docs/knowledge/data/archive/1.0.0/bugs/example.md': f'{BUG}\n## Fix\n\nFixed.\n'},
+        'docs/knowledge/data/archive/1.0.0/bugs/example.md:1 ',
+    ),
+    'hub-order': (
+        {
+            '.iwe/config.toml': HUB_CONFIG,
+            'docs/knowledge/data/plans.md': f'{HUB}[B](plans/b.md)\n\n[A](plans/a.md)\n',
+        },
+        {
+            '.iwe/config.toml': HUB_CONFIG,
+            'docs/knowledge/data/plans.md': f'{HUB}[A](plans/a.md)\n\n[B](plans/b.md)\n',
+        },
+        'data/plans: plans/a.md is out of order',
+    ),
+    'banned-frontmatter-keys': (
+        {'docs/knowledge/data/note.md': '---\ntype: note\nstatus: x\n---\n# Note\n'},
+        {'docs/knowledge/data/note.md': '---\ntype: note\n---\n# Note\n'},
+        'docs/knowledge/data/note.md: status',
+    ),
+}
+
+
+def try_graph_hook(
+    plugin_tmp_path: Path, plugin_root: Path, hook: str, files: dict[str, str]
+) -> subprocess.CompletedProcess[str]:
+    """Run a published graph hook over every file of a consuming repository holding `files`."""
+    root = plugin_tmp_path / 'consumer'
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    assert run(root, 'git', 'init', '--quiet', '--initial-branch=main').returncode == 0
+    run(root, 'git', 'add', '--all')
+    return run(
+        root, sys.executable, '-m', 'pre_commit', 'try-repo',
+        str(plugin_root.parents[2]), hook, '--all-files',
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize('hook', GRAPH_HOOKS)
+def test_published_graph_hook_refuses_a_broken_graph(
+    plugin_tmp_path: Path, plugin_root: Path, hook: str
+) -> None:
+    """A graph that breaks the hook's rule fails, and the output names the problem."""
+    broken, _, problem = GRAPH_HOOKS[hook]
+
+    result = try_graph_hook(plugin_tmp_path, plugin_root, hook, broken)
+
+    assert result.returncode != 0
+    assert problem in result.stdout
+
+
+@pytest.mark.parametrize('hook', GRAPH_HOOKS)
+def test_published_graph_hook_accepts_a_sound_graph(
+    plugin_tmp_path: Path, plugin_root: Path, hook: str
+) -> None:
+    """A graph that keeps the hook's rule passes."""
+    _, sound, _ = GRAPH_HOOKS[hook]
+
+    result = try_graph_hook(plugin_tmp_path, plugin_root, hook, sound)
+
+    assert result.returncode == 0, result.stdout + result.stderr
     assert 'Passed' in result.stdout

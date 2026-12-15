@@ -65,3 +65,39 @@ repos:
 Then run `pre-commit install`. The hook runs at the `commit-msg` stage, which
 `pre-commit install` installs only when `default_install_hook_types` lists it.
 The hook needs `uv` on `PATH`.
+
+## Checking the knowledge graph
+
+Three more hooks enforce rules that the schema documents of the knowledge base
+state. Add them under the same `repo` and `rev` as `completion-evidence`:
+
+```yaml
+repos:
+  - repo: https://github.com/plume-works/agent-devcontainer
+    rev: <commit of main>
+    hooks:
+      - id: completion-evidence
+      - id: ship-records
+      - id: hub-order
+      - id: banned-frontmatter-keys
+```
+
+- `ship-records` checks the Ship review of a plan, the `## Fix` section of a
+  done bug, the links of a release page, and that each work item and ADR is
+  inside or outside `docs/knowledge/data/archive/` as its stage needs.
+- `hub-order` checks that each hub that `[schemas.hub]` binds in
+  `.iwe/config.toml` lists its members sorted by key, and that the binding names
+  every `type: hub` document.
+- `banned-frontmatter-keys` checks that no document under
+  `docs/knowledge/data/` sets `status`, `generated`, or `verified`.
+
+A commit runs each hook on the documents it changes. To check the whole graph
+in CI, run each hook over every file:
+
+```sh
+pre-commit run ship-records --all-files
+pre-commit run hub-order --all-files
+pre-commit run banned-frontmatter-keys --all-files
+```
+
+These hooks also need `uv` on `PATH`.
