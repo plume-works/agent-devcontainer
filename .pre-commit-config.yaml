@@ -161,7 +161,7 @@ repos:
       # Always runs: a code rename in any file can break an anchor in use. See ADR-0083.
       - id: check-anchors
         name: check-anchors
-        entry: mise -E dev exec --locked -- uv run scripts/check-anchors.py
+        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/check-anchors '.agents/plugins/*/skills/**/*.md' '.agents/plugins/*/agents/**/*.md'
         language: system
         always_run: true
         pass_filenames: false
@@ -182,6 +182,15 @@ repos:
         language: system
         files: '^(\.iwe/config\.toml|docs/knowledge/data/[^/]+\.md)$'
         pass_filenames: false
+
+      # Equal ranks are valid and break by key; the warning only surfaces them.
+      - id: shared-ranks
+        name: shared-ranks
+        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/shared-ranks
+        language: system
+        files: '^docs/knowledge/data/.*\.md$'
+        pass_filenames: false
+        verbose: true
 
       # Each plugin pins the exact agentdev-lib version; see ADR-0105.
       - id: sync-agentdev-lib-pins

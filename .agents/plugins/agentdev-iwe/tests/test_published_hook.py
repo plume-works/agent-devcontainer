@@ -107,6 +107,11 @@ GRAPH_HOOKS = {
         {'docs/knowledge/data/note.md': '---\ntype: note\n---\n# Note\n'},
         'docs/knowledge/data/note.md: status',
     ),
+    'check-anchors': (
+        {'docs/knowledge/data/bugs/example.md': f'{BUG}\nSee `tool.py:7`.\n'},
+        {'docs/knowledge/data/bugs/example.md': f'{BUG}\nSee `tool.py@main`.\n', 'tool.py': ''},
+        'docs/knowledge/data/bugs/example.md:',
+    ),
 }
 
 
@@ -150,3 +155,16 @@ def test_published_graph_hook_accepts_a_sound_graph(
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'Passed' in result.stdout
+
+
+def test_published_shared_ranks_hook_names_a_shared_rank_and_passes(
+    plugin_tmp_path: Path, plugin_root: Path
+) -> None:
+    """Two work items at one rank are named, and the hook still passes."""
+    task = '---\ntype: task\nstage: pending\nrank: 100\n---\n# Task\n'
+    files = {f'docs/knowledge/data/backlog/{name}.md': task for name in ('alpha', 'beta')}
+
+    result = try_graph_hook(plugin_tmp_path, plugin_root, 'shared-ranks', files)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'rank 100 is shared by data/backlog/alpha, data/backlog/beta' in result.stdout

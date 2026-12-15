@@ -28,3 +28,20 @@
   entry: .agents/plugins/agentdev-iwe/bin/banned-frontmatter-keys
   language: script
   files: '^docs/knowledge/data/.*\.md$'
+
+- id: check-anchors
+  name: check-anchors
+  description: No knowledge graph document records a line number, and every code anchor that must resolve does.
+  entry: .agents/plugins/agentdev-iwe/bin/check-anchors
+  language: script
+  always_run: true
+  pass_filenames: false
+
+- id: shared-ranks
+  name: shared-ranks
+  description: Warns about work items of the knowledge graph that share a rank; never fails.
+  entry: .agents/plugins/agentdev-iwe/bin/shared-ranks
+  language: script
+  files: '^docs/knowledge/data/.*\.md$'
+  pass_filenames: false
+  verbose: true

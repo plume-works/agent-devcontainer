@@ -440,8 +440,8 @@ rg -n -i 'xpra|virtualgl|vglrun|playwright|mcp.inspector|firewall|ipset|AGENTDEV
 rg -n -F '`agentdev-devcontainer` image' .agents/plugins/agentdev/README.md \
   .agents/plugins/agentdev-iwe/README.md
 iwe schema validate
-uv run scripts/check-anchors.py
-.agents/plugins/agentdev-iwe/bin/ship-records $(git ls-files 'docs/knowledge/data/*.md')
+uv run pre-commit run check-anchors
+uv run pre-commit run ship-records --all-files
 ```
 
 The two `rg` commands print nothing.

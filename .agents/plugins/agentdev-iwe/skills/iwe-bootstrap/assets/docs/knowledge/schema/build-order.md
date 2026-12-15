@@ -17,4 +17,5 @@ rank: 300 # optional; positive integer
   item.
 - A done or cancelled item has no `rank`. The session that closes the item
   removes it.
-- Equal ranks are valid. The key decides their order, and CI gives a warning.
+- Equal ranks are valid. The key decides their order, and the `shared-ranks`
+  hook gives a warning.
