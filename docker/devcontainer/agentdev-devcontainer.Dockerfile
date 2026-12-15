@@ -108,7 +108,7 @@ RUN --mount=type=bind,source=.claude-plugin,target=/tmp/catalog/.claude-plugin \
  && export UV_PYTHON=/usr/bin/python3 UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy \
  && uv build --wheel --out-dir "$UV_FIND_LINKS" /tmp/agentdev-lib \
  && jq -r '.plugins[].source' "$m" | while read -r source; do \
-      uv sync --offline --project "$AGENTDEV_CATALOG_DIR/${source#./}" || exit 1; \
+      uv sync --project "$AGENTDEV_CATALOG_DIR/${source#./}" || exit 1; \
     done \
  && find "$AGENTDEV_CATALOG_DIR" -depth -type d \( -name __pycache__ -o -name .pytest_cache \
       -o -name .ruff_cache -o -name .tmp -o -name tests \) -exec rm -rf {} + \

@@ -98,7 +98,7 @@ NEVER put AI attribution in a pull request body — no "Generated with Claude Co
 
     Only machine positions keep a line: the `line` field GitHub's API needs
     to place an inline review comment, and raw tool output, which a report
-    never quotes with its line numbers. `scripts/check-anchors.py` enforces
+    never quotes with its line numbers. `.agents/plugins/agentdev-iwe/bin/check-anchors` enforces
     the graph and the catalog.
 
 14. **Never write or install files under `.git/hooks` directly.** Wire every
