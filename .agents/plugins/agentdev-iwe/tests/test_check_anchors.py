@@ -124,6 +124,20 @@ def test_files_outside_scope_are_ignored(write: Write, run: Run) -> None:
     assert run().returncode == 0
 
 
+@pytest.mark.parametrize(
+    'relative',
+    [
+        'docs/knowledge/data/archive/next-release/plans/20260101-old.md',
+        'docs/knowledge/data/archive/2.1.0/bugs/old.md',
+    ],
+)
+def test_archived_documents_are_not_checked(write: Write, run: Run, relative: str) -> None:
+    """A record under the archive is neither re-verified nor maintained."""
+    write(relative, '---\nstage: pending\n---\n# Old\n\nsee `gone.py:120` and `gone.py@main`\n')
+    result = run()
+    assert result.returncode == 0, result.stdout
+
+
 def test_fenced_blocks_are_scanned_and_every_violation_listed(write: Write, run: Run) -> None:
     """A fenced block is not exempt, and every violation is reported."""
     write(GRAPH_DOC, '# Bug\n\n```\nx.py:1\n```\n\nline 2 and y.py:9\n')

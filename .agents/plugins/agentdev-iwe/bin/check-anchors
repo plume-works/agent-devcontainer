@@ -4,10 +4,11 @@
 Reject line-number references and unresolved anchors in the knowledge graph.
 
 Runs from the repository root and scans `docs/knowledge/data/**/*.md` and the Markdown files that
-each glob argument matches. Lists every violation as ``path:line [rule] message`` and exits 1
-when there is any. ``IGNORE_LIST`` maps a file to the back-ticked spans in it that are not anchors;
-an entry that skips no unresolved anchor is a violation.
-The anchor syntax, both checks, and their scopes: see ADR-0083.
+each glob argument matches, except those under the archive. Lists every violation as
+``path:line [rule] message`` and exits 1 when there is any. ``IGNORE_LIST`` maps a file to the
+back-ticked spans in it that are not anchors; an entry that skips no unresolved anchor is a
+violation.
+The anchor syntax, both checks, and their scopes: see ADR-0119.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ import yaml
 GRAPH_GLOB = 'docs/knowledge/data/**/*.md'
 IGNORE_LIST = Path('docs/knowledge/check-anchors-ignore.yml')
 DATA = Path('docs/knowledge/data')
+ARCHIVE = DATA / 'archive'
 OPEN_STAGES = frozenset({'pending', 'planned'})
 
 LINE_NUMBER_FORMS = (
@@ -65,8 +67,9 @@ class Violation:
 
 
 def scanned_files(root: Path, globs: list[str]) -> list[Path]:
-    """Return every file that the graph glob or one of ``globs`` matches, sorted."""
-    return sorted({path for pattern in (GRAPH_GLOB, *globs) for path in root.glob(pattern)})
+    """Return every file outside the archive that the graph glob or a ``globs`` entry matches."""
+    matched = {path for pattern in (GRAPH_GLOB, *globs) for path in root.glob(pattern)}
+    return sorted(path for path in matched if not path.relative_to(root).is_relative_to(ARCHIVE))
 
 
 def line_number_violations(root: Path, path: Path) -> list[Violation]:
