@@ -167,9 +167,6 @@ volume](adr/0081-venv-link-to-the-home-volume.md)
 [Each tool reads only its own key in
 `.agent.metadata.json`](adr/0082-agent-metadata-key-per-tool.md)
 
-[Committed text names places by anchors, not by line
-numbers](adr/0083-anchors-not-line-numbers.md)
-
 [Claude Code and OpenCode are the only
 harnesses](adr/0084-claude-code-and-opencode-only.md)
 
@@ -242,3 +239,6 @@ branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 
 [A release without a build reuses the tested main
 image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
+
+[Live text names places by anchors; archived records keep their line
+numbers](adr/0119-archived-records-keep-their-line-numbers.md)
