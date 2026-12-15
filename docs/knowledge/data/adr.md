@@ -239,3 +239,6 @@ repository](adr/0116-image-serves-only-this-repository.md)
 
 [The CI review installs the catalog of the default
 branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+
+[A release without a build reuses the tested main
+image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
