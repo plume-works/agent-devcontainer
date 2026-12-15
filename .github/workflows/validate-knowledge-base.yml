@@ -32,6 +32,7 @@ jobs:
             - docs/knowledge/**
             - .iwe
             - .agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/**
+            - .agents/plugins/agentdev-iwe/bin/**
             - mise.toml
             - mise.lock
             - pyproject.toml

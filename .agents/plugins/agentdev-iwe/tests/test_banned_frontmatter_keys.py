@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 from pathlib import Path
 import subprocess
 
 import pytest
 
-BANNED_KEYS = ('status', 'generated', 'verified')
+# The parametrization needs the keys at collection, before the `plugin_root` fixture exists.
+SCRIPT = str(Path(__file__).resolve().parents[1] / 'bin' / 'banned-frontmatter-keys')
+_LOADER = importlib.machinery.SourceFileLoader('banned_frontmatter_keys', SCRIPT)
+_SPEC = importlib.util.spec_from_file_location('banned_frontmatter_keys', SCRIPT, loader=_LOADER)
+assert _SPEC and _SPEC.loader
+_MODULE = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MODULE)
+BANNED_KEYS = _MODULE.BANNED_KEYS
 
 
 @pytest.mark.parametrize('key', BANNED_KEYS)
