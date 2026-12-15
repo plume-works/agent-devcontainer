@@ -168,3 +168,23 @@ def test_published_shared_ranks_hook_names_a_shared_rank_and_passes(
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'rank 100 is shared by data/backlog/alpha, data/backlog/beta' in result.stdout
+
+
+def test_published_check_anchors_hook_skips_a_listed_span_only_in_its_file(
+    plugin_tmp_path: Path, plugin_root: Path
+) -> None:
+    """The consumer's ignore list lets one file name `root@pam`; another file still fails."""
+    record = '---\ntype: as-built\n---\n\n# Hypervisor\n\nLog in as `root@pam`.\n'
+    files = {
+        'docs/knowledge/check-anchors-ignore.yml': (
+            'docs/knowledge/data/as-built/hypervisor.md:\n  - root@pam\n'
+        ),
+        'docs/knowledge/data/as-built/hypervisor.md': record,
+        'docs/knowledge/data/guides/backup.md': record,
+    }
+
+    result = try_graph_hook(plugin_tmp_path, plugin_root, 'check-anchors', files)
+
+    assert result.returncode != 0
+    assert 'docs/knowledge/data/guides/backup.md:7 [anchor] `root@pam`' in result.stdout
+    assert 'hypervisor.md' not in result.stdout

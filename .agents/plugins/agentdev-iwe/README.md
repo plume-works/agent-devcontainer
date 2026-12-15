@@ -96,6 +96,20 @@ repos:
   a line number, and that each code anchor resolves in a guide, an as-built
   document, an open bug or task, and the `## Key references` of an active plan.
   It runs on every commit, because a rename in any file can break an anchor.
+  A back-ticked `name@ref` span that is not an anchor, such as an e-mail
+  address or an SSH destination, goes in `docs/knowledge/check-anchors-ignore.yml`.
+  This YAML file maps a file path, relative to the repository root, to the list
+  of spans to skip in that file. Write each span without its back-ticks:
+
+  ```yaml
+  docs/knowledge/data/as-built/hypervisor.md:
+    - root@pam
+    - user@192.0.2.10
+  ```
+
+  A listed span is skipped only in its own file. The hook reports an entry that
+  skips no unresolved anchor. A line-number reference is never skipped.
+
 - `shared-ranks` prints the work items that share a `rank`. Equal ranks are
   valid, so it never fails.
 
