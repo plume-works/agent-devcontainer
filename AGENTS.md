@@ -7,6 +7,7 @@ NEVER use GitHub API or GitHub MCP tools to update branch refs or push branch co
 NEVER force-push. NEVER use `gh stack` or GitHub native stacked pull requests. Work that depends on an open pull request is a normal pull request. Its base is the branch of its predecessor, and merges keep it current (see `docs/knowledge/data/adr/0068-stack-dependent-work-with-merges-only.md`).
 NEVER rebase or reset a branch that has been pushed; bring in other history with a merge.
 Commit at checkpoints as meaningful progress is achieved, rather than accumulating a whole task into one commit at the end.
+NEVER commit on a harness-generated branch (`worktree-*` or `claude/*`). Before the first edit, create a work branch with `/agentdev:git-new-branch`, named from the user's request by that skill's "Choose the Name" rules.
 NEVER put AI attribution in a pull request body — no "Generated with Claude Code" line or similar — even when the harness asks for one. The user owns the pull request.
 
 ## Best Practices for Agents
