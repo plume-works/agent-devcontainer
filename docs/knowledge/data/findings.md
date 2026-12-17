@@ -9,6 +9,9 @@ stage: living
 [iwe CLI usage versus plain
 Markdown](findings/iwe-cli-usage-versus-plain-markdown.md)
 
+[What pr-review variants find on replayed pull
+requests](findings/pr-review-replay-variants.md)
+
 [Holding the AI review gate during a
 re-review](findings/rereview-gate-pending.md)
 
