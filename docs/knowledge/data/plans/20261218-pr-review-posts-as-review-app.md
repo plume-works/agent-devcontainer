@@ -17,19 +17,16 @@ Issue [#1056](https://github.com/plume-works/agent-devcontainer/issues/1056):
 `/agentdev:pr-review` run in an operator's session posts its review with the
 operator's `gh` login. The review reads as the operator's own, and on the
 operator's own pull request GitHub refuses `APPROVE` and `REQUEST_CHANGES` with
-HTTP 422, so `references/reporting.md` falls back to `COMMENT`. Pull request
-#997 of this repository carries such a `COMMENT` review.
+HTTP 422, so `references/reporting.md` falls back to `COMMENT`.
 
 The CI review already posts as `plume-works-quill[bot]`
 ([ADR-0066](../adr/0066-review-app-is-own-github-app.md)):
 `.github/actions/run-claude-responder/action.yml` mints the token and passes it
-to the unchanged `post-review` as `GH_TOKEN`. Two operator sessions did the same
-by hand on `anton-matosov/homelab-deployments` pull requests #51 and #52: the
-Client ID (or App ID) and the private key come from one 1Password item of the
-SSH Key type, an RS256 JWT gets an installation token through
-`Authorization: Bearer`, and `post-review` posted `APPROVED` reviews that the
-repository's ruleset counted. Neither session limited the token, and each
-handled the key differently.
+to the unchanged `post-review` as `GH_TOKEN`. A review app's Client ID and
+private key sit in one 1Password item of the SSH Key type, whose built-in
+`private key` field holds the key. An RS256 JWT signed with that key gets an
+installation token only through `Authorization: Bearer`, and an `APPROVED`
+review posted with that token counts toward a repository ruleset.
 
 ## Approach
 
@@ -123,6 +120,15 @@ credentials, running `/agentdev:pr-review` on an open pull request of
 
 - [ ] The review appears under the app's `[bot]` login with the state the
   verdict asked for.
+
+### Task 6: Observe the agent stop when the app token fails
+
+**Closed by:** an operator session running `/agentdev:pr-review` on an open pull
+request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
+`op-item-id` that does not exist.
+
+- [ ] The session reports `RESULT=APP_TOKEN_FAILED`, and the pull request gains
+  no review and no comment from that run.
 
 ## Acceptance
 
