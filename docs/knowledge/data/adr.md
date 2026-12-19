@@ -164,9 +164,6 @@ volume](adr/0081-venv-link-to-the-home-volume.md)
 [Each tool reads only its own key in
 `.agent.metadata.json`](adr/0082-agent-metadata-key-per-tool.md)
 
-[Committed text names places by anchors, not by line
-numbers](adr/0083-anchors-not-line-numbers.md)
-
 [Claude Code and OpenCode are the only
 harnesses](adr/0084-claude-code-and-opencode-only.md)
 
@@ -233,3 +230,15 @@ repository](adr/0116-image-serves-only-this-repository.md)
 
 [The CI review installs the catalog of the default
 branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+
+[A release without a build reuses the tested main
+image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
+
+[Committed text outside the archive names places by anchors, not by line
+numbers](adr/0119-anchors-not-line-numbers-outside-the-archive.md)
+
+[Repository settings of the catalog live in
+`.agentdev.toml`](adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)
+
+[`post-review` posts as the configured review app, or not at
+all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)

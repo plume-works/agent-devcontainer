@@ -1,17 +1,17 @@
 ---
 type: adr
-stage: accepted
+stage: superseded
 ---
 
 # Committed text names places by anchors, not by line numbers
 
 The maintainer does not permit a line number in committed text. An anchor stays
 correct until its target is renamed or removed, and then it stops resolving
-rather than silently pointing elsewhere, so it carries no date stamp.
-`scripts/check-anchors.py` runs on each commit with no path filter, because a
-code rename anywhere can break a live anchor. A live anchor is an anchor that
-the check resolves: in the `## Key references` of an active plan, in an open bug
-or task, or in a guide.
+rather than silently pointing elsewhere, so it carries no date stamp. The
+`check-anchors` hook runs on each commit with no path filter, because a code
+rename anywhere can break a live anchor. A live anchor is an anchor that the
+check resolves: in the `## Key references` of an active plan, in an open bug or
+task, in an as-built document, or in a guide.
 
 ## Considered Options
 

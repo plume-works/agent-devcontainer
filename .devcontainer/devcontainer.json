@@ -58,7 +58,7 @@
         "executablebookproject.myst-highlight",
         "editorconfig.editorconfig",
         "eamodio.gitlens",
-        "mhutchie.git-graph",
+        "neophack.git-graph-rs",
         "github.vscode-pull-request-github",
         "github.vscode-github-actions",
         "ms-azuretools.vscode-containers",

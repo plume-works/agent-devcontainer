@@ -120,6 +120,26 @@ which ones you use, you will also need `git`, an authenticated `gh` CLI, and
 Docker (for `devcontainer-sandbox`). The plugin works in any environment that
 has the tools a given skill needs.
 
+`pr-review` posts its review with your `gh` login unless the repository names a
+GitHub App to post as. Put the app's Client ID and private key in a 1Password
+item of the SSH Key type, then commit `.agentdev.toml` at the repository root:
+
+```toml
+[pr-review.review-app]
+op-vault-id = ""
+op-item-id = ""
+op-client-id-field = "Client ID"
+```
+
+The file holds references only. `op` reads the item, authenticated by
+`OP_SERVICE_ACCOUNT_TOKEN` or a signed-in session, and the review then posts as
+the app's `[bot]` login.
+
+A caller that brings its own review identity, such as a CI review job, sets
+`AGENTDEV_REVIEW_GH_TOKEN`: the review posts with that token and
+`.agentdev.toml` is not read. With neither, the review posts with `GH_TOKEN` if
+it is set, else with your `gh` login.
+
 ## Tests
 
 The plugin carries its own suite in `tests/`, covering the observable behavior of the

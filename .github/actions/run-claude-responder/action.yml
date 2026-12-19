@@ -129,6 +129,9 @@ runs:
     - name: Claude Responder
       id: claude_responder
       uses: anthropics/claude-code-action@v1
+      # post-review posts with this token and never reads .agentdev.toml: see ADR-0121.
+      env:
+        AGENTDEV_REVIEW_GH_TOKEN: ${{ steps.app_token.outputs.token }}
       with:
         # The image's managed settings block the action's own installer.
         path_to_claude_code_executable: /usr/local/bin/claude

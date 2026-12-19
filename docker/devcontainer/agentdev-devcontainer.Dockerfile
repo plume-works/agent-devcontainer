@@ -51,7 +51,7 @@ RUN --mount=type=bind,source=py_packages/validate_agent_files,target=/tmp/valida
 # The agentdev catalog, staged outside every home: the create phase installs every plugin it
 # publishes into each agent's user scope. A pin the build verifies: bump it with
 # .claude-plugin/marketplace.json.
-ARG AGENTDEV_PLUGIN_VERSION=6.0.0
+ARG AGENTDEV_PLUGIN_VERSION=7.0.0
 ENV AGENTDEV_CATALOG_DIR=/opt/agentdev
 # The agentdev-lib wheel built from this context; uv takes it over PyPI. See ADR-0105.
 ENV UV_FIND_LINKS=$AGENTDEV_CATALOG_DIR/wheels
@@ -68,7 +68,7 @@ RUN --mount=type=bind,source=.claude-plugin,target=/tmp/catalog/.claude-plugin \
  && export UV_PYTHON=/usr/bin/python3 UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_LINK_MODE=copy \
  && uv build --wheel --out-dir "$UV_FIND_LINKS" /tmp/agentdev-lib \
  && jq -r '.plugins[].source' "$m" | while read -r source; do \
-      uv sync --offline --project "$AGENTDEV_CATALOG_DIR/${source#./}" || exit 1; \
+      uv sync --project "$AGENTDEV_CATALOG_DIR/${source#./}" || exit 1; \
     done \
  && find "$AGENTDEV_CATALOG_DIR" -depth -type d \( -name __pycache__ -o -name .pytest_cache \
       -o -name .ruff_cache -o -name .tmp -o -name tests \) -exec rm -rf {} + \

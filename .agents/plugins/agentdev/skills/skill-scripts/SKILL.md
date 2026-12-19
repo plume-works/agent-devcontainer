@@ -331,7 +331,8 @@ happens to sit beside it in the developing repository.
 - Every result an agent branches on is pinned by a test in the plugin's
   `tests/`, resolving the script through `plugin_root`.
 - The script runs through the `uv run` shebang and imports only the standard
-  library, `agentdev_lib`, and its own skill's `agent-code/` modules.
+  library, `agentdev_lib`, the packages its plugin's `pyproject.toml` declares,
+  and its own skill's `agent-code/` modules.
 - Every skill loads the sole result-code implementation from
   `agentdev_lib.result_codes` through `rc.install()` and `rc.run(main)`; none
   copies or inlines its helpers, and none prints `RESULT=` itself.

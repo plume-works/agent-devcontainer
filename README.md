@@ -40,7 +40,7 @@ workspace copy on editor attachment.
 
 ### `agentdev`
 
-The image carries `agentdev` 6.0.0, a cross-agent plugin for Claude Code and
+The image carries `agentdev` 7.0.0, a cross-agent plugin for Claude Code and
 OpenCode. It covers:
 
 - Git commits, branch updates, merges, and conflict resolution.
@@ -57,7 +57,7 @@ instructions and contributor guidance.
 
 ### `agentdev-iwe`
 
-`agentdev-iwe` 1.0.0 is the complete IWE project-memory workflow described in
+`agentdev-iwe` 2.0.0 is the complete IWE project-memory workflow described in
 [IWE project memory](#iwe-project-memory). Its skills use the `/agentdev-iwe:<name>`
 namespace, such as `/agentdev-iwe:iwe-plan`.
 
