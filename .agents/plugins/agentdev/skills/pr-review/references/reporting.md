@@ -8,9 +8,10 @@ issue or PR comment.
 - No findings, or only findings that do not block → `APPROVE`.
 - Any finding that blocks, inline or not, including the metadata gate →
   `REQUEST_CHANGES`.
-- GitHub rejects `APPROVE` or `REQUEST_CHANGES` because the account owns the
-  PR → retry once as `COMMENT`, and say in the body that the account cannot
-  approve or request changes on its own PR. This is the only `COMMENT` review.
+- The review posts with the operator's `gh` login, and GitHub rejects
+  `APPROVE` or `REQUEST_CHANGES` because the account owns the PR → retry once
+  as `COMMENT`, and say in the body that the account cannot approve or request
+  changes on its own PR. This is the only `COMMENT` review.
 
 ## Body
 
@@ -67,9 +68,10 @@ choose `event` by the verdict rules above.
 
 The last line of stdout is always `RESULT=<NAME>`; match on that name:
 
-| RESULT            | Exit | Meaning                                                                            | Action                                                                                                                                                                                 |
-| ----------------- | ---- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUCCESS`         | `0`  | The review was created and submitted                                               | Done.                                                                                                                                                                                  |
-| `GH_CALL_FAILED`  | `3`  | A `gh` API call failed                                                             | If the error names a `comments[]` entry outside the diff, remove it, re-run, then post it as a standalone comment by the rule above. Otherwise **STOP** and report the error verbatim. |
-| `PREFLIGHT_ERROR` | `2`  | Usage error, a missing or malformed input file, or `gh` missing or unauthenticated | **STOP.** Fix the reported problem, then retry. Never hand-write the `gh api` call.                                                                                                    |
-| `SCRIPT_FAILURE`  | `1`  | The script broke                                                                   | **STOP.** Report the blocker verbatim; do not retry or work around it.                                                                                                                 |
+| RESULT             | Exit | Meaning                                                                                            | Action                                                                                                                                                                                 |
+| ------------------ | ---- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUCCESS`          | `0`  | The review was created and submitted                                                               | Done.                                                                                                                                                                                  |
+| `GH_CALL_FAILED`   | `3`  | A `gh` API call failed                                                                             | If the error names a `comments[]` entry outside the diff, remove it, re-run, then post it as a standalone comment by the rule above. Otherwise **STOP** and report the error verbatim. |
+| `APP_TOKEN_FAILED` | `4`  | The repository's `.agentdev.toml` names a review app and no token could be had; nothing was posted | **STOP.** Report the error verbatim. Never rerun without the app or post the review another way.                                                                                       |
+| `PREFLIGHT_ERROR`  | `2`  | Usage error, a missing or malformed input file, or `gh` missing or unauthenticated                 | **STOP.** Fix the reported problem, then retry. Never hand-write the `gh api` call.                                                                                                    |
+| `SCRIPT_FAILURE`   | `1`  | The script broke                                                                                   | **STOP.** Report the blocker verbatim; do not retry or work around it.                                                                                                                 |

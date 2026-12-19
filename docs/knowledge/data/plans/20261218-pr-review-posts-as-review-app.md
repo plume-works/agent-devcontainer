@@ -100,15 +100,15 @@ review app, posting a `COMMENT` review on a pull request of
 `.agents/plugins/agentdev/skills/pr-review/SKILL.md`,
 `.agents/plugins/agentdev/README.md`
 
-- [ ] The result table of `reporting.md#single-call-script` has an
+- [x] The result table of `reporting.md#single-call-script` has an
   `APP_TOKEN_FAILED` row, exit `4`, whose action is **STOP** and report the
   error verbatim, never rerun without the app.
-- [ ] The `COMMENT` rule of `reporting.md#verdict` applies only when the review
+- [x] The `COMMENT` rule of `reporting.md#verdict` applies only when the review
   posts with the operator's login.
-- [ ] `SKILL.md#prerequisites` says that a repository whose `.agentdev.toml` has
+- [x] `SKILL.md#prerequisites` says that a repository whose `.agentdev.toml` has
   a `[pr-review.review-app]` table posts as that app and needs `op`
   authenticated.
-- [ ] `README.md#what-it-expects` shows the `.agentdev.toml` block of
+- [x] `README.md#what-it-expects` shows the `.agentdev.toml` block of
   `## Approach` and names `OP_SERVICE_ACCOUNT_TOKEN` or a signed-in `op` as what
   authenticates it.
 
