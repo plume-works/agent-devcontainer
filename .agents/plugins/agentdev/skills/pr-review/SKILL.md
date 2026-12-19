@@ -17,6 +17,7 @@ Use this skill to review a pull request's diff and publish feedback as a GitHub 
 
 - `gh` must be installed and authenticated
 - A repository whose `.agentdev.toml` has a `[pr-review.review-app]` table posts the review as that GitHub App; `op` must then be authenticated, through `OP_SERVICE_ACCOUNT_TOKEN` or a signed-in session
+- `AGENTDEV_REVIEW_GH_TOKEN`, when set, is the token the review posts with, and `.agentdev.toml` is not read
 - REPO (`owner/name`) and PR NUMBER must be known — read them from the workflow context or ask the user if not provided
 
 ## Review Focus

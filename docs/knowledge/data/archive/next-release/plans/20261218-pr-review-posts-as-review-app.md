@@ -43,9 +43,11 @@ op-client-id-field = "Client ID"
 ```
 
 `post-review` reads the table from the top level of the git checkout it runs in.
-Without the file or the table, it posts with the operator's `gh` login and calls
-neither `op` nor `curl`. With the table, it reads
-`op://<op-vault-id>/<op-item-id>/<op-client-id-field>` and
+When `AGENTDEV_REVIEW_GH_TOKEN` is set, every `gh` call runs with it as
+`GH_TOKEN` and `.agentdev.toml` is not read; the CI review action sets it to its
+own app token. Without it, the file, or the table, it posts with the caller's
+`GH_TOKEN` or `gh` login and calls neither `op` nor `curl`. With the table, it
+reads `op://<op-vault-id>/<op-item-id>/<op-client-id-field>` and
 `op://<op-vault-id>/<op-item-id>/private key` with `op read`, signs an RS256 JWT
 with PyJWT (`iss` the Client ID, `iat` 60 seconds back, `exp` 540 seconds
 ahead), and through `curl`, with its headers on standard input, calls
@@ -154,6 +156,19 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
   remote, one for a single remote not named `origin`, one for two remotes named
   neither `origin` nor `upstream`, and one for an `origin` not on GitHub.
 
+### Task 8: Let a caller's review token override the review app
+
+**Files:** Modify:
+`.agents/plugins/agentdev/skills/pr-review/agent-code/post-review`,
+`.agents/plugins/agentdev/tests/test_post_review_app.py`,
+`.github/actions/run-claude-responder/action.yml`
+
+- [x] `test_review_token_env_skips_review_app` passes, with one case for a valid
+  table and one for a file that does not parse.
+- [x] `test_without_review_app_gh_uses_the_callers_gh_token` passes.
+- [x] The `Claude Responder` step of the CI review action sets
+  `AGENTDEV_REVIEW_GH_TOKEN` to its app token.
+
 ## Acceptance
 
 ### Scenario: A repository with a review app posts as the app
@@ -190,6 +205,15 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
   `--repo`, and calls neither `op` nor the review POST
 - **Test:**
   `.agents/plugins/agentdev/tests/test_post_review_app.py@test_unresolved_repository_posts_nothing`
+
+### Scenario: A caller's review token overrides the review app
+
+- **WHEN** `AGENTDEV_REVIEW_GH_TOKEN` is set
+- **THEN** `post-review` runs every `gh` call with it as `GH_TOKEN`, calls
+  neither `op` nor `curl`, and does not read `.agentdev.toml`, even one that
+  does not parse
+- **Test:**
+  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_review_token_env_skips_review_app`
 
 ### Scenario: The JWT is signed by the item's key and names its Client ID
 
@@ -266,9 +290,9 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 
 ## Out of scope
 
-- The CI review: `.github/actions/run-claude-responder/action.yml` keeps minting
-  its own Quill token (ADR-0066), and this repository commits no
-  `.agentdev.toml`.
+- Minting the CI review's token:
+  `.github/actions/run-claude-responder/action.yml` keeps minting its own Quill
+  token (ADR-0066), and this repository commits no `.agentdev.toml`.
 - The standalone PR comment that `reporting.md#standalone-comment` posts for a
   finding GitHub cannot place inline: the agent posts it with the operator's
   login.

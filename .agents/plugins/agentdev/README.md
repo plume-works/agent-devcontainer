@@ -143,6 +143,11 @@ The file holds references only. `op` reads the item, authenticated by
 `OP_SERVICE_ACCOUNT_TOKEN` or a signed-in session, and the review then posts as
 the app's `[bot]` login.
 
+A caller that brings its own review identity, such as a CI review job, sets
+`AGENTDEV_REVIEW_GH_TOKEN`: the review posts with that token and
+`.agentdev.toml` is not read. With neither, the review posts with `GH_TOKEN` if
+it is set, else with your `gh` login.
+
 ## Tests
 
 The plugin carries its own suite in `tests/`, covering the observable behavior of the

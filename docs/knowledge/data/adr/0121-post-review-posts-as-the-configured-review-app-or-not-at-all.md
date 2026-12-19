@@ -12,7 +12,11 @@ on the operator's own pull request GitHub refuses `APPROVE` and
 `agent-code/post-review` then mints an installation token in its own process,
 limited to the reviewed repository and `pull_requests: write`, and runs every
 `gh` call with it. When the item is named and no token can be had, `post-review`
-posts nothing and reports `APP_TOKEN_FAILED`. The maintainer made this decision.
+posts nothing and reports `APP_TOKEN_FAILED`. A caller with its own review
+identity, such as the CI review (ADR-0066), sets `AGENTDEV_REVIEW_GH_TOKEN`:
+`post-review` then runs every `gh` call with that token and never reads
+`.agentdev.toml`, so the two identities never collide. The maintainer made this
+decision.
 
 ## Considered Options
 
@@ -29,6 +33,10 @@ posts nothing and reports `APP_TOKEN_FAILED`. The maintainer made this decision.
 - Sign the JWT with the `openssl` program. Rejected: the private key leaves the
   process through a pipe or a file, and every host needs `openssl`. PyJWT signs
   it in memory.
+- Skip the app when `GH_TOKEN` is already set. Rejected: an operator session
+  often has `GH_TOKEN` set, and there the app must win.
+- Skip the app when `GITHUB_ACTIONS` is set. Rejected: it ties the rule to one
+  CI system, where an explicit variable states the caller's intent.
 
 ## Consequences
 
