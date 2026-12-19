@@ -91,7 +91,7 @@ RUN --mount=type=bind,source=py_packages/validate_agent_files,target=/tmp/valida
 # The agentdev catalog, staged outside every home: the create phase installs every plugin it
 # publishes into each agent's user scope. A pin the build verifies: bump it with
 # .claude-plugin/marketplace.json.
-ARG AGENTDEV_PLUGIN_VERSION=6.0.0
+ARG AGENTDEV_PLUGIN_VERSION=7.0.0
 ENV AGENTDEV_CATALOG_DIR=/opt/agentdev
 # The agentdev-lib wheel built from this context; uv takes it over PyPI. See ADR-0105.
 ENV UV_FIND_LINKS=$AGENTDEV_CATALOG_DIR/wheels
