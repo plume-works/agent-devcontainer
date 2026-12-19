@@ -18,6 +18,7 @@ dev = [
   "agentdev_runtime",
   "validate_agent_files",
   "json5>=0.17.3",
+  "pyjwt[crypto]>=2.10.1",
 ]
 
 [tool.uv]

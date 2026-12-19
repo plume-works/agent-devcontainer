@@ -242,3 +242,9 @@ image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
 
 [Committed text outside the archive names places by anchors, not by line
 numbers](adr/0119-anchors-not-line-numbers-outside-the-archive.md)
+
+[Repository settings of the catalog live in
+`.agentdev.toml`](adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)
+
+[`post-review` posts as the configured review app, or not at
+all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
