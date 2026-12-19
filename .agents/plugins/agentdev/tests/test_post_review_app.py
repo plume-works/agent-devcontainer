@@ -292,6 +292,8 @@ def test_token_failures_post_nothing(
         ('[pr-review.review-app\n', 'is not valid TOML'),
         ('[pr-review.review-app]\nop-vault-id = "v"\nop-client-id-field = "Client ID"\n',
          'op-item-id'),
+        ('pr-review = "x"\n', 'pr-review in'),
+        ('[pr-review]\nreview-app = 1\n', '[pr-review.review-app] in'),
     ],
 )  # fmt: skip
 def test_invalid_review_app_table_is_a_preflight_error(

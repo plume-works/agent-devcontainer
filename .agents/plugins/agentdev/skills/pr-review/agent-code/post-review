@@ -144,9 +144,14 @@ def review_app() -> dict[str, str] | None:
         config = tomllib.loads(path.read_text())
     except tomllib.TOMLDecodeError as error:
         raise preflight(f'{path} is not valid TOML: {error}') from error
-    table = config.get('pr-review', {}).get('review-app')
+    section = config.get('pr-review', {})
+    if not isinstance(section, dict):
+        raise preflight(f'pr-review in {path} is not a table.')
+    table = section.get('review-app')
     if table is None:
         return None
+    if not isinstance(table, dict):
+        raise preflight(f'[pr-review.review-app] in {path} is not a table.')
     missing = [key for key in REVIEW_APP_KEYS if not isinstance(table.get(key), str)]
     if missing:
         raise preflight(f'[pr-review.review-app] in {path} lacks: {", ".join(missing)}.')
