@@ -228,17 +228,8 @@ def app_token(app: dict[str, str], repo: str) -> str:
     return access['token']
 
 
-def origin_repo() -> str | None:
-    """Return the owner/name of the origin remote's GitHub URL, or None."""
-    if shutil.which('git') is None:
-        return None
-    url = run_tool('git', 'remote', 'get-url', 'origin')
-    match = GITHUB_REMOTE.fullmatch(url.stdout.strip()) if url.returncode == 0 else None
-    return match['repo'] if match else None
-
-
 def current_repo() -> str | None:
-    """Return the current repository's owner/name, or None when gh cannot tell."""
+    """Return the repository gh resolves for the checkout, or None when gh cannot tell."""
     sys.stdout.flush()
     view = subprocess.run(
         ['gh', 'repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'],
@@ -247,12 +238,27 @@ def current_repo() -> str | None:
         text=True,
     )
     if view.returncode != 0:
-        print_error(
-            'gh repo view failed; could not resolve the current repository. '
-            'Pass --repo <owner/name>.'
-        )
         return None
-    return view.stdout.rstrip('\n')
+    return view.stdout.strip() or None
+
+
+def git_remote_repo() -> str | None:
+    """Return owner/name from the GitHub URL of origin, or of upstream in a fork checkout."""
+    if shutil.which('git') is None:
+        return None
+    listed = run_tool('git', 'remote')
+    remotes = listed.stdout.split() if listed.returncode == 0 else []
+    if remotes == ['origin']:
+        remote = 'origin'
+    elif len(remotes) > 1 and 'upstream' in remotes:
+        remote = 'upstream'
+    elif len(remotes) > 1 and 'origin' in remotes:
+        remote = 'origin'
+    else:
+        return None
+    url = run_tool('git', 'remote', 'get-url', remote)
+    match = GITHUB_REMOTE.fullmatch(url.stdout.strip()) if url.returncode == 0 else None
+    return match['repo'] if match else None
 
 
 def run(arguments: list[str]) -> int:
@@ -272,19 +278,18 @@ def run(arguments: list[str]) -> int:
     app = review_app()
 
     pr_number = values['--pr']
-    repo = values['--repo']
+    repo = values['--repo'] or current_repo() or git_remote_repo()
+    if repo is None:
+        print_error(
+            'Could not resolve the repository with gh repo view or a git remote. '
+            'Pass --repo <owner/name>.'
+        )
+        return GH_CALL_FAILED
     if app is not None:
-        repo = repo or origin_repo() or current_repo()
-        if repo is None:
-            return GH_CALL_FAILED
         # Every later gh call inherits the token; see ADR-0121.
         os.environ['GH_TOKEN'] = app_token(app, repo)
     if run_tool('gh', 'auth', 'status').returncode != 0:
         raise preflight('gh is not authenticated.')
-    if not repo:
-        repo = current_repo()
-        if repo is None:
-            return GH_CALL_FAILED
     sys.stdout.flush()
 
     head = subprocess.run(

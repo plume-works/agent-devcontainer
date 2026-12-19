@@ -60,6 +60,8 @@ record('gh')
 if arguments[:2] == ['auth', 'status']:
     sys.exit(0)
 if arguments[:2] == ['repo', 'view']:
+    if fixture.get('repo_view_fails'):
+        sys.exit(1)
     print('octo/repo')
     sys.exit(0)
 if arguments[:2] == ['pr', 'view']:
@@ -310,54 +312,21 @@ def test_invalid_review_app_table_is_a_preflight_error(
     assert review_posts(work) == []
 
 
-def add_origin(work: Path, url: str) -> None:
-    """Give the checkout in `work` an origin remote at `url`."""
+def add_remote(work: Path, name: str, url: str) -> None:
+    """Give the checkout in `work` a remote `name` at `url`."""
     environment = {
         key: value
         for key, value in os.environ.items()
         if key not in ('GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE')
     }
     subprocess.run(
-        ['git', '-C', str(work), 'remote', 'add', 'origin', url], check=True, env=environment
+        ['git', '-C', str(work), 'remote', 'add', name, url], check=True, env=environment
     )
 
 
-@pytest.mark.parametrize(
-    'url',
-    [
-        'https://github.com/octo/remote-repo.git',
-        'https://github.com/octo/remote-repo',
-        'git@github.com:octo/remote-repo.git',
-        'git@github.com:octo/remote-repo',
-        'ssh://git@github.com/octo/remote-repo.git',
-        'ssh://git@github.com/octo/remote-repo',
-    ],
-)
-def test_review_app_repository_comes_from_origin_remote(
-    plugin_root: Path, work: Path, url: str
-) -> None:
-    """A GitHub origin names the repository, so gh repo view never runs."""
-    add_origin(work, url)
-
-    completed = run_script(plugin_root, work, make_fixture())
-
-    assert outcome(completed) == (0, 'RESULT=SUCCESS')
-    lookup, request = calls(work, 'curl')
-    assert lookup['arguments'][-1] == 'https://api.github.com/repos/octo/remote-repo/installation'
-    body = request['arguments'][request['arguments'].index('--data') + 1]
-    assert json.loads(body)['repositories'] == ['remote-repo']
-    assert ['repo', 'view'] not in [call['arguments'][:2] for call in calls(work, 'gh')]
-    [post] = review_posts(work)
-    assert post['arguments'][1] == 'repos/octo/remote-repo/pulls/7/reviews'
-
-
-@pytest.mark.parametrize('url', [None, 'https://gitlab.com/octo/remote-repo.git'])
-def test_review_app_falls_back_to_gh_repo_view(
-    plugin_root: Path, work: Path, url: str | None
-) -> None:
-    """Without a GitHub origin, gh repo view names the repository before the token is minted."""
-    if url is not None:
-        add_origin(work, url)
+def test_repository_comes_from_gh_repo_view(plugin_root: Path, work: Path) -> None:
+    """The repository gh repo view names wins over a fork origin, before minting."""
+    add_remote(work, 'origin', 'https://github.com/fork-owner/repo.git')
 
     completed = run_script(plugin_root, work, make_fixture())
 
@@ -370,3 +339,61 @@ def test_review_app_falls_back_to_gh_repo_view(
     )
     lookup = calls(work, 'curl')[0]
     assert lookup['arguments'][-1] == 'https://api.github.com/repos/octo/repo/installation'
+
+
+@pytest.mark.parametrize(
+    ('remotes', 'repo'),
+    [
+        ({'origin': 'https://github.com/octo/remote-repo.git'}, 'octo/remote-repo'),
+        ({'origin': 'https://github.com/octo/remote-repo'}, 'octo/remote-repo'),
+        ({'origin': 'git@github.com:octo/remote-repo.git'}, 'octo/remote-repo'),
+        ({'origin': 'git@github.com:octo/remote-repo'}, 'octo/remote-repo'),
+        ({'origin': 'ssh://git@github.com/octo/remote-repo.git'}, 'octo/remote-repo'),
+        ({'origin': 'ssh://git@github.com/octo/remote-repo'}, 'octo/remote-repo'),
+        ({'origin': 'git@github.com:fork-owner/remote-repo.git',
+          'upstream': 'https://github.com/octo/remote-repo.git'}, 'octo/remote-repo'),
+        ({'origin': 'git@github.com:octo/remote-repo.git',
+          'mirror': 'https://github.com/other/remote-repo.git'}, 'octo/remote-repo'),
+    ],
+)  # fmt: skip
+def test_repository_falls_back_to_git_remote(
+    plugin_root: Path, work: Path, remotes: dict[str, str], repo: str
+) -> None:
+    """When gh repo view fails, origin names the repository, or upstream beside other remotes."""
+    for name, url in remotes.items():
+        add_remote(work, name, url)
+
+    completed = run_script(plugin_root, work, make_fixture(repo_view_fails=True))
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    lookup, request = calls(work, 'curl')
+    assert lookup['arguments'][-1] == f'https://api.github.com/repos/{repo}/installation'
+    body = request['arguments'][request['arguments'].index('--data') + 1]
+    assert json.loads(body)['repositories'] == [repo.split('/')[1]]
+    [post] = review_posts(work)
+    assert post['arguments'][1] == f'repos/{repo}/pulls/7/reviews'
+
+
+@pytest.mark.parametrize(
+    'remotes',
+    [
+        {},
+        {'mirror': 'https://github.com/octo/remote-repo.git'},
+        {'mirror': 'https://github.com/octo/remote-repo.git',
+         'backup': 'https://github.com/octo/remote-repo.git'},
+        {'origin': 'https://gitlab.com/octo/remote-repo.git'},
+    ],
+)  # fmt: skip
+def test_unresolved_repository_posts_nothing(
+    plugin_root: Path, work: Path, remotes: dict[str, str]
+) -> None:
+    """With gh repo view failing and no usable remote, the run stops before minting."""
+    for name, url in remotes.items():
+        add_remote(work, name, url)
+
+    completed = run_script(plugin_root, work, make_fixture(repo_view_fails=True))
+
+    assert outcome(completed) == (3, 'RESULT=GH_CALL_FAILED')
+    assert 'Pass --repo <owner/name>.' in completed.stderr
+    assert calls(work, 'op') == []
+    assert review_posts(work) == []
