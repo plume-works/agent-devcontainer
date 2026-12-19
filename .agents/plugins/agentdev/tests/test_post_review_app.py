@@ -82,6 +82,9 @@ CURL_STUB = """
 url = arguments[-1]
 record('curl', stdin=sys.stdin.read())
 if url.endswith('/installation'):
+    if fixture.get('installation_not_json'):
+        print('<html>maintenance</html>')
+        sys.exit(0)
     if fixture.get('installation_fails'):
         print('{"message": "Not Found"}')
         sys.exit(22)
@@ -282,6 +285,9 @@ def test_without_review_app_table_gh_runs_without_gh_token(
          ('gh', 'op', 'curl'), 'the private key cannot sign the JWT'),
         (make_fixture(token_missing=True), ('gh', 'op', 'curl'),
          'the access-token response holds no token'),
+        (make_fixture(), ('gh', 'op'), 'curl not found on PATH.'),
+        (make_fixture(installation_not_json=True), ('gh', 'op', 'curl'),
+         'GET /repos/octo/repo/installation returned no JSON.'),
     ],
 )  # fmt: skip
 def test_token_failures_post_nothing(
@@ -452,3 +458,13 @@ def test_without_review_app_gh_uses_the_callers_gh_token(plugin_root: Path, work
     assert outcome(completed) == (0, 'RESULT=SUCCESS')
     assert calls(work, 'op') == []
     assert {call['gh_token'] for call in calls(work, 'gh')} == {'ghp_operator'}
+
+
+def test_logged_out_gh_with_review_app_is_a_preflight_error(plugin_root: Path, work: Path) -> None:
+    """With a review app, gh auth status runs after minting and stops before any review POST."""
+    completed = run_script(plugin_root, work, make_fixture(auth_fails=True))
+
+    assert outcome(completed) == (2, 'RESULT=PREFLIGHT_ERROR')
+    assert 'gh is not authenticated.' in completed.stderr
+    assert len(calls(work, 'curl')) == 2
+    assert review_posts(work) == []
