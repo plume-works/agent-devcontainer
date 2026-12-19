@@ -65,7 +65,7 @@ value, is a `PREFLIGHT_ERROR`.
 review app, posting a `COMMENT` review on a pull request of
 `anton-matosov/homelab-deployments` with a token minted as `## Approach` gives.
 
-- [ ] A `COMMENT` review posted with a token limited to `pull_requests: write`
+- [x] A `COMMENT` review posted with a token limited to `pull_requests: write`
   succeeds, or its failure names the missing permission and the permission is
   added to `## Approach` through a plan revision.
 
