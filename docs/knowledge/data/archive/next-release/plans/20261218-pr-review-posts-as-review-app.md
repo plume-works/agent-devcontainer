@@ -280,3 +280,24 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
   — the result table the agent follows.
 - `.github/actions/run-claude-responder/action.yml` — the CI path that already
   posts as Quill.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-19.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship:
+  data/plans/20261218-pr-review-posts-as-review-app
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  data/adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml,
+  data/adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — not applicable: the plan superseded no ADR
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-19
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  data/archive/next-release/plans/20261218-pr-review-posts-as-review-app
