@@ -52,14 +52,16 @@ ahead), and through `curl`, with its headers on standard input, calls
 `GET /repos/{repo}/installation` and
 `POST /app/installations/{id}/access_tokens` with
 `{"repositories": ["<name>"], "permissions": {"pull_requests": "write"}}`. Every
-`gh` call from `gh auth status` on then runs with the token as `GH_TOKEN`. With
-the table, the repository is resolved before minting from `--repo`, else from
-the GitHub URL of the `origin` remote (`https://github.com/<owner>/<name>`,
-`git@github.com:<owner>/<name>`, or `ssh://git@github.com/<owner>/<name>`, with
-or without `.git`), else from `gh repo view` as without the table; only that
-last fallback runs a `gh` call before minting. Any failure to get the token ends
-the run with `RESULT=APP_TOKEN_FAILED` (exit 4), naming the failed step, and
-posts nothing
+`gh` call from `gh auth status` on then runs with the token as `GH_TOKEN`. The
+repository is resolved before minting, with or without the table, from `--repo`,
+else from `gh repo view` with the operator's login, else from the GitHub URL
+(`https://github.com/<owner>/<name>`, `git@github.com:<owner>/<name>`, or
+`ssh://git@github.com/<owner>/<name>`, with or without `.git`) of a git remote:
+`origin` when it is the only remote, else `upstream` when one of several remotes
+has that name, else `origin`. With none of these, the run ends with
+`GH_CALL_FAILED` and mints nothing. Any failure to get the token ends the run
+with `RESULT=APP_TOKEN_FAILED` (exit 4), naming the failed step, and posts
+nothing
 ([ADR-0121](../../../adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)).
 A file that is not valid TOML, or a table that lacks a key or holds a non-string
 value, is a `PREFLIGHT_ERROR`.
@@ -137,16 +139,20 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 - [x] The session reports `RESULT=APP_TOKEN_FAILED`, and the pull request gains
   no review and no comment from that run.
 
-### Task 7: Read the review app's repository from the `origin` remote
+### Task 7: Resolve the repository with `gh` before a git remote
 
 **Files:** Modify:
 `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review`,
 `.agents/plugins/agentdev/tests/test_post_review_app.py`
 
-- [x] `test_review_app_repository_comes_from_origin_remote` passes, with one
-  case for each URL form `## Approach` names.
-- [x] `test_review_app_falls_back_to_gh_repo_view` passes, with one case for no
-  `origin` remote and one for an `origin` remote that is not on GitHub.
+- [x] `test_repository_comes_from_gh_repo_view` passes, with an `origin` remote
+  that names a fork.
+- [x] `test_repository_falls_back_to_git_remote` passes, with one case for each
+  URL form `## Approach` names, one for `origin` beside `upstream`, and one for
+  `origin` beside another remote.
+- [x] `test_unresolved_repository_posts_nothing` passes, with one case for no
+  remote, one for a single remote not named `origin`, one for two remotes named
+  neither `origin` nor `upstream`, and one for an `origin` not on GitHub.
 
 ## Acceptance
 
@@ -159,23 +165,31 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 - **Test:**
   `.agents/plugins/agentdev/tests/test_post_review_app.py@test_configured_app_posts_with_installation_token`
 
-### Scenario: A review app takes its repository from the `origin` remote
+### Scenario: `gh repo view` names the repository before a git remote
 
-- **WHEN** a review app is configured, `--repo` is not given, and the `origin`
-  remote has a GitHub URL
-- **THEN** `post-review` looks up the installation of the `<owner>/<name>` that
-  URL names, and runs no `gh repo view`
+- **WHEN** `--repo` is not given and `gh repo view` answers
+- **THEN** `post-review` uses the repository `gh repo view` names, resolved
+  before minting, even when the `origin` remote names a fork
 - **Test:**
-  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_review_app_repository_comes_from_origin_remote`
+  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_repository_comes_from_gh_repo_view`
 
-### Scenario: A review app without a GitHub `origin` falls back to `gh repo view`
+### Scenario: Without `gh repo view`, a git remote names the repository
 
-- **WHEN** a review app is configured, `--repo` is not given, and the checkout
-  has no `origin` remote or one that is not on GitHub
-- **THEN** `post-review` resolves the repository with `gh repo view`, before it
-  mints the token, and looks up that repository's installation
+- **WHEN** `--repo` is not given and `gh repo view` fails
+- **THEN** `post-review` uses the GitHub URL of `origin` when it is the only
+  remote, of `upstream` when one of several remotes has that name, and of
+  `origin` among several otherwise
 - **Test:**
-  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_review_app_falls_back_to_gh_repo_view`
+  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_repository_falls_back_to_git_remote`
+
+### Scenario: An unresolved repository posts nothing
+
+- **WHEN** `--repo` is not given, `gh repo view` fails, and no remote that those
+  rules pick has a GitHub URL
+- **THEN** `post-review` exits 3 with `RESULT=GH_CALL_FAILED`, says to pass
+  `--repo`, and calls neither `op` nor the review POST
+- **Test:**
+  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_unresolved_repository_posts_nothing`
 
 ### Scenario: The JWT is signed by the item's key and names its Client ID
 
@@ -266,8 +280,9 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@run` — the
   review flow that gains the config read and the token.
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@current_repo`
-  — the `gh repo view` lookup, which for a review app runs only when `--repo` is
-  absent and `origin` has no GitHub URL.
+  — the `gh repo view` lookup that runs first when `--repo` is absent.
+- `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@git_remote_repo`
+  — the git-remote fallback when `gh repo view` cannot answer.
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@main` —
   turns a `Stop` into its result code.
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@parse_arguments`
