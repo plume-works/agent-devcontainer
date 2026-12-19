@@ -1,4 +1,4 @@
-"""Which catalog roots are complete enough to replace the staged catalog."""
+"""Which catalog roots are complete enough to install."""
 
 from pathlib import Path
 

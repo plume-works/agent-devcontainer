@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: superseded
 supersedes:
 - adr/0022-deploy-image-reuses-runtime-helpers
 - adr/0023-every-service-authenticates

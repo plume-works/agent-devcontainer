@@ -26,9 +26,7 @@ def _run_health(
     *,
     missing: frozenset[str] = frozenset(),
     fail_commands: frozenset[str] = frozenset(),
-    firewall: str = 'false',
     health_timeout: str = '30',
-    processes_present: bool = True,
     sleep_commands: frozenset[str] = frozenset(),
     environ: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
@@ -54,16 +52,12 @@ esac
 case ",${{SLEEP_COMMANDS:-}}," in
   *",$command_name,"*) sleep 2 ;;
 esac
-if [[ "$command_name" == pgrep && "${{PROCESSES_PRESENT:-true}}" != true ]]; then
-  exit 1
-fi
 case "$command_name:$*" in
   "gh:auth status"*) printf '%s\\n' SHOULD_NOT_APPEAR ;;
   "git:config --get-all credential.https://github.com.helper") printf '%s\\n' 'helper-with-SECRET_VALUE' ;;
   "git:var GIT_AUTHOR_IDENT"|"git:var GIT_COMMITTER_IDENT")
     [[ -z "${{NO_GIT_IDENT:-}}" ]] || exit 128
     printf '%s\\n' 'Test User <test@example.invalid> 0 +0000' ;;
-  "sudo:iptables -S OUTPUT") printf '%s\\n' '-A OUTPUT -m set --match-set allowed-domains dst -j ACCEPT' ;;
   "curl:"*) printf 200 ;;
   *) printf '%s\\n' ok ;;
 esac
@@ -81,14 +75,11 @@ esac
         'iwe',
         'jq',
         'opencode',
-        'pgrep',
         'pre-commit',
         'python3',
         'ruff',
         'shellcheck',
-        'sudo',
         'uv',
-        'xpra',
     }
     for command in commands:
         if command in missing:
@@ -98,12 +89,10 @@ esac
     env = {
         **os.environ,
         'CLAUDE_SECURESTORAGE_CONFIG_DIR': str(claude),
-        'ENABLE_FIREWALL': firewall,
         'FAIL_COMMANDS': ','.join(sorted(fail_commands)),
         'AGENTDEV_HEALTH_TIMEOUT': health_timeout,
         'HOME': str(home),
         'PATH': f'{fake_bin}:/usr/bin:/bin',
-        'PROCESSES_PRESENT': str(processes_present).lower(),
         'SLEEP_COMMANDS': ','.join(sorted(sleep_commands)),
         **(environ or {}),
     }
@@ -158,13 +147,6 @@ def test_missing_required_tool_fails_health_check(tmp_path: Path) -> None:
     assert 'Overall: FAIL' in result.stdout
 
 
-def test_absent_processes_fail_without_printing_command_lines(tmp_path: Path) -> None:
-    result = _run_health(tmp_path, processes_present=False)
-    assert result.returncode == 1
-    assert re.search(r'^xpra process\s+FAIL\b', result.stdout, re.MULTILINE)
-    assert 'pgrep -f' not in result.stdout
-
-
 def test_command_failure_sets_aggregate_failure(tmp_path: Path) -> None:
     result = _run_health(tmp_path, fail_commands=frozenset({'opencode'}))
     assert result.returncode == 1
@@ -184,32 +166,10 @@ def test_command_timeout_sets_aggregate_failure(tmp_path: Path) -> None:
 
 
 def test_a_complete_environment_is_healthy(tmp_path: Path) -> None:
-    result = _run_health(tmp_path)
+    result = _run_health(tmp_path, environ={'ENABLE_FIREWALL': 'true'})
     assert result.returncode == 0, result.stdout + result.stderr
-    assert 'Overall: PASS' in result.stdout
-
-
-def test_documented_false_firewall_values_are_skipped(tmp_path: Path) -> None:
-    for value in ('false', '0', 'no', 'off', ''):
-        result = _run_health(tmp_path / (value or 'empty'), firewall=value)
-        assert result.returncode == 0, result.stdout + result.stderr
-        assert re.search(
-            r'^runtime firewall\s+SKIP\s+disabled by configuration$', result.stdout, re.MULTILINE
-        )
-
-
-def test_enabled_firewall_requires_agent_allowlist_rule(tmp_path: Path) -> None:
-    for value in ('true', '1', 'yes', 'on'):
-        result = _run_health(tmp_path / value, firewall=value)
-        assert result.returncode == 0, result.stdout + result.stderr
-        assert re.search(r'^runtime firewall\s+PASS\b', result.stdout, re.MULTILINE)
-
-
-def test_an_unknown_firewall_value_fails(tmp_path: Path) -> None:
-    result = _run_health(tmp_path, firewall='perhaps')
-    assert result.returncode == 1
-    assert re.search(r'^runtime firewall\s+FAIL\b', result.stdout, re.MULTILINE)
-    assert 'Overall: FAIL' in result.stdout
+    assert not re.search(r'^(xpra|runtime firewall)', result.stdout, re.MULTILINE)
+    assert result.stdout.rstrip().endswith('Overall: PASS')
 
 
 def test_an_identity_git_resolves_passes_the_git_user_check(tmp_path: Path) -> None:

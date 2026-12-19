@@ -8,30 +8,24 @@ stage: living
 
 ## What is it
 
-A general-purpose devcontainer built for agent-driven development, published as
-`ghcr.io/plume-works/agentdev-devcontainer` and built on
-`ghcr.io/plume-works/devcontainer-base`.
-
-The repository has three responsibilities in one checkout: it publishes the
-`agentdev-devcontainer` image (the base image's toolchain, nested Docker, and
-Claude Code and OpenCode, plus an Xpra remote desktop, Playwright, the staged
-catalog, an opt-in egress firewall, and the lifecycle commands), it publishes
-the `agentdev` catalog of agents and skills for Claude Code and OpenCode, and it
-carries the devcontainer descriptor this repository develops in. Other projects
-point a descriptor at `agentdev-devcontainer` or derive their own image from it;
-the lifecycle implementation always comes from the image. A project adopting it
-gets a digest-pinned, reproducible agent development environment without
-building its own container tooling.
+The home of the `agentdev` and `agentdev-iwe` plugins for Claude Code and
+OpenCode, and of the IWE knowledge base that records how they are built and why.
+The repository also builds the `agentdev-devcontainer` image on
+`ghcr.io/plume-works/devcontainer-base`; its only consumer is this repository's
+own devcontainer and CI, and it carries only what developing the plugins here
+needs. It is not a product for other projects.
 
 ## Users
 
-Two audiences, matching the repo's own dual role:
+Two audiences:
 
-- **This repository's maintainers** — build and evolve the image, the `agentdev`
-  catalog (agents and skills), and the image publishing pipeline itself.
-- **Consuming-project developers** — point their own devcontainer at the
-  published image, or derive an image from it, to get the same environment and
-  agent catalog without building it themselves.
+- **This repository's maintainers** — build and evolve the `agentdev` and
+  `agentdev-iwe` plugins, the knowledge base, and the devcontainer image they
+  develop in.
+- **Projects that install the plugins** — add this repository's plugin
+  marketplace to Claude Code or OpenCode to use its agents, skills, and the IWE
+  workflow, and name this repository in their pre-commit configuration to run
+  the agentdev linter hook.
 
 Built internal-first for plume-works' own projects: external reuse is welcome
 and supported, but it is not the driver of design decisions — internal needs
@@ -39,20 +33,23 @@ come first.
 
 ## Platforms
 
-- **Distribution**: one multi-arch (`linux/amd64` + `linux/arm64`) image on
-  GHCR, `agentdev-devcontainer`, pinned by tag *and* digest
-  (`devcontainer-compose-pins.yml`) and kept current by Renovate. Its base,
-  `ghcr.io/plume-works/devcontainer-base`, is pinned by tag and digest in
+- **Distribution**: the plugins, through this repository's Claude Code plugin
+  marketplace (`.claude-plugin/marketplace.json`) and the pre-commit hooks of
+  `.pre-commit-hooks.yaml`. `agentdev-lib` is published to PyPI.
+- **The image**: one multi-arch (`linux/amd64` + `linux/arm64`) image on GHCR,
+  `agentdev-devcontainer`, for this repository's own Dev Container and CI jobs.
+  It is pinned by tag *and* digest (`devcontainer-compose-pins.yml`) and kept
+  current by Renovate. Its base, `ghcr.io/plume-works/devcontainer-base`, is
+  pinned by tag and digest in
   `docker/devcontainer/agentdev-devcontainer.Dockerfile`.
-  - Consumed via VS Code / any `devcontainer.json`-compatible tool (Dev
-    Containers spec), in privileged mode.
-- **Host requirement**: a Docker daemon that can run a privileged container: the
-  image runs systemd as PID 1 and its own nested Docker engine.
+- **Host requirement of the Dev Container**: a Docker daemon that can run a
+  privileged container: the image runs systemd as PID 1 and its own nested
+  Docker engine.
 - **Base OS**: Ubuntu 26.04, with apt pinned to the base image's dated archive
   snapshot.
-- **Deliberately not supported**: GitHub Codespaces; a standalone runtime that
-  serves an agent without an editor (plume-works' Coder template image fills
-  that role); a non-container/bare-metal install path.
+- **Deliberately not supported**: the image as a product for other projects;
+  GitHub Codespaces; a standalone runtime that serves an agent without an
+  editor; a non-container/bare-metal install path.
 
 ## Stack
 
@@ -69,19 +66,19 @@ come first.
   - `py_packages/validate_agent_files/` — an independently-released Python
     package (its own `pyproject.toml`, isolated test suite) that validates agent
     and skill rulebooks.
-  - `.agents/plugins/agentdev/` — the canonical source for the `agentdev`
-    catalog for Claude Code and OpenCode (agents, skills, `bin/` scripts); this
-    directory is the source of truth, everything else under `.claude-plugin/`
-    and the reinstall scripts is derived.
+  - `.agents/plugins/agentdev/` and `.agents/plugins/agentdev-iwe/` — the
+    canonical source of the two plugins for Claude Code and OpenCode (agents,
+    skills, `bin/` scripts). `.claude-plugin/marketplace.json` publishes them,
+    and OpenCode reads them through `.agents/opencode-bridge/`.
   - `docker/devcontainer/` — the image build: its Dockerfile and the systemd
     units under `systemd/`.
-  - `mise.toml`, `mise.dev.toml`, `mise.image.toml` and their lockfiles — the
-    checksum-pinned release tools that `scripts/install-toolchain` installs in
-    the image, on a cloud session's host, and on macOS.
-  - `.devcontainer/` — the devcontainer descriptor and the firewall allowlist.
+  - `mise.toml`, `mise.dev.toml` and their lockfiles — the checksum-pinned
+    release tools that `scripts/install-toolchain` installs in the image, on a
+    cloud session's host, and on macOS.
+  - `.devcontainer/` — the devcontainer descriptor this repository develops in.
   - `py_packages/agentdev_runtime/` — the `agentdev-runtime` CLI the image
-    installs as a uv tool: the root bootstrap, the health probes, the lifecycle
-    commands, the firewall, and Xpra. systemd supervises the services.
+    installs as a uv tool: the root bootstrap, the health probes, and the
+    lifecycle commands. systemd supervises the services.
 - **Tests**: pytest suites declared in `pyproject.toml`'s `testpaths` —
   `.agents/plugins/agentdev/tests/` (catalog script behavior, via a
   `plugin_root` fixture, not repo-relative paths),
@@ -103,14 +100,8 @@ come first.
 - Images are pinned by tag **and** digest everywhere they're consumed
   (`devcontainer-compose-pins.yml`, the image's `FROM`); moving off a pin is a
   deliberate Renovate-driven update, never a silent float.
-- The staged `agentdev` catalog inside the image is root-owned and read-only;
-  updating it requires rebuilding the image, not a runtime patch.
 - `py_packages/validate_agent_files` must remain installable and testable with
   zero knowledge of this repository — it is released independently.
-- `agentdev-runtime firewall apply`, run as root by the root bootstrap before
-  the nested Docker engine starts, is inert by default (`ENABLE_FIREWALL`
-  opt-in); when enabled, it default-DROPs IPv4 egress and blocks IPv6 entirely,
-  self-verifying at start.
 - License: MIT.
 
 No additional performance budgets, compatibility promises, or privacy/security

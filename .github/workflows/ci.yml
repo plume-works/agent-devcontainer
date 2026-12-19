@@ -228,18 +228,7 @@ jobs:
             gitleaks version
             actionlint --version | head -n 1
             if command -v go; then echo 'unexpected Go toolchain on PATH' >&2; exit 1; fi
-            command -v xpra
-            command -v iptables ipset
             command -v ssh ssh-keygen
-
-            # The image must carry a launchable browser; this command cannot
-            # download one when PLAYWRIGHT_BROWSERS_PATH is already populated.
-            playwright --version
-            mkdir -p .tmp
-            playwright screenshot --browser chromium \
-              'data:text/html,<title>playwright-smoke</title>' \
-              .tmp/playwright-smoke.png
-            test -s .tmp/playwright-smoke.png
 
             # The bundled validator must be the image's copy, not the project
             # environment's editable install. Nothing activates an environment,
@@ -255,6 +244,7 @@ jobs:
 
             # The tests that the runtime account skips run as root.
             # They must not leave a root-owned file.
+            mkdir -p .tmp
             touch .tmp/root-tests.stamp
             scripts/run-root-tests -n 8 scripts/tests
             left="$(find . /tmp/agentdev-tests -newer .tmp/root-tests.stamp -user root -print 2>/dev/null | head -n 5)"
@@ -348,7 +338,7 @@ jobs:
           AGENTDEV_DEVCONTAINER_TEST_IMAGE: ${{ needs.merge-dev-image.outputs.devcontainer_image_pinned }}
         run: docker pull "$AGENTDEV_DEVCONTAINER_TEST_IMAGE"
 
-      # Direct and derived consumers, then this repository's own clone and worktree,
+      # A direct consumer, then this repository's own clone and worktree,
       # through create, attach, stop/start, and rebuild.
       - name: Run Dev Container fixtures on the native architecture
         env:

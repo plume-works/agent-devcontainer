@@ -1,6 +1,6 @@
 ---
 type: bug
-stage: pending
+stage: cancelled
 severity: medium
 description: With the egress firewall enabled, Docker Hub pulls fail because blob downloads now come from production.cloudfront.docker.com, which the shipped allowlist does not include.
 sources:

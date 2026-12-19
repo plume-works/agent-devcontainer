@@ -56,9 +56,6 @@ promised](adr/0019-verify-checks-only-the-plan-contract.md)
 [Skills keep their bare names, and commands have a
 namespace](adr/0020-bare-skill-names-namespaced-commands.md)
 
-[Configuration is documented variables, never shell
-code](adr/0021-configuration-is-documented-variables.md)
-
 [Extra CA trust goes through the system
 store](adr/0024-extra-ca-through-system-store.md)
 
@@ -207,9 +204,6 @@ package](adr/0105-catalog-scripts-run-through-uv-with-a-published-package.md)
 
 [The catalog has no template consumption
 skill](adr/0106-no-template-consumption-skill.md)
-
-[agentdev-devcontainer is one Dockerfile on plume-works/devcontainer-base, with
-systemd as PID 1](adr/0107-devcontainer-image-on-plume-devcontainer-base.md)
 
 [Shared rules live at the plugin root](adr/0108-shared-rules-at-plugin-root.md)
 
