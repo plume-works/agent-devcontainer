@@ -112,6 +112,8 @@ def parse_arguments(arguments: list[str]) -> dict[str, str]:
     for required in ('--pr', '--event', '--summary-file'):
         if not values[required]:
             raise preflight(f'Missing required argument: {required}')
+    if values['--repo'] and not re.fullmatch(r'[^/]+/[^/]+', values['--repo']):
+        raise preflight(f'Invalid --repo: {values["--repo"]} (expected owner/name)')
     return values
 
 
