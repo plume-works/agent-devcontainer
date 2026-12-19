@@ -73,7 +73,7 @@ review app, posting a `COMMENT` review on a pull request of
 
 **Files:** Modify: `.agents/plugins/agentdev/pyproject.toml`, `uv.lock`
 
-- [ ] `[project] dependencies` lists `pyjwt[crypto]`, and `uv lock` records it.
+- [x] `[project] dependencies` lists `pyjwt[crypto]`, and `uv lock` records it.
 
 ### Task 3: Mint a review-app token in `post-review`
 
