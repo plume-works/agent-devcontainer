@@ -118,7 +118,7 @@ review app, posting a `COMMENT` review on a pull request of
 credentials, running `/agentdev:pr-review` on an open pull request of
 `anton-matosov/homelab-deployments` with a committed `.agentdev.toml`.
 
-- [ ] The review appears under the app's `[bot]` login with the state the
+- [x] The review appears under the app's `[bot]` login with the state the
   verdict asked for.
 
 ### Task 6: Observe the agent stop when the app token fails
