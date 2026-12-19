@@ -308,3 +308,65 @@ def test_invalid_review_app_table_is_a_preflight_error(
     assert message in completed.stderr
     assert calls(work, 'op') == []
     assert review_posts(work) == []
+
+
+def add_origin(work: Path, url: str) -> None:
+    """Give the checkout in `work` an origin remote at `url`."""
+    environment = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ('GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE')
+    }
+    subprocess.run(
+        ['git', '-C', str(work), 'remote', 'add', 'origin', url], check=True, env=environment
+    )
+
+
+@pytest.mark.parametrize(
+    'url',
+    [
+        'https://github.com/octo/remote-repo.git',
+        'https://github.com/octo/remote-repo',
+        'git@github.com:octo/remote-repo.git',
+        'git@github.com:octo/remote-repo',
+        'ssh://git@github.com/octo/remote-repo.git',
+        'ssh://git@github.com/octo/remote-repo',
+    ],
+)
+def test_review_app_repository_comes_from_origin_remote(
+    plugin_root: Path, work: Path, url: str
+) -> None:
+    """A GitHub origin names the repository, so gh repo view never runs."""
+    add_origin(work, url)
+
+    completed = run_script(plugin_root, work, make_fixture())
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    lookup, request = calls(work, 'curl')
+    assert lookup['arguments'][-1] == 'https://api.github.com/repos/octo/remote-repo/installation'
+    body = request['arguments'][request['arguments'].index('--data') + 1]
+    assert json.loads(body)['repositories'] == ['remote-repo']
+    assert ['repo', 'view'] not in [call['arguments'][:2] for call in calls(work, 'gh')]
+    [post] = review_posts(work)
+    assert post['arguments'][1] == 'repos/octo/remote-repo/pulls/7/reviews'
+
+
+@pytest.mark.parametrize('url', [None, 'https://gitlab.com/octo/remote-repo.git'])
+def test_review_app_falls_back_to_gh_repo_view(
+    plugin_root: Path, work: Path, url: str | None
+) -> None:
+    """Without a GitHub origin, gh repo view names the repository before the token is minted."""
+    if url is not None:
+        add_origin(work, url)
+
+    completed = run_script(plugin_root, work, make_fixture())
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    first = calls(work)[0]
+    assert (first['tool'], first['arguments'][:2], first['gh_token']) == (
+        'gh',
+        ['repo', 'view'],
+        None,
+    )
+    lookup = calls(work, 'curl')[0]
+    assert lookup['arguments'][-1] == 'https://api.github.com/repos/octo/repo/installation'

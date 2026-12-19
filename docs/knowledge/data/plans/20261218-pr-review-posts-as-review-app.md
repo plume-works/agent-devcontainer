@@ -141,9 +141,9 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review`,
 `.agents/plugins/agentdev/tests/test_post_review_app.py`
 
-- [ ] `test_review_app_repository_comes_from_origin_remote` passes, with one
+- [x] `test_review_app_repository_comes_from_origin_remote` passes, with one
   case for each URL form `## Approach` names.
-- [ ] `test_review_app_falls_back_to_gh_repo_view` passes, with one case for no
+- [x] `test_review_app_falls_back_to_gh_repo_view` passes, with one case for no
   `origin` remote and one for an `origin` remote that is not on GitHub.
 
 ## Acceptance

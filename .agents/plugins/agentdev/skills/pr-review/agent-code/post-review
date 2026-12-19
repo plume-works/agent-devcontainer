@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,10 @@ PREFLIGHT_ERROR = 2
 CONFIG_FILE = '.agentdev.toml'
 REVIEW_APP_KEYS = ('op-vault-id', 'op-item-id', 'op-client-id-field')
 GITHUB_API = 'https://api.github.com'
+GITHUB_REMOTE = re.compile(
+    r'(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)'
+    r'(?P<repo>[^/]+/[^/]+?)(?:\.git)?/?'
+)
 
 EVENTS = ('COMMENT', 'APPROVE', 'REQUEST_CHANGES')
 
@@ -221,6 +226,15 @@ def app_token(app: dict[str, str], repo: str) -> str:
     return access['token']
 
 
+def origin_repo() -> str | None:
+    """Return the owner/name of the origin remote's GitHub URL, or None."""
+    if shutil.which('git') is None:
+        return None
+    url = run_tool('git', 'remote', 'get-url', 'origin')
+    match = GITHUB_REMOTE.fullmatch(url.stdout.strip()) if url.returncode == 0 else None
+    return match['repo'] if match else None
+
+
 def current_repo() -> str | None:
     """Return the current repository's owner/name, or None when gh cannot tell."""
     sys.stdout.flush()
@@ -258,7 +272,7 @@ def run(arguments: list[str]) -> int:
     pr_number = values['--pr']
     repo = values['--repo']
     if app is not None:
-        repo = repo or current_repo()
+        repo = repo or origin_repo() or current_repo()
         if repo is None:
             return GH_CALL_FAILED
         # Every later gh call inherits the token; see ADR-0121.
