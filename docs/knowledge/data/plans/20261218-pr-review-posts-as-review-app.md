@@ -127,7 +127,7 @@ credentials, running `/agentdev:pr-review` on an open pull request of
 request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 `op-item-id` that does not exist.
 
-- [ ] The session reports `RESULT=APP_TOKEN_FAILED`, and the pull request gains
+- [x] The session reports `RESULT=APP_TOKEN_FAILED`, and the pull request gains
   no review and no comment from that run.
 
 ## Acceptance
