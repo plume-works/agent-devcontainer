@@ -58,7 +58,7 @@ if arguments[:1] == ['api']:
     sys.exit(0)
 record('gh')
 if arguments[:2] == ['auth', 'status']:
-    sys.exit(0)
+    sys.exit(1 if fixture.get('auth_fails') else 0)
 if arguments[:2] == ['repo', 'view']:
     if fixture.get('repo_view_fails'):
         sys.exit(1)
@@ -91,6 +91,9 @@ if url.endswith('/access_tokens'):
     if fixture.get('token_fails'):
         print('{"message": "Bad credentials"}')
         sys.exit(22)
+    if fixture.get('token_missing'):
+        print('{}')
+        sys.exit(0)
     print(json.dumps({'token': fixture['token']}))
     sys.exit(0)
 sys.exit(1)
@@ -271,6 +274,11 @@ def test_without_review_app_table_gh_runs_without_gh_token(
          'GET /repos/octo/repo/installation failed'),
         (make_fixture(token_fails=True), ('gh', 'op', 'curl'),
          f'POST /app/installations/{INSTALLATION_ID}/access_tokens failed'),
+        (make_fixture(op={'op://vault1/item1/Client ID': CLIENT_ID,
+                          'op://vault1/item1/private key': 'not a key'}),
+         ('gh', 'op', 'curl'), 'the private key cannot sign the JWT'),
+        (make_fixture(token_missing=True), ('gh', 'op', 'curl'),
+         'the access-token response holds no token'),
     ],
 )  # fmt: skip
 def test_token_failures_post_nothing(
@@ -396,4 +404,17 @@ def test_unresolved_repository_posts_nothing(
     assert outcome(completed) == (3, 'RESULT=GH_CALL_FAILED')
     assert 'Pass --repo <owner/name>.' in completed.stderr
     assert calls(work, 'op') == []
+    assert review_posts(work) == []
+
+
+def test_logged_out_gh_without_review_app_is_a_preflight_error(
+    plugin_root: Path, work: Path
+) -> None:
+    """Without a review app, gh auth status runs before the repository is resolved."""
+    (work / '.agentdev.toml').unlink()
+
+    completed = run_script(plugin_root, work, make_fixture(auth_fails=True, repo_view_fails=True))
+
+    assert outcome(completed) == (2, 'RESULT=PREFLIGHT_ERROR')
+    assert 'gh is not authenticated.' in completed.stderr
     assert review_posts(work) == []

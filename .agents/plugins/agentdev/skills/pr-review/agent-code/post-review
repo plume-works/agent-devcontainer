@@ -278,6 +278,8 @@ def run(arguments: list[str]) -> int:
     app = review_app()
 
     pr_number = values['--pr']
+    if app is None and run_tool('gh', 'auth', 'status').returncode != 0:
+        raise preflight('gh is not authenticated.')
     repo = values['--repo'] or current_repo() or git_remote_repo()
     if repo is None:
         print_error(
@@ -288,8 +290,8 @@ def run(arguments: list[str]) -> int:
     if app is not None:
         # Every later gh call inherits the token; see ADR-0121.
         os.environ['GH_TOKEN'] = app_token(app, repo)
-    if run_tool('gh', 'auth', 'status').returncode != 0:
-        raise preflight('gh is not authenticated.')
+        if run_tool('gh', 'auth', 'status').returncode != 0:
+            raise preflight('gh is not authenticated.')
     sys.stdout.flush()
 
     head = subprocess.run(
