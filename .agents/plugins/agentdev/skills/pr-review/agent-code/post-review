@@ -9,17 +9,26 @@ Runs from any consuming repository that installs this plugin.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
+import tomllib
 from typing import Any
 
 from agentdev_lib import result_codes as rc
 from agentdev_lib.skill_common import print_error, run_tool, Stop
+import jwt
 
+APP_TOKEN_FAILED = 4
 GH_CALL_FAILED = 3
 PREFLIGHT_ERROR = 2
+
+CONFIG_FILE = '.agentdev.toml'
+REVIEW_APP_KEYS = ('op-vault-id', 'op-item-id', 'op-client-id-field')
+GITHUB_API = 'https://api.github.com'
 
 EVENTS = ('COMMENT', 'APPROVE', 'REQUEST_CHANGES')
 
@@ -44,6 +53,15 @@ the Write tool first) containing an array of findings, e.g.:
 Omit --comments-file (or pass a file containing []) when there are no
 validated findings to attach.
 
+When .agentdev.toml at the top of the git checkout has a table
+  [pr-review.review-app]
+  op-vault-id = "<vault>"
+  op-item-id = "<item of the SSH Key type>"
+  op-client-id-field = "Client ID"
+the review posts as that GitHub App: op reads the Client ID and the
+item's private key, and every gh call runs with an installation token
+limited to the repository and pull_requests: write.
+
 Output (key=value lines):
   RESULT
   On success the created review object is printed before the RESULT
@@ -51,9 +69,11 @@ Output (key=value lines):
 
 Results (RESULT / exit code):
   SUCCESS          0  The review was created and submitted
+  APP_TOKEN_FAILED 4  A review app is configured and no token could be had;
+                      nothing was posted
   GH_CALL_FAILED   3  A gh API call failed (repo/PR lookup, or the review POST)
-  PREFLIGHT_ERROR  2  Usage error, a missing or malformed input file, or gh
-                      missing or unauthenticated
+  PREFLIGHT_ERROR  2  Usage error, a missing or malformed input file or
+                      .agentdev.toml table, or gh missing or unauthenticated
   SCRIPT_FAILURE   1  Unhandled error
 """
 
@@ -112,6 +132,108 @@ def json_values(text: str) -> list[Any]:
         values.append(value)
 
 
+def review_app() -> dict[str, str] | None:
+    """Return the [pr-review.review-app] table of the checkout's config, or None."""
+    if shutil.which('git') is None:
+        return None
+    top = run_tool('git', 'rev-parse', '--show-toplevel')
+    path = Path(top.stdout.strip()) / CONFIG_FILE
+    if top.returncode != 0 or not path.is_file():
+        return None
+    try:
+        config = tomllib.loads(path.read_text())
+    except tomllib.TOMLDecodeError as error:
+        raise preflight(f'{path} is not valid TOML: {error}') from error
+    table = config.get('pr-review', {}).get('review-app')
+    if table is None:
+        return None
+    missing = [key for key in REVIEW_APP_KEYS if not isinstance(table.get(key), str)]
+    if missing:
+        raise preflight(f'[pr-review.review-app] in {path} lacks: {", ".join(missing)}.')
+    return table
+
+
+def token_failed(message: str) -> Stop:
+    """Report a failure to get the review-app token as a Stop."""
+    print_error(f'Could not get a review-app token: {message}')
+    return Stop(APP_TOKEN_FAILED)
+
+
+def op_read(reference: str) -> str:
+    """Return the value op reads at `reference`."""
+    if shutil.which('op') is None:
+        raise token_failed('op CLI not found on PATH.')
+    read = run_tool('op', 'read', reference)
+    if read.returncode != 0:
+        raise token_failed(f'op read {reference} failed: {read.stderr.strip()}')
+    return read.stdout.strip()
+
+
+def app_api(app_jwt: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Call the GitHub App API with the JWT as a Bearer header on curl's stdin."""
+    if shutil.which('curl') is None:
+        raise token_failed('curl not found on PATH.')
+    method = 'GET' if body is None else 'POST'
+    command = ['curl', '--silent', '--show-error', '--fail-with-body', '--header', '@-']
+    if body is not None:
+        command += ['--request', 'POST', '--data', json.dumps(body)]
+    headers = f'Authorization: Bearer {app_jwt}\nAccept: application/vnd.github+json\n'
+    response = subprocess.run(
+        [*command, f'{GITHUB_API}{path}'],
+        check=False,
+        input=headers,
+        capture_output=True,
+        text=True,
+    )
+    if response.returncode != 0:
+        detail = response.stdout.strip() or response.stderr.strip()
+        raise token_failed(f'{method} {path} failed: {detail}')
+    try:
+        return json.loads(response.stdout)
+    except json.JSONDecodeError as error:
+        raise token_failed(f'{method} {path} returned no JSON.') from error
+
+
+def app_token(app: dict[str, str], repo: str) -> str:
+    """Mint an installation token limited to `repo` and pull_requests: write."""
+    item = f'op://{app["op-vault-id"]}/{app["op-item-id"]}'
+    client_id = op_read(f'{item}/{app["op-client-id-field"]}')
+    private_key = op_read(f'{item}/private key')
+    now = int(time.time())
+    claims = {'iat': now - 60, 'exp': now + 540, 'iss': client_id}
+    try:
+        app_jwt = jwt.encode(claims, private_key, algorithm='RS256')
+    except (ValueError, TypeError, jwt.PyJWTError) as error:
+        raise token_failed(f'the private key cannot sign the JWT: {error}') from error
+    installation = app_api(app_jwt, f'/repos/{repo}/installation')
+    access = app_api(
+        app_jwt,
+        f'/app/installations/{installation.get("id")}/access_tokens',
+        {'repositories': [repo.split('/', 1)[1]], 'permissions': {'pull_requests': 'write'}},
+    )
+    if not isinstance(access.get('token'), str):
+        raise token_failed('the access-token response holds no token.')
+    return access['token']
+
+
+def current_repo() -> str | None:
+    """Return the current repository's owner/name, or None when gh cannot tell."""
+    sys.stdout.flush()
+    view = subprocess.run(
+        ['gh', 'repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'],
+        check=False,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    if view.returncode != 0:
+        print_error(
+            'gh repo view failed; could not resolve the current repository. '
+            'Pass --repo <owner/name>.'
+        )
+        return None
+    return view.stdout.rstrip('\n')
+
+
 def run(arguments: list[str]) -> int:
     """Build the review payload and post it in one call."""
     values = parse_arguments(arguments)
@@ -123,30 +245,26 @@ def run(arguments: list[str]) -> int:
         )
     if shutil.which('gh') is None:
         raise preflight('gh CLI not found on PATH.')
-    if run_tool('gh', 'auth', 'status').returncode != 0:
-        raise preflight('gh is not authenticated.')
-
     comments_file = values['--comments-file']
     if comments_file:
         require_body_file(comments_file)
+    app = review_app()
 
     pr_number = values['--pr']
     repo = values['--repo']
-    sys.stdout.flush()
-    if not repo:
-        view = subprocess.run(
-            ['gh', 'repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'],
-            check=False,
-            stdout=subprocess.PIPE,
-            text=True,
-        )
-        if view.returncode != 0:
-            print_error(
-                'gh repo view failed; could not resolve the current repository. '
-                'Pass --repo <owner/name>.'
-            )
+    if app is not None:
+        repo = repo or current_repo()
+        if repo is None:
             return GH_CALL_FAILED
-        repo = view.stdout.rstrip('\n')
+        # Every later gh call inherits the token; see ADR-0121.
+        os.environ['GH_TOKEN'] = app_token(app, repo)
+    if run_tool('gh', 'auth', 'status').returncode != 0:
+        raise preflight('gh is not authenticated.')
+    if not repo:
+        repo = current_repo()
+        if repo is None:
+            return GH_CALL_FAILED
+    sys.stdout.flush()
 
     head = subprocess.run(
         [
@@ -222,5 +340,6 @@ def main() -> int:
 
 if __name__ == '__main__':
     rc.RESULT_CODES[GH_CALL_FAILED] = 'GH_CALL_FAILED'
+    rc.RESULT_CODES[APP_TOKEN_FAILED] = 'APP_TOKEN_FAILED'
     rc.install()
     rc.run(main)

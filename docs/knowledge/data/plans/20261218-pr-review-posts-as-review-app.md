@@ -81,17 +81,17 @@ review app, posting a `COMMENT` review on a pull request of
 `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review`; Create:
 `.agents/plugins/agentdev/tests/test_post_review_app.py`
 
-- [ ] `test_configured_app_posts_with_installation_token` passes.
-- [ ] `test_jwt_is_signed_by_the_item_key` passes.
-- [ ] `test_token_is_limited_to_the_repository_and_pull_requests` passes.
-- [ ] `test_jwt_never_appears_in_curl_arguments` passes.
-- [ ] `test_without_review_app_table_gh_runs_without_gh_token` passes.
-- [ ] `test_token_failures_post_nothing` passes, with one case for each of: `op`
+- [x] `test_configured_app_posts_with_installation_token` passes.
+- [x] `test_jwt_is_signed_by_the_item_key` passes.
+- [x] `test_token_is_limited_to_the_repository_and_pull_requests` passes.
+- [x] `test_jwt_never_appears_in_curl_arguments` passes.
+- [x] `test_without_review_app_table_gh_runs_without_gh_token` passes.
+- [x] `test_token_failures_post_nothing` passes, with one case for each of: `op`
   missing from `PATH`, `op read` exiting non-zero, the installation lookup
   failing, and the access-token request failing.
-- [ ] `test_invalid_review_app_table_is_a_preflight_error` passes, with one case
+- [x] `test_invalid_review_app_table_is_a_preflight_error` passes, with one case
   for TOML that does not parse and one for a table missing `op-item-id`.
-- [ ] `post-review -h` lists `APP_TOKEN_FAILED 4` and names `.agentdev.toml`.
+- [x] `post-review -h` lists `APP_TOKEN_FAILED 4` and names `.agentdev.toml`.
 
 ### Task 4: Document the review app for the agent and the operator
 
