@@ -41,7 +41,8 @@ op-client-id-field = "Client ID"
 ```
 
 `post-review` reads the table from the top level of the git checkout it runs in.
-Without the file or the table, it behaves as today. With the table, it reads
+Without the file or the table, it posts with the operator's `gh` login and calls
+neither `op` nor `curl`. With the table, it reads
 `op://<op-vault-id>/<op-item-id>/<op-client-id-field>` and
 `op://<op-vault-id>/<op-item-id>/private key` with `op read`, signs an RS256 JWT
 with PyJWT (`iss` the Client ID, `iat` 60 seconds back, `exp` 540 seconds
@@ -49,10 +50,14 @@ ahead), and through `curl`, with its headers on standard input, calls
 `GET /repos/{repo}/installation` and
 `POST /app/installations/{id}/access_tokens` with
 `{"repositories": ["<name>"], "permissions": {"pull_requests": "write"}}`. Every
-`gh` call from `gh auth status` on then runs with the token as `GH_TOKEN`. The
-repository is resolved before minting as it is today, from `--repo` or
-`gh repo view`. Any failure to get the token ends the run with
-`RESULT=APP_TOKEN_FAILED` (exit 4), naming the failed step, and posts nothing
+`gh` call from `gh auth status` on then runs with the token as `GH_TOKEN`. With
+the table, the repository is resolved before minting from `--repo`, else from
+the GitHub URL of the `origin` remote (`https://github.com/<owner>/<name>`,
+`git@github.com:<owner>/<name>`, or `ssh://git@github.com/<owner>/<name>`, with
+or without `.git`), else from `gh repo view` as without the table; only that
+last fallback runs a `gh` call before minting. Any failure to get the token ends
+the run with `RESULT=APP_TOKEN_FAILED` (exit 4), naming the failed step, and
+posts nothing
 ([ADR-0121](../adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)).
 A file that is not valid TOML, or a table that lacks a key or holds a non-string
 value, is a `PREFLIGHT_ERROR`.
@@ -130,16 +135,45 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 - [x] The session reports `RESULT=APP_TOKEN_FAILED`, and the pull request gains
   no review and no comment from that run.
 
+### Task 7: Read the review app's repository from the `origin` remote
+
+**Files:** Modify:
+`.agents/plugins/agentdev/skills/pr-review/agent-code/post-review`,
+`.agents/plugins/agentdev/tests/test_post_review_app.py`
+
+- [ ] `test_review_app_repository_comes_from_origin_remote` passes, with one
+  case for each URL form `## Approach` names.
+- [ ] `test_review_app_falls_back_to_gh_repo_view` passes, with one case for no
+  `origin` remote and one for an `origin` remote that is not on GitHub.
+
 ## Acceptance
 
 ### Scenario: A repository with a review app posts as the app
 
 - **WHEN** `.agentdev.toml` at the checkout's top level has a complete
   `[pr-review.review-app]` table and `op` and the GitHub App API answer
-- **THEN** `post-review` runs every `gh` call with the minted installation token
-  as `GH_TOKEN` and prints `RESULT=SUCCESS`
+- **THEN** `post-review` runs every `gh` call from `gh auth status` on with the
+  minted installation token as `GH_TOKEN` and prints `RESULT=SUCCESS`
 - **Test:**
   `.agents/plugins/agentdev/tests/test_post_review_app.py@test_configured_app_posts_with_installation_token`
+
+### Scenario: A review app takes its repository from the `origin` remote
+
+- **WHEN** a review app is configured, `--repo` is not given, and the `origin`
+  remote has a GitHub URL
+- **THEN** `post-review` looks up the installation of the `<owner>/<name>` that
+  URL names, and runs no `gh repo view`
+- **Test:**
+  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_review_app_repository_comes_from_origin_remote`
+
+### Scenario: A review app without a GitHub `origin` falls back to `gh repo view`
+
+- **WHEN** a review app is configured, `--repo` is not given, and the checkout
+  has no `origin` remote or one that is not on GitHub
+- **THEN** `post-review` resolves the repository with `gh repo view`, before it
+  mints the token, and looks up that repository's installation
+- **Test:**
+  `.agents/plugins/agentdev/tests/test_post_review_app.py@test_review_app_falls_back_to_gh_repo_view`
 
 ### Scenario: The JWT is signed by the item's key and names its Client ID
 
@@ -167,7 +201,7 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 - **Test:**
   `.agents/plugins/agentdev/tests/test_post_review_app.py@test_jwt_never_appears_in_curl_arguments`
 
-### Scenario: A repository without a review app posts as before
+### Scenario: A repository without a review app posts with the operator's login
 
 - **WHEN** the checkout has no `.agentdev.toml`, or the file has no
   `[pr-review.review-app]` table
@@ -229,6 +263,9 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@run` — the
   review flow that gains the config read and the token.
+- `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@current_repo`
+  — the `gh repo view` lookup, which for a review app runs only when `--repo` is
+  absent and `origin` has no GitHub URL.
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@main` —
   turns a `Stop` into its result code.
 - `.agents/plugins/agentdev/skills/pr-review/agent-code/post-review@parse_arguments`
