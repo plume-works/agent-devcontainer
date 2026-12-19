@@ -133,6 +133,7 @@ def run_script(
     work: Path,
     fixture: dict[str, Any],
     stubbed: tuple[str, ...] = ('gh', 'op', 'curl'),
+    extra_env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run post-review in `work` with PATH limited to its tools and the `stubbed` stubs."""
     stubs = work / 'stub-bin'
@@ -152,6 +153,8 @@ def run_script(
         if key not in ('GH_TOKEN', 'GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE')
     }
     environment.update(PATH=str(stubs), STUB_FIXTURE=str(work / 'fixture.json'))
+    environment.pop('AGENTDEV_REVIEW_GH_TOKEN', None)
+    environment.update(extra_env or {})
     return subprocess.run(
         [
             str(plugin_root / SCRIPT_PATH),
@@ -418,3 +421,34 @@ def test_logged_out_gh_without_review_app_is_a_preflight_error(
     assert outcome(completed) == (2, 'RESULT=PREFLIGHT_ERROR')
     assert 'gh is not authenticated.' in completed.stderr
     assert review_posts(work) == []
+
+
+@pytest.mark.parametrize('config', [CONFIG, '[pr-review.review-app\n'])
+def test_review_token_env_skips_review_app(plugin_root: Path, work: Path, config: str) -> None:
+    """AGENTDEV_REVIEW_GH_TOKEN posts with that token and never reads .agentdev.toml."""
+    (work / '.agentdev.toml').write_text(config)
+
+    completed = run_script(
+        plugin_root,
+        work,
+        make_fixture(),
+        extra_env={'AGENTDEV_REVIEW_GH_TOKEN': 'ghs_override', 'GH_TOKEN': 'ghp_operator'},
+    )
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert calls(work, 'op') == []
+    assert calls(work, 'curl') == []
+    assert {call['gh_token'] for call in calls(work, 'gh')} == {'ghs_override'}
+
+
+def test_without_review_app_gh_uses_the_callers_gh_token(plugin_root: Path, work: Path) -> None:
+    """With neither the override nor a table, gh runs with the GH_TOKEN the caller set."""
+    (work / '.agentdev.toml').unlink()
+
+    completed = run_script(
+        plugin_root, work, make_fixture(), extra_env={'GH_TOKEN': 'ghp_operator'}
+    )
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert calls(work, 'op') == []
+    assert {call['gh_token'] for call in calls(work, 'gh')} == {'ghp_operator'}

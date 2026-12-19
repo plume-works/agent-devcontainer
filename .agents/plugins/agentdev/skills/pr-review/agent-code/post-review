@@ -28,6 +28,7 @@ GH_CALL_FAILED = 3
 PREFLIGHT_ERROR = 2
 
 CONFIG_FILE = '.agentdev.toml'
+REVIEW_TOKEN_ENV = 'AGENTDEV_REVIEW_GH_TOKEN'
 REVIEW_APP_KEYS = ('op-vault-id', 'op-item-id', 'op-client-id-field')
 GITHUB_API = 'https://api.github.com'
 GITHUB_REMOTE = re.compile(
@@ -66,6 +67,10 @@ When .agentdev.toml at the top of the git checkout has a table
 the review posts as that GitHub App: op reads the Client ID and the
 item's private key, and every gh call runs with an installation token
 limited to the repository and pull_requests: write.
+
+AGENTDEV_REVIEW_GH_TOKEN, when set, is the token every gh call runs with,
+and .agentdev.toml is not read. With neither, gh runs as the caller set it
+up: GH_TOKEN if set, else the gh login.
 
 Output (key=value lines):
   RESULT
@@ -275,7 +280,11 @@ def run(arguments: list[str]) -> int:
     comments_file = values['--comments-file']
     if comments_file:
         require_body_file(comments_file)
-    app = review_app()
+    review_token = os.environ.get(REVIEW_TOKEN_ENV)
+    if review_token:
+        # A caller with its own review identity, such as CI, never reads the table; see ADR-0121.
+        os.environ['GH_TOKEN'] = review_token
+    app = None if review_token else review_app()
 
     pr_number = values['--pr']
     if app is None and run_tool('gh', 'auth', 'status').returncode != 0:
