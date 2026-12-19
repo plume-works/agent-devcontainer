@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 ---
 
 # `post-review` posts as the configured review app, or not at all

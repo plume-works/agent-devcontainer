@@ -1,6 +1,8 @@
 ---
 type: plan
+stage: done
 created: 2026-12-18
+completed: 2026-12-19
 release: internal
 description: Make pr-review's post-review script post as a GitHub App that the repository names in .agentdev.toml, minting a scoped installation token from 1Password, and stop when no token can be had.
 sources:
@@ -20,7 +22,7 @@ operator's own pull request GitHub refuses `APPROVE` and `REQUEST_CHANGES` with
 HTTP 422, so `references/reporting.md` falls back to `COMMENT`.
 
 The CI review already posts as `plume-works-quill[bot]`
-([ADR-0066](../adr/0066-review-app-is-own-github-app.md)):
+([ADR-0066](../../../adr/0066-review-app-is-own-github-app.md)):
 `.github/actions/run-claude-responder/action.yml` mints the token and passes it
 to the unchanged `post-review` as `GH_TOKEN`. A review app's Client ID and
 private key sit in one 1Password item of the SSH Key type, whose built-in
@@ -31,7 +33,7 @@ review posted with that token counts toward a repository ruleset.
 ## Approach
 
 A repository opts in with `.agentdev.toml` at its root
-([ADR-0120](../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
+([ADR-0120](../../../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
 
 ``` toml
 [pr-review.review-app]
@@ -58,7 +60,7 @@ or without `.git`), else from `gh repo view` as without the table; only that
 last fallback runs a `gh` call before minting. Any failure to get the token ends
 the run with `RESULT=APP_TOKEN_FAILED` (exit 4), naming the failed step, and
 posts nothing
-([ADR-0121](../adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)).
+([ADR-0121](../../../adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)).
 A file that is not valid TOML, or a table that lacks a key or holds a non-string
 value, is a `PREFLIGHT_ERROR`.
 
@@ -239,9 +241,9 @@ request of `anton-matosov/homelab-deployments` whose `.agentdev.toml` names an
 ## ADRs
 
 - [Repository settings of the catalog live in
-  `.agentdev.toml`](../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)
+  `.agentdev.toml`](../../../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)
 - [`post-review` posts as the configured review app, or not at
-  all](../adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
+  all](../../../adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
 
 ## Verification
 

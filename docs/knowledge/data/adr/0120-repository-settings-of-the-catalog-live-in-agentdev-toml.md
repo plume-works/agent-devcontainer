@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 ---
 
 # Repository settings of the catalog live in `.agentdev.toml`
