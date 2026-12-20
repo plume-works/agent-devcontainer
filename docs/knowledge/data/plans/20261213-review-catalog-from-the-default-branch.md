@@ -139,8 +139,7 @@ built from this change.
 - **THEN** the review session loads `agentdev` and `agentdev-iwe` from the clone
   of the default branch, as that branch is when the job clones it, and not from
   the checkout. On an image that stages a catalog, the install removes the
-  staged registration first, and Claude Code then deletes the plugin entries
-  from the working copy of `.claude/settings.json` in the checkout of the job
+  staged registration first.
 - **Checked at ship:** `.github/actions/run-claude-responder/action.yml`
 
 ### Scenario: The create phase installs no catalog
@@ -223,11 +222,12 @@ pull request builds.
 - `py_packages/agentdev_runtime/agentdev_runtime/catalog.py@install` — the
   `catalog install <root>` command installs at local scope by default.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@created` — the
-  staged install.
+  create phase; it installs only the plugins that the project enables from
+  another marketplace.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@attached` — the
   message for a checkout with no complete catalog.
-- `py_packages/agentdev_runtime/agentdev_runtime/settings.py@VARIABLES` —
-  declares `AGENTDEV_CATALOG_DIR`.
+- `py_packages/agentdev_runtime/agentdev_runtime/settings.py@VARIABLES` — the
+  runtime settings table; it declares no `AGENTDEV_CATALOG_DIR`.
 - `.github/workflows/ai-responder.yml` — pins the image of the review job.
 - `README.md#the-plugin-catalog`, `README.md#pull-request-automation`,
   `docs/knowledge/data/product.md#constraints`,
