@@ -111,7 +111,7 @@ repos:
       # .prettierignore still applies.
       - id: prettier
         name: prettier
-        entry: mise -E dev exec --locked -- bunx prettier@3.10.1 --write --ignore-unknown
+        entry: mise -E dev exec --locked -- bunx prettier@3.10.3 --write --ignore-unknown
         language: system
         files: '\.(md|markdown|ya?ml|json|jsonc)$'
 
