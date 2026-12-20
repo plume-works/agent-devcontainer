@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 supersedes:
 - adr/0107-devcontainer-image-on-plume-devcontainer-base
 - adr/0021-configuration-is-documented-variables

@@ -11,11 +11,8 @@ Install both.
 
 ## Installing in Claude Code
 
-Inside the `agentdev-devcontainer` image, both plugins are installed at user
-scope when the container is created.
-
-Everywhere else, add the marketplace to your repository's `.claude/settings.json`
-and enable both plugins:
+Add the marketplace to your repository's `.claude/settings.json` and enable both
+plugins:
 
 ```json
 {

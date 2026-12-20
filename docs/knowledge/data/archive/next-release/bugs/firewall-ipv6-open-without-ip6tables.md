@@ -1,7 +1,7 @@
 ---
 type: bug
 description: When ENABLE_FIREWALL is true and ip6tables is not available, the firewall writes a warning and applies no IPv6 rule. Thus the allowlist does not limit outgoing IPv6 traffic.
-stage: pending
+stage: cancelled
 severity: high
 sources:
 - resource: py_packages/agentdev_runtime/agentdev_runtime/firewall.py

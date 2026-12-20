@@ -1,7 +1,7 @@
 [Unit]
-Description=agentdev root bootstrap: container environment, storage, extra CA, firewall
-# The firewall must be in place before the engine starts, and the environment file before the
-# user manager reads it.
+Description=agentdev root bootstrap: container environment, storage, extra CA
+# The extra CA must be trusted before the engine starts, and the environment file written before
+# the user manager reads it.
 Before=docker.service containerd.service systemd-logind.service
 
 [Service]

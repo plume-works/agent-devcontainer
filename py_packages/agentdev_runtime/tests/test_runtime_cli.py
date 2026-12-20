@@ -1,7 +1,6 @@
 """The command line's shape."""
 
 from agentdev_runtime import cli
-from agentdev_runtime.settings import VARIABLES
 import pytest
 
 
@@ -11,7 +10,9 @@ def test_a_command_is_required(capsys: pytest.CaptureFixture[str]) -> None:
     assert raised.value.code == 2
 
 
-def test_settings_prints_every_variable(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(['settings']) == 0
-    out = capsys.readouterr().out
-    assert all(f'`{variable.name}`' in out for variable in VARIABLES)
+@pytest.mark.parametrize('command', ['xpra', 'firewall', 'settings'])
+def test_a_removed_command_is_refused(command: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main([command])
+    assert raised.value.code == 2
+    assert 'usage: agentdev-runtime' in capsys.readouterr().err

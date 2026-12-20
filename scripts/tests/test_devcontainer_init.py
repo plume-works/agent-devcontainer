@@ -124,3 +124,14 @@ def test_an_unreadable_named_ca_bundle_stops_the_init(checkout: Path) -> None:
 
     assert result.returncode == 1
     assert f'AGENTDEV_EXTRA_CA_CERTS={missing} is not readable' in result.stderr
+
+
+@pytest.mark.parametrize('extra', [{}, {'CODER_WORKSPACE_NAME': 'a-workspace'}])
+def test_the_init_script_writes_no_container_hostname(
+    checkout: Path, extra: dict[str, str]
+) -> None:
+    result = run_init(checkout, **extra)
+
+    assert result.returncode == 0, result.stderr
+    env = (checkout / '.devcontainer/.env').read_text().splitlines()
+    assert not any(line.startswith('CONTAINER_HOSTNAME=') for line in env)

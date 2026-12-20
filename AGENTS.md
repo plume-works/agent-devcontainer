@@ -172,8 +172,6 @@ Practice 8.
   `GIT_INDEX_FILE`, and an inherited one makes the fixture's git write the outer index.
 - A test that starts a real tmux server sets `TMUX_TMPDIR` to its own scratch directory, so
   pytest-xdist workers never share a server and one test's `kill-server` never ends another's.
-- A test that starts an X display takes it from its xdist worker's own block, clear of the
-  runtime's `:100`: X displays and `xpra list` are host-global, whatever `HOME` a test sets.
 - A test that waits for a process to end polls, and counts a zombie as gone: `os.kill(pid, 0)`
   succeeds on a zombie, and PID 1 reaps an orphan only on its next poll.
 - A test of a permission refusal skips under UID 0, which bypasses permission bits; covering
