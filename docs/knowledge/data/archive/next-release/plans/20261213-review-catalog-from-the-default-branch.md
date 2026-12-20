@@ -234,3 +234,24 @@ pull request builds.
 - `README.md#the-plugin-catalog`, `README.md#pull-request-automation`,
   `docs/knowledge/data/product.md#constraints`,
   `.agents/plugins/agentdev/README.md#installing-in-opencode`.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-20.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship:
+  data/plans/20261213-review-catalog-from-the-default-branch
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  data/adr/0117-ci-review-installs-the-catalog-of-the-default-branch
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — correct:
+  data/archive/next-release/adr/0100-ci-review-runs-the-image-catalog
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-20
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  data/archive/next-release/plans/20261213-review-catalog-from-the-default-branch
