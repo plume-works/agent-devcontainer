@@ -1,31 +1,21 @@
-"""Tests for scripts/check-anchors.py run against synthetic repository trees."""
+"""Run the `check-anchors` script against synthetic repository trees."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
-import shutil
 import subprocess
-import sys
-from uuid import uuid4
 
 import pytest
-from scratch import TMP_ROOT
 
-SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/check-anchors.py'
-
-Run = Callable[[], subprocess.CompletedProcess[str]]
+Run = Callable[..., subprocess.CompletedProcess[str]]
 Write = Callable[[str, str], Path]
 
 
 @pytest.fixture
-def tree() -> Iterator[Path]:
-    """Yield an empty repository root under the tests' scratch directory."""
-    TMP_ROOT.mkdir(exist_ok=True)
-    root = TMP_ROOT / f'check-anchors-{uuid4().hex}'
-    root.mkdir()
-    yield root
-    shutil.rmtree(root)
+def tree(plugin_tmp_path: Path) -> Path:
+    """Return an empty repository root under the plugin's scratch directory."""
+    return plugin_tmp_path
 
 
 @pytest.fixture
@@ -42,12 +32,16 @@ def write(tree: Path) -> Write:
 
 
 @pytest.fixture
-def run(tree: Path) -> Run:
-    """Return a helper that runs the checker on the tree."""
+def run(tree: Path, plugin_root: Path) -> Run:
+    """Return a helper that runs the checker from the tree's root with the given globs."""
 
-    def _run() -> subprocess.CompletedProcess[str]:
+    def _run(*globs: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(SCRIPT), str(tree)], capture_output=True, text=True, check=False
+            [plugin_root / 'bin' / 'check-anchors', *globs],
+            cwd=tree,
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     return _run
@@ -114,17 +108,34 @@ def test_anchors_pass(write: Write, run: Run, reference: str) -> None:
         '.agents/plugins/agentdev/agents/demo.agent.md',
     ],
 )
-def test_catalog_files_are_scanned(write: Write, run: Run, relative: str) -> None:
-    """Catalog skills and agents are in the scan scope."""
+def test_glob_arguments_add_files_to_the_scan(write: Write, run: Run, relative: str) -> None:
+    """A file that a glob argument matches is scanned; without the glob it is not."""
     write(relative, 'cite `x.py:7`\n')
-    assert run().returncode == 1
+    assert run().returncode == 0
+    assert (
+        run('.agents/plugins/*/skills/**/*.md', '.agents/plugins/*/agents/**/*.md').returncode == 1
+    )
 
 
 def test_files_outside_scope_are_ignored(write: Write, run: Run) -> None:
-    """A file outside the graph and the catalog is not scanned."""
+    """A file outside the graph is not scanned."""
     write('README.md', 'cite `x.py:7`\n')
     write('docs/knowledge/AGENTS.md', 'cite `x.py:7`\n')
     assert run().returncode == 0
+
+
+@pytest.mark.parametrize(
+    'relative',
+    [
+        'docs/knowledge/data/archive/next-release/plans/20260101-old.md',
+        'docs/knowledge/data/archive/2.1.0/bugs/old.md',
+    ],
+)
+def test_archived_documents_are_not_checked(write: Write, run: Run, relative: str) -> None:
+    """A record under the archive is neither re-verified nor maintained."""
+    write(relative, '---\nstage: pending\n---\n# Old\n\nsee `gone.py:120` and `gone.py@main`\n')
+    result = run()
+    assert result.returncode == 0, result.stdout
 
 
 def test_fenced_blocks_are_scanned_and_every_violation_listed(write: Write, run: Run) -> None:

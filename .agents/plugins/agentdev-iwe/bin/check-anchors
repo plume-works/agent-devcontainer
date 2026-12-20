@@ -1,9 +1,14 @@
-#!/usr/bin/env python3
-"""
-Reject line-number references and unresolved anchors in the knowledge graph and catalog.
+#!/usr/bin/env -S uv run --quiet --script
 
-Lists every violation as ``path:line [rule] message`` and exits 1 when there is any.
-The anchor syntax, both checks, and their scopes: see ADR-0083.
+"""
+Reject line-number references and unresolved anchors in the knowledge graph.
+
+Runs from the repository root and scans `docs/knowledge/data/**/*.md` and the Markdown files that
+each glob argument matches, except those under the archive. Lists every violation as
+``path:line [rule] message`` and exits 1 when there is any. ``IGNORE_LIST`` maps a file to the
+back-ticked spans in it that are not anchors; an entry that skips no unresolved anchor is a
+violation.
+The anchor syntax, both checks, and their scopes: see ADR-0119.
 """
 
 from __future__ import annotations
@@ -20,12 +25,10 @@ import tomllib
 import json5
 import yaml
 
-SCAN_GLOBS = (
-    'docs/knowledge/data/**/*.md',
-    '.agents/plugins/*/skills/**/*.md',
-    '.agents/plugins/*/agents/**/*.md',
-)
+GRAPH_GLOB = 'docs/knowledge/data/**/*.md'
+IGNORE_LIST = Path('docs/knowledge/check-anchors-ignore.yml')
 DATA = Path('docs/knowledge/data')
+ARCHIVE = DATA / 'archive'
 OPEN_STAGES = frozenset({'pending', 'planned'})
 
 LINE_NUMBER_FORMS = (
@@ -63,9 +66,10 @@ class Violation:
         return f'{self.path}:{self.line} [{self.rule}] {self.message}'
 
 
-def scanned_files(root: Path) -> list[Path]:
-    """Return every Markdown file the line-number gate scans, sorted."""
-    return sorted({path for pattern in SCAN_GLOBS for path in root.glob(pattern)})
+def scanned_files(root: Path, globs: list[str]) -> list[Path]:
+    """Return every file outside the archive that the graph glob or a ``globs`` entry matches."""
+    matched = {path for pattern in (GRAPH_GLOB, *globs) for path in root.glob(pattern)}
+    return sorted(path for path in matched if not path.relative_to(root).is_relative_to(ARCHIVE))
 
 
 def line_number_violations(root: Path, path: Path) -> list[Violation]:
@@ -259,14 +263,88 @@ def resolver_spans(path: Path, text: str) -> list[tuple[int, int]]:
     return []
 
 
-def anchor_violations(root: Path, path: Path) -> list[Violation]:
-    """Return one violation per anchor in the resolver scope that does not resolve."""
+@dataclass
+class IgnoreEntry:
+    """One span of the ignore list, skipped only in its file."""
+
+    span: str
+    line: int
+    used: bool = False
+
+
+def ignore_list(root: Path) -> tuple[dict[Path, list[IgnoreEntry]], list[Violation]]:
+    """Return the ignore list's entries by file, and a violation per malformed part of it."""
+    path = root / IGNORE_LIST
+    if not path.is_file():
+        return {}, []
+    try:
+        document = yaml.compose(path.read_text())
+    except yaml.YAMLError as error:
+        return {}, [Violation(IGNORE_LIST, 1, 'ignore-list', f'cannot parse: {error}')]
+    if document is None:
+        return {}, []
+    if not isinstance(document, yaml.MappingNode):
+        expected = 'a mapping of a file path to a list of spans'
+        return {}, [Violation(IGNORE_LIST, 1, 'ignore-list', f'expected {expected}')]
+    entries: dict[Path, list[IgnoreEntry]] = {}
+    problems = []
+    for key, value in document.value:
+        spans = value.value if isinstance(value, yaml.SequenceNode) else None
+        if (
+            not isinstance(key, yaml.ScalarNode)
+            or spans is None
+            or not all(isinstance(span, yaml.ScalarNode) for span in spans)
+        ):
+            problems.append(
+                Violation(
+                    IGNORE_LIST,
+                    key.start_mark.line + 1,
+                    'ignore-list',
+                    'expected a file path mapped to a list of spans',
+                )
+            )
+            continue
+        entries.setdefault(Path(key.value), []).extend(
+            IgnoreEntry(span.value, span.start_mark.line + 1) for span in spans
+        )
+    return entries, problems
+
+
+def is_ignored(match: re.Match[str], entries: list[IgnoreEntry]) -> bool:
+    """Return whether ``entries`` lists the anchor's span, and mark each such entry used."""
+    listed = [entry for entry in entries if entry.span == match.group(0)[1:-1]]
+    for entry in listed:
+        entry.used = True
+    return bool(listed)
+
+
+def stale_entries(entries: dict[Path, list[IgnoreEntry]]) -> list[Violation]:
+    """Return one violation per entry of the ignore list that skipped no unresolved anchor."""
+    return [
+        Violation(
+            IGNORE_LIST,
+            entry.line,
+            'ignore-list',
+            f'`{entry.span}` is not an unresolved anchor in {path}; remove the entry',
+        )
+        for path, file_entries in entries.items()
+        for entry in file_entries
+        if not entry.used
+    ]
+
+
+def anchor_violations(root: Path, path: Path, ignored: list[IgnoreEntry]) -> list[Violation]:
+    """
+    Return one violation per anchor in the resolver scope that does not resolve.
+
+    A span that ``ignored`` lists is skipped; line-number references never are.
+    """
     text = path.read_text()
     found = []
     for start, end in resolver_spans(path, text):
         for match in anchors(text, start, end):
             reason = resolve(root, match)
-            if reason:
+            if reason and not is_ignored(match, ignored):
                 found.append(
                     Violation(
                         path.relative_to(root),
@@ -279,12 +357,13 @@ def anchor_violations(root: Path, path: Path) -> list[Violation]:
 
 
 def main(argv: list[str]) -> int:
-    """Check the tree rooted at ``argv[0]`` (default: the current directory)."""
-    root = Path(argv[0] if argv else '.').resolve()
-    violations = []
-    for path in scanned_files(root):
+    """Check the graph of the current directory and the files that the ``argv`` globs match."""
+    root = Path.cwd()
+    ignored, violations = ignore_list(root)
+    for path in scanned_files(root, argv):
         violations += line_number_violations(root, path)
-        violations += anchor_violations(root, path)
+        violations += anchor_violations(root, path, ignored.get(path.relative_to(root), []))
+    violations += stale_entries(ignored)
     for violation in violations:
         print(violation)
     return 1 if violations else 0

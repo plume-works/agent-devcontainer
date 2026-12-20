@@ -81,9 +81,9 @@ come first.
     lifecycle commands. systemd supervises the services.
 - **Tests**: pytest suites declared in `pyproject.toml`'s `testpaths` —
   `.agents/plugins/agentdev/tests/` (catalog script behavior, via a
-  `plugin_root` fixture, not repo-relative paths), `docs/knowledge/tests/`,
-  `py_packages/` (including `validate_agent_files`, which must pass with no
-  knowledge of this repository:
+  `plugin_root` fixture, not repo-relative paths),
+  `.agents/plugins/agentdev-iwe/tests/`, `py_packages/` (including
+  `validate_agent_files`, which must pass with no knowledge of this repository:
   `cd py_packages/validate_agent_files && uv run --isolated --extra dev pytest`),
   and `scripts/tests/`. Run them from root with `uv run pytest`.
 - **Lint/format**: ruff (Python, 99-char line limit per `.ruff.toml`, not 79),

@@ -1,43 +1,27 @@
-"""Tests for scripts/check-ship-records.py run against made-up bug and plan documents."""
+"""Run the `ship-records` script against made-up bug and plan documents."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 import re
-import shutil
 import subprocess
-import sys
-from uuid import uuid4
 
 import pytest
-from scratch import TMP_ROOT
-
-SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/check-ship-records.py'
 
 Write = Callable[[str, str], Path]
 Run = Callable[..., subprocess.CompletedProcess[str]]
-
-
-@pytest.fixture
-def tree() -> Iterator[Path]:
-    """Yield an empty directory under the tests' scratch root."""
-    TMP_ROOT.mkdir(exist_ok=True)
-    root = TMP_ROOT / f'check-ship-records-{uuid4().hex}'
-    root.mkdir()
-    yield root
-    shutil.rmtree(root)
 
 
 CLOSED_STAGE = re.compile(r'^stage: (done|cancelled)$', re.M)
 
 
 @pytest.fixture
-def write_at(tree: Path) -> Write:
+def write_at(plugin_tmp_path: Path) -> Write:
     """Return a helper that writes a document at a path relative to the tree."""
 
     def _write(relative: str, text: str) -> Path:
-        path = tree / relative
+        path = plugin_tmp_path / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         return path
@@ -56,14 +40,19 @@ def write(write_at: Write) -> Write:
     return _write
 
 
-def run(*paths: Path) -> subprocess.CompletedProcess[str]:
-    """Run the checker on the given documents."""
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *map(str, paths)],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+@pytest.fixture
+def run(plugin_root: Path) -> Run:
+    """Return a helper that runs the checker on the given documents."""
+
+    def _run(*paths: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [plugin_root / 'bin' / 'ship-records', *map(str, paths)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    return _run
 
 
 def bug(stage: str, fix: bool) -> str:
@@ -72,7 +61,7 @@ def bug(stage: str, fix: bool) -> str:
     return text + ('\n## Fix\n\nFixed by a plan.\n' if fix else '')
 
 
-def test_done_bug_without_fix_fails(write: Write) -> None:
+def test_done_bug_without_fix_fails(run: Run, write: Write) -> None:
     """A done bug with no Fix section fails, naming the document."""
     path = write('bug.md', bug('done', fix=False))
     result = run(path)
@@ -81,26 +70,26 @@ def test_done_bug_without_fix_fails(write: Write) -> None:
     assert '## Fix' in result.stdout
 
 
-def test_done_bug_with_fix_passes(write: Write) -> None:
+def test_done_bug_with_fix_passes(run: Run, write: Write) -> None:
     """A done bug with a Fix section passes."""
     result = run(write('bug.md', bug('done', fix=True)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
 @pytest.mark.parametrize('stage', ['pending', 'planned', 'cancelled'])
-def test_open_or_cancelled_bug_without_fix_passes(write: Write, stage: str) -> None:
+def test_open_or_cancelled_bug_without_fix_passes(run: Run, write: Write, stage: str) -> None:
     """A bug that is not done needs no Fix section."""
     result = run(write('bug.md', bug(stage, fix=False)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_fix_heading_in_a_code_fence_does_not_count(write: Write) -> None:
+def test_fix_heading_in_a_code_fence_does_not_count(run: Run, write: Write) -> None:
     """A Fix heading quoted inside a fenced code block is not the document's Fix section."""
     text = bug('done', fix=False) + '\n```markdown\n## Fix\n```\n'
     assert run(write('bug.md', text)).returncode == 1
 
 
-def test_every_violation_is_reported(write: Write) -> None:
+def test_every_violation_is_reported(run: Run, write: Write) -> None:
     """The checker reports every failing document, not only the first."""
     first = write('first.md', bug('done', fix=False))
     second = write('second.md', bug('done', fix=False))
@@ -177,25 +166,25 @@ def line_of(text: str, needle: str) -> int:
     return next(i for i, line in enumerate(text.splitlines(), 1) if needle in line)
 
 
-def test_plan_without_ship_review_passes(write: Write) -> None:
+def test_plan_without_ship_review_passes(run: Run, write: Write) -> None:
     """A plan with no Ship review section passes."""
     result = run(write('plan.md', PLAN_HEAD))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_well_formed_ship_review_passes(write: Write) -> None:
+def test_well_formed_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review in the fixed structure passes, followed by another section."""
     result = run(write('plan.md', plan() + '\n## Verification results\n\nAll green.\n'))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_feature_ship_review_passes(write: Write) -> None:
+def test_feature_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review in the structure that has the feature item passes."""
     result = run(write('plan.md', plan(FEATURE_REVIEW)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_feature_ship_review_still_fails_when_malformed(write: Write) -> None:
+def test_feature_ship_review_still_fails_when_malformed(run: Run, write: Write) -> None:
     """A feature-structure review with an unticked item fails against the current one."""
     text = plan(FEATURE_REVIEW.replace('- [x] Every feature', '- [ ] Every feature'))
     result = run(write('plan.md', text))
@@ -203,13 +192,13 @@ def test_feature_ship_review_still_fails_when_malformed(write: Write) -> None:
     assert 'found "Every feature in `release`' in result.stdout
 
 
-def test_spec_ship_review_passes(write: Write) -> None:
+def test_spec_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review in the structure that has spec and rationale items passes."""
     result = run(write('plan.md', plan(SPEC_REVIEW)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_spec_ship_review_still_fails_when_malformed(write: Write) -> None:
+def test_spec_ship_review_still_fails_when_malformed(run: Run, write: Write) -> None:
     """A spec-structure review with an unticked item fails against the current one."""
     text = plan(SPEC_REVIEW.replace('- [x] Every `## Rationale`', '- [ ] Every `## Rationale`'))
     result = run(write('plan.md', text))
@@ -217,13 +206,13 @@ def test_spec_ship_review_still_fails_when_malformed(write: Write) -> None:
     assert 'Every ADR that the plan proposed' in result.stdout
 
 
-def test_adr_ship_review_passes(write: Write) -> None:
+def test_adr_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review in the structure whose items end with `confirmed` or `N/A` passes."""
     result = run(write('plan.md', plan(ADR_REVIEW)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_adr_ship_review_still_fails_when_malformed(write: Write) -> None:
+def test_adr_ship_review_still_fails_when_malformed(run: Run, write: Write) -> None:
     """An ADR-structure review that has an item with no tick fails, and the output names the new structure."""
     text = plan(ADR_REVIEW.replace('- [x] Every feature', '- [ ] Every feature'))
     result = run(write('plan.md', text))
@@ -231,7 +220,7 @@ def test_adr_ship_review_still_fails_when_malformed(write: Write) -> None:
     assert 'did this review on' in result.stdout
 
 
-def test_old_endings_in_the_current_structure_fail(write: Write) -> None:
+def test_old_endings_in_the_current_structure_fail(run: Run, write: Write) -> None:
     """The items of the new structure fail when they end with `confirmed` or `N/A`."""
     text = plan(
         REVIEW.replace('— correct:', '— confirmed:').replace('— not applicable:', '— N/A:')
@@ -241,26 +230,26 @@ def test_old_endings_in_the_current_structure_fail(write: Write) -> None:
     assert 'must end in `correct: <evidence>`' in result.stdout
 
 
-def test_earlier_ship_review_passes(write: Write) -> None:
+def test_earlier_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review stamped in the earlier structure, ending with the hub item, passes."""
     result = run(write('plan.md', plan(EARLIER_REVIEW)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_earlier_ship_review_still_fails_when_malformed(write: Write) -> None:
+def test_earlier_ship_review_still_fails_when_malformed(run: Run, write: Write) -> None:
     """An earlier-structure review with an unticked item fails against the current one."""
     text = plan(EARLIER_REVIEW.replace('- [x] Ship edited', '- [ ] Ship edited'))
     result = run(write('plan.md', text))
     assert result.returncode == 1
 
 
-def test_ship_review_inside_a_code_fence_is_not_checked(write: Write) -> None:
+def test_ship_review_inside_a_code_fence_is_not_checked(run: Run, write: Write) -> None:
     """A Ship review quoted in a fenced block, as a plan quotes its template, is skipped."""
     text = PLAN_HEAD + '```markdown\n' + REVIEW.replace('[x]', '[ ]') + '```\n'
     assert run(write('plan.md', text)).returncode == 0
 
 
-def test_missing_item_fails_naming_the_section(write: Write) -> None:
+def test_missing_item_fails_naming_the_section(run: Run, write: Write) -> None:
     """A Ship review missing its last item fails and names the missing item."""
     text = plan(
         ''.join(line for line in REVIEW.splitlines(True) if 'in the archive, and' not in line)
@@ -271,7 +260,7 @@ def test_missing_item_fails_naming_the_section(write: Write) -> None:
     assert 'missing item "The plan and every bug that it completed' in result.stdout
 
 
-def test_reordered_items_fail_naming_the_line(write: Write) -> None:
+def test_reordered_items_fail_naming_the_line(run: Run, write: Write) -> None:
     """Two swapped items fail, each naming its line."""
     lines = REVIEW.splitlines(True)
     first = line_of(REVIEW, 'Every bug in `release` is')
@@ -283,7 +272,7 @@ def test_reordered_items_fail_naming_the_line(write: Write) -> None:
     assert f'{path}:{line_of(text, "has a `## Fix`")} ' in result.stdout
 
 
-def test_unticked_item_fails_naming_the_line(write: Write) -> None:
+def test_unticked_item_fails_naming_the_line(run: Run, write: Write) -> None:
     """An unticked item fails, naming its line."""
     text = plan(
         REVIEW.replace(
@@ -296,7 +285,7 @@ def test_unticked_item_fails_naming_the_line(write: Write) -> None:
     assert 'not ticked' in result.stdout
 
 
-def test_item_with_neither_ending_fails(write: Write) -> None:
+def test_item_with_neither_ending_fails(run: Run, write: Write) -> None:
     """An item that ends in neither `correct:` nor `not applicable:` fails, and the output names its line."""
     text = plan(REVIEW.replace('— correct: data/adr/0001-example', '— looks fine'))
     result = run(path := write('plan.md', text))
@@ -312,7 +301,7 @@ def test_item_with_neither_ending_fails(write: Write) -> None:
         ('no hub links them', '— correct: data/archive/next-release/plans/example'),
     ],
 )
-def test_na_on_a_mandatory_item_fails(write: Write, needle: str, ending: str) -> None:
+def test_na_on_a_mandatory_item_fails(run: Run, write: Write, needle: str, ending: str) -> None:
     """The Verify, plan-stage, and archive items can never be `not applicable`."""
     review = ''.join(
         line.replace(ending, '— not applicable: skipped') if needle in line else line
@@ -325,7 +314,7 @@ def test_na_on_a_mandatory_item_fails(write: Write, needle: str, ending: str) ->
     assert 'never takes `not applicable`' in result.stdout
 
 
-def test_missing_reviewer_line_fails(write: Write) -> None:
+def test_missing_reviewer_line_fails(run: Run, write: Write) -> None:
     """A Ship review without its reviewer line fails."""
     text = plan(REVIEW.replace('`iwe-ship-reviewer` did this review on 2026-11-14.\n', ''))
     result = run(write('plan.md', text))
@@ -346,7 +335,7 @@ def wrap(review: str) -> str:
     return '\n'.join(wrapped) + '\n'
 
 
-def test_wrapped_items_pass(write: Write) -> None:
+def test_wrapped_items_pass(run: Run, write: Write) -> None:
     """Items wrapped onto an indented continuation line pass, as `iwe normalize` leaves them."""
     text = plan(wrap(REVIEW))
     assert any(line.startswith('  ') for line in text.splitlines())
@@ -354,7 +343,7 @@ def test_wrapped_items_pass(write: Write) -> None:
     assert (result.returncode, result.stdout) == (0, '')
 
 
-def test_wrapped_unticked_item_fails_naming_its_first_line(write: Write) -> None:
+def test_wrapped_unticked_item_fails_naming_its_first_line(run: Run, write: Write) -> None:
     """A wrapped item that breaks a rule is reported at the line the item starts on."""
     text = plan(
         wrap(
@@ -377,7 +366,9 @@ def item(kind: str, stage: str | None) -> str:
     ('kind', 'stage'),
     [('plan', 'done'), ('plan', 'cancelled'), ('bug', 'done'), ('task', 'cancelled')],
 )
-def test_closed_item_outside_the_archive_fails(write_at: Write, kind: str, stage: str) -> None:
+def test_closed_item_outside_the_archive_fails(
+    run: Run, write_at: Write, kind: str, stage: str
+) -> None:
     """A closed plan, bug, or task left outside data/archive/ fails, naming the document."""
     path = write_at(f'docs/knowledge/data/{kind}s/example.md', item(kind, stage))
     result = run(path)
@@ -390,7 +381,9 @@ def test_closed_item_outside_the_archive_fails(write_at: Write, kind: str, stage
     ('kind', 'stage'),
     [('plan', None), ('bug', 'pending'), ('bug', 'planned'), ('task', 'pending')],
 )
-def test_open_item_inside_the_archive_fails(write_at: Write, kind: str, stage: str | None) -> None:
+def test_open_item_inside_the_archive_fails(
+    run: Run, write_at: Write, kind: str, stage: str | None
+) -> None:
     """An active plan, or an open bug or task, inside data/archive/ fails."""
     path = write_at(f'docs/knowledge/data/archive/next-release/{kind}s/x.md', item(kind, stage))
     result = run(path)
@@ -414,7 +407,7 @@ def test_open_item_inside_the_archive_fails(write_at: Write, kind: str, stage: s
     ],
 )
 def test_adr_placement_follows_its_stage(
-    write_at: Write, folder: str, stage: str, fails: bool
+    run: Run, write_at: Write, folder: str, stage: str, fails: bool
 ) -> None:
     """An ADR at proposed or accepted is live; an ADR at another stage is in the archive."""
     path = write_at(f'docs/knowledge/data/{folder}/0001-x.md', item('adr', stage))
@@ -424,7 +417,7 @@ def test_adr_placement_follows_its_stage(
         assert f'{path}:1 adr at ' in result.stdout
 
 
-def test_release_page_with_a_link_fails_naming_the_line(write_at: Write) -> None:
+def test_release_page_with_a_link_fails_naming_the_line(run: Run, write_at: Write) -> None:
     """A release page holding a Markdown link fails at that line; plain text passes."""
     text = '---\ntype: release\nstage: released\n---\n\n# 1.0.0\n\n## Added\n\n[Focus](../features/focus.md)\n'
     path = write_at('docs/knowledge/data/releases/1.0.0.md', text)
