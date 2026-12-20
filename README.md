@@ -34,14 +34,12 @@ plugin through the OpenCode bridge in `.agents/opencode-bridge/`. The plugins'
 bundled scripts run through `uv run` and share the `agentdev-lib` package, published
 to PyPI from `py_packages/agentdev_lib/`.
 
-The image stages the catalog under `/opt/agentdev`. The create phase installs every
-plugin into each agent's user scope, and the attach phase refreshes a repository's
-workspace copy on editor attachment.
+The Dev Container of this repository installs the catalog of the checkout at each
+editor attachment, and each worktree installs its own.
 
 ### `agentdev`
 
-The image carries `agentdev` 7.0.0, a cross-agent plugin for Claude Code and
-OpenCode. It covers:
+`agentdev` 7.0.0 is a cross-agent plugin for Claude Code and OpenCode. It covers:
 
 - Git commits, branch updates, merges, and conflict resolution.
 - Pull-request creation, synchronization, review, feedback resolution, and merging.
@@ -126,8 +124,9 @@ It runs only on pull request events; no comment starts it. Its merge gate stays 
 while review runs and requires an accepted AI review.
 
 Security gates prevent the responder from checking out or executing untrusted fork
-code and restrict reviews to pull request events from actors with write access. Reviews use the pull
-request branch's own catalog, so changes to agent workflows are reviewed as changed.
+code and restrict reviews to pull request events from actors with write access. Reviews use the
+catalog of the default branch, so a pull request that changes a review skill is reviewed by the
+merged skill.
 To request another review after new work lands, add the `request-ai-review` label; the
 workflow removes it when the review finishes. While the `block-ai-reviews` label is on, no
 review runs, requested ones included; removing it runs a waiting request.

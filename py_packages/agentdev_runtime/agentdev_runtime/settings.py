@@ -140,7 +140,6 @@ VARIABLES: tuple[Variable, ...] = (
     Variable('AGENTDEV_READY_TIMEOUT', 'Seconds `postStartCommand` waits for ready.', '900'),
     Variable('AGENTDEV_HEALTH_TIMEOUT', 'Seconds each health-report check may run.', '30'),
     # Workspace and project.
-    Variable('AGENTDEV_CATALOG_DIR', 'Catalog to register instead of the checkout.'),
     Variable('AGENTDEV_SKIP_PRE_COMMIT', 'Non-empty skips pre-commit hook registration.'),
     Variable(
         'AGENTDEV_VENV_ROOT',

@@ -41,11 +41,10 @@ Restart Claude Code (or run `/plugin`) and the catalog is available.
 
 ## Installing in OpenCode
 
-OpenCode runs the catalog only inside the agentdev images. The image stages an
-OpenCode bridge beside the plugins and registers it in
+OpenCode runs the catalog only inside the Dev Container of this repository. Its
+attach phase registers the OpenCode bridge of the checkout in
 `~/.config/opencode/opencode.json`; the bridge loads every plugin that the
-marketplace publishes. This repository's devcontainer points it at the
-workspace copy on every editor attachment.
+marketplace publishes.
 
 ## Native macOS
 
