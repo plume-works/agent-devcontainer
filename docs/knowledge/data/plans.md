@@ -8,8 +8,5 @@ stage: living
 
 [Put decisions in the git history](plans/20261115-decisions-in-git-history.md)
 
-[Install the review catalog from the default
-branch](plans/20261213-review-catalog-from-the-default-branch.md)
-
 [Switch this repository's AI review to
 quill-as-a-service](plans/20261122-switch-agentdev-review-to-quill.md)

@@ -7,6 +7,8 @@ sources:
 - resource: .github/actions/run-claude-responder/action.yml
 - resource: py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py
 - resource: docker/devcontainer/agentdev-devcontainer.Dockerfile
+stage: done
+completed: 2026-12-20
 ---
 
 # Install the review catalog from the default branch
@@ -18,10 +20,10 @@ The image stages a copy of the catalog under `/opt/agentdev`, with a build of
 ([ADR-0100](../adr/0100-ci-review-runs-the-image-catalog.md)). In the Dev
 Container of this repository, the attach phase installs the catalog of the
 checkout over it, and each worktree gets its own catalog
-([ADR-0057](../adr/0057-worktree-catalog-from-in-worktree-marketplace.md)). The
-image serves only this repository
-([ADR-0116](../adr/0116-image-serves-only-this-repository.md)), so the staged
-copy is a part of the image that one CI job uses.
+([ADR-0057](../../../adr/0057-worktree-catalog-from-in-worktree-marketplace.md)).
+The image serves only this repository
+([ADR-0116](../../../adr/0116-image-serves-only-this-repository.md)), so the
+staged copy is a part of the image that one CI job uses.
 
 The checkout under review declares the marketplace `agent-devcontainer` as the
 directory `.` in `.claude/settings.json`. The `Merge Claude settings` step of
@@ -29,8 +31,8 @@ the review action merges the user settings, then the project settings, then the
 local settings of the checkout, and a later layer wins.
 
 [Switch this repository's AI review to
-quill-as-a-service](20261122-switch-agentdev-review-to-quill.md) removes the
-review job. Until it ships, the job needs a catalog.
+quill-as-a-service](../../../plans/20261122-switch-agentdev-review-to-quill.md)
+removes the review job. Until it ships, the job needs a catalog.
 
 ## Approach
 
@@ -45,7 +47,7 @@ directory source, as the declaration of the checkout is, so the merge of the two
 entries gives one valid entry.
 
 Then the image and the create phase stop staging and installing a catalog.
-[ADR-0117](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+[ADR-0117](../../../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 records the decision.
 
 ## Implementation Steps
@@ -170,14 +172,14 @@ built from this change.
 ## ADRs
 
 [The CI review installs the catalog of the default
-branch](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+branch](../../../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 
 ## Depends on
 
 [Make this repository the home of the
-plugins](../archive/next-release/plans/20261213-repository-is-the-plugin-home.md)
-removes the hook command that the review action runs and the settings table that
-lists `AGENTDEV_CATALOG_DIR`.
+plugins](20261213-repository-is-the-plugin-home.md) removes the hook command
+that the review action runs and the settings table that lists
+`AGENTDEV_CATALOG_DIR`.
 
 ## Verification
 
