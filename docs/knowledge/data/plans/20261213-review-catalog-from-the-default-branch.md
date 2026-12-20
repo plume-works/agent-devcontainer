@@ -125,10 +125,10 @@ deleted after the run.
 Renovate moves the image pin of `.github/workflows/ai-responder.yml` to an image
 built from this change.
 
-- [ ] The log of the run shows the create phase installed no catalog.
-- [ ] The log of the run shows the catalog step installed the clone of the
+- [x] The log of the run shows the create phase installed no catalog.
+- [x] The log of the run shows the catalog step installed the clone of the
   default branch.
-- [ ] The review reached the pull request as a submitted review.
+- [x] The review reached the pull request as a submitted review.
 
 ## Acceptance
 
