@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 supersedes:
 - adr/0100-ci-review-runs-the-image-catalog
 ---
