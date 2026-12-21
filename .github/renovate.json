@@ -81,12 +81,11 @@
       ]
     },
     {
-      "description": "npm packages the local pre-commit hooks run through `bunx --package <name>@<version>` or `bunx <name>@<version>`.",
+      "description": "npm packages the local pre-commit hooks run through `bunx --package <name>@<version>`.",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.pre-commit-config\\.yaml$/"],
       "matchStrings": [
-        "bunx --package (?<depName>renovate)@(?<currentValue>[0-9][^\\s]*)",
-        "bunx (?<depName>prettier)@(?<currentValue>[0-9][^\\s]*)"
+        "bunx --package (?<depName>renovate)@(?<currentValue>[0-9][^\\s]*)"
       ],
       "datasourceTemplate": "npm"
     }
