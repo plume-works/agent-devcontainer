@@ -1,0 +1,8 @@
+{
+  "name": "agent-devcontainer",
+  "private": true,
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "prettier-plugin-sort-json": "4.3.0"
+  }
+}

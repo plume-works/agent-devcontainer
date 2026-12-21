@@ -32,6 +32,7 @@ jobs:
             - docs/knowledge/**
             - .iwe
             - .agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/**
+            - .agents/plugins/agentdev-iwe/bin/**
             - mise.toml
             - mise.lock
             - pyproject.toml
@@ -82,17 +83,15 @@ jobs:
 
       # Equal ranks are valid and break by key; the warning only surfaces them.
       - name: Warn about work items that share a rank
-        continue-on-error: true
-        env:
-          RANKED: '{rank: {$exists: true}}'
-          PROJECTION: key=$key,rank
-        run: |
-          iwe find --filter "$RANKED" --project "$PROJECTION" -f json \
-            | jq -r 'group_by(.rank)[] | select(length > 1)
-                | "::warning::rank \(.[0].rank) is shared by \(map(.key) | join(", "))"'
+        run: .agents/plugins/agentdev-iwe/bin/shared-ranks | sed 's/^/::warning::/'
 
-      - name: Run the knowledge-base graph tests
-        run: uv run pytest docs/knowledge/tests
+      - name: Check the order of every hub
+        run: .agents/plugins/agentdev-iwe/bin/hub-order
+
+      - name: Check that no document sets a banned frontmatter key
+        run: |
+          find docs/knowledge/data .agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/docs/knowledge/data \
+            -name '*.md' -print0 | xargs -0 .agents/plugins/agentdev-iwe/bin/banned-frontmatter-keys
 
       - name: Log debug stats
         if: ${{ always() }}

@@ -19,7 +19,6 @@ def test_attach_installs_the_checkout_catalog_at_user_scope(
     monkeypatch.setenv('DEV_WORKSPACE_FOLDER', str(repo))
     monkeypatch.setenv('GIT_CONFIG_GLOBAL', str(tmp_path / 'gitconfig'))
     monkeypatch.setenv('OPENCODE_CONFIG_DIR', str(tmp_path / 'opencode'))
-    monkeypatch.setenv('AGENTDEV_HOOKS_ROOT', str(tmp_path / 'hooks'))
     lifecycle.attached(Settings())
     argvs = [json.loads(line)['argv'] for line in claude_stub.read_text().splitlines()]
     installs = [

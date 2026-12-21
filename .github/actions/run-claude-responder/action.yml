@@ -42,13 +42,12 @@ runs:
         done
         [[ ${#missing[@]} -eq 0 ]]
 
-    # See ADR-0100.
+    # A container job runs no Dev Container lifecycle command: see ADR-0117.
     - name: Run devcontainer lifecycle commands
       shell: bash
       env:
         DEV_WORKSPACE_FOLDER: ${{ github.workspace }}
         AGENTDEV_SKIP_PRE_COMMIT: '1'
-        AGENTDEV_SKIP_XPRA: '1'
         AGENTDEV_SKIP_CLAUDE_PREAPPROVE: '1'
         UV_PROJECT_ENVIRONMENT: /opt/ci-venv
       run: |
@@ -64,10 +63,20 @@ runs:
         agentdev-runtime lifecycle created
         # systemd does not run in a container job: run the per-start repairs directly.
         agentdev-runtime lifecycle ready --no-wait
-        # The attach phase without its catalog install: the review keeps the image's
-        # catalog that the create phase installed, see ADR-0100.
+        # The attach phase without its catalog install, which the next step replaces.
         uv sync --all-groups --all-extras
-        agentdev-runtime lifecycle hooks attached
+
+    # The review runs the catalog of the default branch, never the checkout's: see ADR-0117.
+    # The local scope wins over the checkout's own marketplace declaration.
+    - name: Install the catalog of the default branch
+      shell: bash
+      env:
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        catalog="${RUNNER_TEMP}/agentdev-catalog"
+        git clone --quiet --depth 1 --branch "${DEFAULT_BRANCH}" \
+          "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "${catalog}"
+        agentdev-runtime catalog install "${catalog}"
 
     # claude-code-action merges its settings input into the user settings one
     # level deep, so the hook-written user layer rides underneath here or its
@@ -131,6 +140,9 @@ runs:
     - name: Claude Responder
       id: claude_responder
       uses: anthropics/claude-code-action@v1
+      # post-review posts with this token and never reads .agentdev.toml: see ADR-0121.
+      env:
+        AGENTDEV_REVIEW_GH_TOKEN: ${{ steps.app_token.outputs.token }}
       with:
         # The image's managed settings block the action's own installer.
         path_to_claude_code_executable: /usr/local/bin/claude

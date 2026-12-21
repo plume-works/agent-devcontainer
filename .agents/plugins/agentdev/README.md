@@ -10,13 +10,7 @@ so projects consume it by version instead of copying files around.
 
 ## Installing in Claude Code
 
-Working inside the `agentdev-devcontainer` image, there is no setup step:
-the image stages the catalog and installs every plugin it publishes at user
-scope once the container is created, without a clone or network access. It is an ordinary install, so updating
-it means updating the image, and a project that declares its own marketplace
-composes with it the usual way.
-
-Everywhere else, add to your repository's `.claude/settings.json` — strict JSON, so no comments
+Add to your repository's `.claude/settings.json` — strict JSON, so no comments
 and no trailing commas (unlike `devcontainer.json`):
 
 ```json
@@ -47,11 +41,10 @@ Restart Claude Code (or run `/plugin`) and the catalog is available.
 
 ## Installing in OpenCode
 
-OpenCode runs the catalog only inside the agentdev images. The image stages an
-OpenCode bridge beside the plugins and registers it in
+OpenCode runs the catalog only inside the Dev Container of this repository. Its
+attach phase registers the OpenCode bridge of the checkout in
 `~/.config/opencode/opencode.json`; the bridge loads every plugin that the
-marketplace publishes. This repository's devcontainer points it at the
-workspace copy on every editor attachment.
+marketplace publishes.
 
 ## Native macOS
 
@@ -123,10 +116,28 @@ Every bundled script runs through `uv run`, so `uv` is required: on first use
 it installs the script's dependencies, including the `agentdev-lib` package from
 PyPI. Most skills shell out to tools rather than reimplementing them. Depending on
 which ones you use, you will also need `git`, an authenticated `gh` CLI, and
-Docker (for `devcontainer-sandbox`). The
-[devcontainer image](https://github.com/plume-works/agent-devcontainer) ships
-all of them preinstalled, but the plugin works in any environment that has the
-tools a given skill needs.
+Docker (for `devcontainer-sandbox`). The plugin works in any environment that
+has the tools a given skill needs.
+
+`pr-review` posts its review with your `gh` login unless the repository names a
+GitHub App to post as. Put the app's Client ID and private key in a 1Password
+item of the SSH Key type, then commit `.agentdev.toml` at the repository root:
+
+```toml
+[pr-review.review-app]
+op-vault-id = ""
+op-item-id = ""
+op-client-id-field = "Client ID"
+```
+
+The file holds references only. `op` reads the item, authenticated by
+`OP_SERVICE_ACCOUNT_TOKEN` or a signed-in session, and the review then posts as
+the app's `[bot]` login.
+
+A caller that brings its own review identity, such as a CI review job, sets
+`AGENTDEV_REVIEW_GH_TOKEN`: the review posts with that token and
+`.agentdev.toml` is not read. With neither, the review posts with `GH_TOKEN` if
+it is set, else with your `gh` login.
 
 ## Tests
 

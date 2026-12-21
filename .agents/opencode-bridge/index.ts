@@ -1,5 +1,6 @@
 // OpenCode bridge for every plugin the catalog's marketplace lists. It must have no runtime
-// dependencies: the staged catalog is root-owned and read-only, so no node_modules can be next to it.
+// dependencies: OpenCode loads it by path from the catalog, and nothing installs node_modules
+// next to it.
 import type { Hooks, PluginModule } from "@opencode-ai/plugin"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"

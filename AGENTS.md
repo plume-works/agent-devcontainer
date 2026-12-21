@@ -7,6 +7,7 @@ NEVER use GitHub API or GitHub MCP tools to update branch refs or push branch co
 NEVER force-push. NEVER use `gh stack` or GitHub native stacked pull requests. Work that depends on an open pull request is a normal pull request. Its base is the branch of its predecessor, and merges keep it current (see `docs/knowledge/data/adr/0068-stack-dependent-work-with-merges-only.md`).
 NEVER rebase or reset a branch that has been pushed; bring in other history with a merge.
 Commit at checkpoints as meaningful progress is achieved, rather than accumulating a whole task into one commit at the end.
+NEVER commit on a harness-generated branch (`worktree-*` or `claude/*`). Before the first edit, create a work branch with `/agentdev:git-new-branch`, named from the user's request by that skill's "Choose the Name" rules.
 NEVER put AI attribution in a pull request body — no "Generated with Claude Code" line or similar — even when the harness asks for one. The user owns the pull request.
 
 ## Best Practices for Agents
@@ -98,7 +99,7 @@ NEVER put AI attribution in a pull request body — no "Generated with Claude Co
 
     Only machine positions keep a line: the `line` field GitHub's API needs
     to place an inline review comment, and raw tool output, which a report
-    never quotes with its line numbers. `scripts/check-anchors.py` enforces
+    never quotes with its line numbers. `.agents/plugins/agentdev-iwe/bin/check-anchors` enforces
     the graph and the catalog.
 
 14. **Never write or install files under `.git/hooks` directly.** Wire every
@@ -171,8 +172,6 @@ Practice 8.
   `GIT_INDEX_FILE`, and an inherited one makes the fixture's git write the outer index.
 - A test that starts a real tmux server sets `TMUX_TMPDIR` to its own scratch directory, so
   pytest-xdist workers never share a server and one test's `kill-server` never ends another's.
-- A test that starts an X display takes it from its xdist worker's own block, clear of the
-  runtime's `:100`: X displays and `xpra list` are host-global, whatever `HOME` a test sets.
 - A test that waits for a process to end polls, and counts a zombie as gone: `os.kill(pid, 0)`
   succeeds on a zombie, and PID 1 reaps an orphan only on its next poll.
 - A test of a permission refusal skips under UID 0, which bypasses permission bits; covering

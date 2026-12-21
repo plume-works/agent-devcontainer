@@ -228,18 +228,7 @@ jobs:
             gitleaks version
             actionlint --version | head -n 1
             if command -v go; then echo 'unexpected Go toolchain on PATH' >&2; exit 1; fi
-            command -v xpra
-            command -v iptables ipset
             command -v ssh ssh-keygen
-
-            # The image must carry a launchable browser; this command cannot
-            # download one when PLAYWRIGHT_BROWSERS_PATH is already populated.
-            playwright --version
-            mkdir -p .tmp
-            playwright screenshot --browser chromium \
-              'data:text/html,<title>playwright-smoke</title>' \
-              .tmp/playwright-smoke.png
-            test -s .tmp/playwright-smoke.png
 
             # The bundled validator must be the image's copy, not the project
             # environment's editable install. Nothing activates an environment,
@@ -255,6 +244,7 @@ jobs:
 
             # The tests that the runtime account skips run as root.
             # They must not leave a root-owned file.
+            mkdir -p .tmp
             touch .tmp/root-tests.stamp
             scripts/run-root-tests -n 8 scripts/tests
             left="$(find . /tmp/agentdev-tests -newer .tmp/root-tests.stamp -user root -print 2>/dev/null | head -n 5)"
@@ -348,7 +338,7 @@ jobs:
           AGENTDEV_DEVCONTAINER_TEST_IMAGE: ${{ needs.merge-dev-image.outputs.devcontainer_image_pinned }}
         run: docker pull "$AGENTDEV_DEVCONTAINER_TEST_IMAGE"
 
-      # Direct and derived consumers, then this repository's own clone and worktree,
+      # A direct consumer, then this repository's own clone and worktree,
       # through create, attach, stop/start, and rebuild.
       - name: Run Dev Container fixtures on the native architecture
         env:
@@ -397,6 +387,51 @@ jobs:
         with:
           github-token: ${{ github.token }}
 
+  # A release tag with no image input change reuses the tested main image; see ADR-0118.
+  promote-release-image:
+    name: Promote tested image to the release
+    runs-on: ${{ vars.AMD_ONLY == '1' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    permissions:
+      contents: read
+      packages: write
+    needs: paths-filter
+    if: needs.paths-filter.outputs.pass != 'true' && startsWith(github.ref, 'refs/tags/v')
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.REGISTRY_USERNAME }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Find the tested image
+        id: tested
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
+        run: |
+          echo "digest=$(.github/actions/docker/promote/tested-ancestor-digest.py "${IMAGE}")" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Promote agentdev devcontainer image
+        uses: $/.github/actions/docker/promote
+        with:
+          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
+          digest: ${{ steps.tested.outputs.digest }}
+          registry: ${{ env.REGISTRY }}
+          registry-username: ${{ env.REGISTRY_USERNAME }}
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log debug stats
+        if: ${{ always() }}
+        uses: $/.github/actions/log-debug-stats
+        with:
+          github-token: ${{ github.token }}
+
   finished:
     name: CI finished
     needs:
@@ -408,6 +443,7 @@ jobs:
         candidate-pre-commit,
         devcontainer-acceptance,
         promote-dev-image,
+        promote-release-image,
       ]
     runs-on: ubuntu-latest
     permissions: {}
