@@ -1,4 +1,5 @@
 {
+  "model": "opus",
   "cleanupPeriodDays": 14,
   "env": {
     "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
@@ -9,8 +10,23 @@
     "pr": "",
     "sessionUrl": false
   },
+  "disableArtifact": true,
+  "disableClaudeAiConnectors": true,
+  "autoMemoryEnabled": false,
   "includeGitInstructions": false,
+  "disableBundledSkills": true,
+  "disableWorkflows": true,
   "permissions": {
+    "defaultMode": "auto",
+    "deny": [
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "DesignSync",
+      "NotebookEdit",
+      "ReportFindings",
+      "AskUserQuestion",
+      "RemoteTrigger"
+    ],
     "allow": [
       "Agent",
       "ToolSearch",
@@ -52,25 +68,12 @@
       "Bash(pre-commit run *)",
       "mcp__github__*"
     ],
-    "deny": [
-      "EnterPlanMode",
-      "ExitPlanMode",
-      "DesignSync",
-      "NotebookEdit",
-      "ReportFindings",
-      "AskUserQuestion",
-      "RemoteTrigger"
-    ],
-    "defaultMode": "auto",
     "additionalDirectories": [
       "/tmp",
       "/workspaces",
       "/__w"
     ]
   },
-  "model": "opus",
-  "disableClaudeAiConnectors": true,
-  "disableBundledSkills": true,
   "hooks": {
     "SessionStart": [
       {
@@ -84,14 +87,20 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true,
+    "agentdev@agent-devcontainer": true,
+    "agentdev-iwe@agent-devcontainer": true
+  },
+  "extraKnownMarketplaces": {
+    "agent-devcontainer": {
+      "source": {
+        "source": "directory",
+        "path": "."
+      }
+    }
+  },
   "worktree": {
     "baseRef": "fresh"
-  },
-  "disableWorkflows": true,
-  "disableArtifact": true,
-  "enabledPlugins": {
-    "context7@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {},
-  "autoMemoryEnabled": false
+  }
 }
