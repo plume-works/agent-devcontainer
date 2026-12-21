@@ -113,6 +113,7 @@ repos:
         name: prettier
         entry: mise -E dev exec --locked -- bash -c 'bun install --frozen-lockfile --silent && bun x prettier --write --ignore-unknown "$@"' --
         language: system
+        require_serial: true
         files: '\.(md|markdown|ya?ml|json|jsonc)$'
 
       # Both flags, and why this pin is also the bot's and the workflow's
