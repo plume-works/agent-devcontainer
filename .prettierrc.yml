@@ -10,3 +10,11 @@ overrides:
       - '.claude/*.json'
     options:
       printWidth: 0
+
+  # Claude Code rewrites its settings in no stable key order; sorting keeps each diff to the change.
+  - files:
+      - '.claude/settings.json'
+    options:
+      plugins:
+        - prettier-plugin-sort-json
+      jsonRecursiveSort: true

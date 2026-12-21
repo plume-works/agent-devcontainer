@@ -107,12 +107,13 @@ repos:
         types: [yaml]
         files: '^\.github/workflows/'
 
-      # language: system + bunx: pre-commit's language: node installs hook envs with npm.
-      # .prettierignore still applies.
+      # language: system + bun: pre-commit's language: node installs hook envs with npm.
+      # Prettier and its plugins come from the root package.json. .prettierignore still applies.
       - id: prettier
         name: prettier
-        entry: mise -E dev exec --locked -- bunx prettier@3.10.3 --write --ignore-unknown
+        entry: mise -E dev exec --locked -- bash -c 'bun install --frozen-lockfile --silent && bun x prettier --write --ignore-unknown "$@"' --
         language: system
+        require_serial: true
         files: '\.(md|markdown|ya?ml|json|jsonc)$'
 
       # Both flags, and why this pin is also the bot's and the workflow's
