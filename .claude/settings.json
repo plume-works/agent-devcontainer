@@ -53,6 +53,10 @@
       "ToolSearch",
       "Skill",
       "WebSearch",
+      "ScheduleWakeup",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
       "Read(//workspaces/**)",
       "Read(//root/**)",
       "Edit(//workspaces/**)",
@@ -93,12 +97,7 @@
       "NotebookEdit",
       "ReportFindings",
       "AskUserQuestion",
-
-      "RemoteTrigger",
-      "ScheduleWakeup",
-      "CronCreate",
-      "CronDelete",
-      "CronList"
+      "RemoteTrigger"
     ]
   },
   "worktree": {
