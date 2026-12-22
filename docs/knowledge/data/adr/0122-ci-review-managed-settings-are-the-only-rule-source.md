@@ -8,9 +8,10 @@ supersedes:
 # The CI review's managed settings are its only rule source
 
 The review reads a pull request's code and text with an App token in its
-environment, so nothing the pull request controls may set the review's
-permissions, hooks, or skills. A pull request that changes `pr-review` must not
-be reviewed by its own version either. So
+environment, so no settings, plugin, or skill that the checkout declares may set
+the review's permissions, hooks, or skills. The workflow and its actions still
+come from the commit under review (ADR-0067). A pull request that changes
+`pr-review` must not be reviewed by its own version either. So
 `.github/actions/run-claude-responder/action.yml` clones the default branch,
 installs that clone's catalog at user scope, and runs Claude with
 `--setting-sources user`. It installs
@@ -46,5 +47,9 @@ made this decision.
   ADR-0096 installs no plugin that the checkout enables. With the managed-only
   keys, a plugin that is installed anyway gets no hook and no tool grant.
 - A container job runs no image entrypoint and no Dev Container lifecycle
-  command, so the action runs the create and start phases itself.
+  command, so the action runs the create and start phases itself, and the attach
+  phase's project sync without its catalog install.
+- A container job applies neither the `containerEnv` nor the `mounts` of
+  `devcontainer.json`, so the action sets `DEV_WORKSPACE_FOLDER` and
+  `UV_PROJECT_ENVIRONMENT`, and makes `/root/.claude`, before the create phase.
 - A merge to the default branch changes the skills of the next review.
