@@ -42,7 +42,7 @@ runs:
         done
         [[ ${#missing[@]} -eq 0 ]]
 
-    # A container job runs no Dev Container lifecycle command: see ADR-0117.
+    # A container job runs no Dev Container lifecycle command: see ADR-0122.
     - name: Run devcontainer lifecycle commands
       shell: bash
       env:
@@ -67,8 +67,7 @@ runs:
         # The attach phase without its catalog install, which the next step replaces.
         uv sync --all-groups --all-extras
 
-    # The review runs the catalog of the default branch, never the checkout's: see ADR-0117.
-    # User scope: the session loads no project or local settings.
+    # The review runs the catalog of the default branch, never the checkout's: see ADR-0122.
     - name: Install the catalog of the default branch
       shell: bash
       env:
@@ -79,7 +78,7 @@ runs:
           "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "${catalog}"
         agentdev-runtime catalog install "${catalog}" --claude-scope user
 
-    # Managed settings outrank every other source: the review's allow list.
+    # The review's only rule source: see ADR-0122.
     - name: Install the review's managed settings
       shell: bash
       run: install -D -m 0644 "${GITHUB_ACTION_PATH}/managed-settings.json" /etc/claude-code/managed-settings.json
