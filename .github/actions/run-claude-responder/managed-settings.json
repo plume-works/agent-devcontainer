@@ -63,7 +63,9 @@
     "deny": [
       "Bash(sed *)",
       "Bash(git grep *-O*)",
-      "Bash(git grep *--open-files-in-pager*)"
+      "Bash(git grep *--open-files-in-pager*)",
+      "Bash(rg *--pre*)",
+      "Bash(sort *--compress-program*)"
     ]
   }
 }
