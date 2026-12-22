@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: 'Perform a thorough automated code review of a GitHub pull request, publishing feedback as a single GitHub pull request review with inline comments (a standalone comment only as fallback when inline posting fails). Use when asked to review a pull request, or when a PR is opened/reopened and an automated review is required. Keywords: PR review, code review, pull request review, automated review.'
+description: 'Perform a thorough automated code review of a GitHub pull request, publishing feedback as a single GitHub pull request review with inline comments (a finding GitHub will not place inline goes into the review summary). Use when asked to review a pull request, or when a PR is opened/reopened and an automated review is required. Keywords: PR review, code review, pull request review, automated review.'
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/agent-code/*)
 ---
 
@@ -137,5 +137,5 @@ Concretely:
 
 ## Constraints
 
-- **Never execute code** — no test run, build, linter, dependency install or sync, `docker`, or `devcontainer` command, in this session or in any pass or validator it dispatches. CI runs those; a review reads the diff and the head commit. A pass or validator never reads CI results either: it states the Trigger, Path, and Outcome from the code alone. This skill's own `agent-code/` scripts are the only programs it runs.
+- **Never execute code** — no test run, build, linter, dependency install or sync, `docker`, or `devcontainer` command, in this session or in any pass or validator it dispatches. CI runs those; a review reads the diff and the head commit. A pass or validator never reads CI results either: it states the Trigger, Path, and Outcome from the code alone. This skill's own `agent-code/` scripts are the only programs it runs. Read and search only with the Read tool, `grep`, `rg`, `find`, `head`, `tail`, `cat`, `git`, and `gh`. Write a file only with the Write tool: never with `sed`, a heredoc, or a redirect into a file. Never write a shell loop.
 - **CI results: one look, from this session, never a wait.** Only this session, while publishing the review in Step 7, may read CI results — one `gh pr checks`, plus `gh run view --log-failed` for a check that has already failed — to cite a finished check beside a finding. A check still running is left out. Never wait for one: no `--watch`, `gh run watch`, `sleep`, or polling loop.

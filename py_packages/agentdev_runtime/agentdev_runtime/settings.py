@@ -136,6 +136,10 @@ VARIABLES: tuple[Variable, ...] = (
         'AGENTDEV_SKIP_CLAUDE_PREAPPROVE',
         'Non-empty skips the Claude workspace pre-approval.',
     ),
+    Variable(
+        'AGENTDEV_SKIP_ENABLED_PLUGINS',
+        "Non-empty skips installing the plugins the project's Claude settings enable.",
+    ),
     # Lifecycle and services.
     Variable('AGENTDEV_READY_TIMEOUT', 'Seconds `postStartCommand` waits for ready.', '900'),
     Variable('AGENTDEV_HEALTH_TIMEOUT', 'Seconds each health-report check may run.', '30'),

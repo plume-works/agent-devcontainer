@@ -42,13 +42,14 @@ runs:
         done
         [[ ${#missing[@]} -eq 0 ]]
 
-    # A container job runs no Dev Container lifecycle command: see ADR-0117.
+    # A container job runs no Dev Container lifecycle command: see ADR-0122.
     - name: Run devcontainer lifecycle commands
       shell: bash
       env:
         DEV_WORKSPACE_FOLDER: ${{ github.workspace }}
         AGENTDEV_SKIP_PRE_COMMIT: '1'
         AGENTDEV_SKIP_CLAUDE_PREAPPROVE: '1'
+        AGENTDEV_SKIP_ENABLED_PLUGINS: '1'
         UV_PROJECT_ENVIRONMENT: /opt/ci-venv
       run: |
         mkdir -p /root/.claude
@@ -66,8 +67,7 @@ runs:
         # The attach phase without its catalog install, which the next step replaces.
         uv sync --all-groups --all-extras
 
-    # The review runs the catalog of the default branch, never the checkout's: see ADR-0117.
-    # The local scope wins over the checkout's own marketplace declaration.
+    # The review runs the catalog of the default branch, never the checkout's: see ADR-0122.
     - name: Install the catalog of the default branch
       shell: bash
       env:
@@ -76,39 +76,12 @@ runs:
         catalog="${RUNNER_TEMP}/agentdev-catalog"
         git clone --quiet --depth 1 --branch "${DEFAULT_BRANCH}" \
           "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "${catalog}"
-        agentdev-runtime catalog install "${catalog}"
+        agentdev-runtime catalog install "${catalog}" --claude-scope user
 
-    # claude-code-action merges its settings input into the user settings one
-    # level deep, so the hook-written user layer rides underneath here or its
-    # enabledPlugins is replaced wholesale.
-    - name: Merge Claude settings
-      id: claude_settings
+    # The review's only rule source: see ADR-0122.
+    - name: Install the review's managed settings
       shell: bash
-      run: |
-        layers=()
-        if [[ -f "${HOME}/.claude/settings.json" ]]; then
-          layers+=("${HOME}/.claude/settings.json")
-        fi
-        layers+=(.claude/settings.json)
-        if [[ -f .claude/settings.local.json ]]; then
-          layers+=(.claude/settings.local.json)
-        fi
-        merged=$(jq -cs 'reduce .[] as $layer ({}; . * $layer)' "${layers[@]}")
-        {
-          echo 'json<<CLAUDE_SETTINGS_EOF'
-          echo "$merged"
-          echo 'CLAUDE_SETTINGS_EOF'
-        } >>"$GITHUB_OUTPUT"
-
-    - name: Compose Claude arguments
-      id: claude_args
-      shell: bash
-      env:
-        ALLOWED_TOOLS: ${{ env.CLAUDE_PR_REVIEW_ARGS }}
-        DISALLOWED_TOOLS: ${{ env.CLAUDE_PR_REVIEW_DISALLOWED_TOOLS }}
-      run: |
-        printf 'args=%s\n' "--allowedTools '${ALLOWED_TOOLS}' --disallowedTools '${DISALLOWED_TOOLS}'" \
-          >>"${GITHUB_OUTPUT}"
+      run: install -D -m 0644 "${GITHUB_ACTION_PATH}/managed-settings.json" /etc/claude-code/managed-settings.json
 
     # Minted after the lifecycle scripts so their environment never holds it.
     # Only these permission inputs bound the token, not the job's permissions.
@@ -150,8 +123,7 @@ runs:
         github_token: ${{ steps.app_token.outputs.token }}
         bot_id: ${{ steps.app_bot.outputs.id }}
         bot_name: ${{ steps.app_bot.outputs.name }}
-        settings: ${{ steps.claude_settings.outputs.json }}
-        claude_args: ${{ steps.claude_args.outputs.args }}
+        claude_args: --setting-sources user
         show_full_output: true
         prompt: ${{ inputs.prompt }}
 

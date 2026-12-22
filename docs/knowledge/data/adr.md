@@ -239,3 +239,6 @@ numbers](adr/0119-anchors-not-line-numbers-outside-the-archive.md)
 
 [`post-review` posts as the configured review app, or not at
 all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
+
+[The CI review's managed settings are its only rule
+source](adr/0122-ci-review-managed-settings-are-the-only-rule-source.md)

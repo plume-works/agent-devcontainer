@@ -37,7 +37,7 @@ project.prepare = prepare
 catalog.install = lambda settings, root, scope: record(
     f'agentdev-runtime catalog install {root}' + (f' --claude-scope {scope}' if scope else '')
 )
-catalog.install_enabled = lambda folder: record(f'agentdev-runtime catalog install-enabled {folder}')
+catalog.install_enabled = lambda settings, folder: record(f'agentdev-runtime catalog install-enabled {folder}')
 project.sync = lambda settings: record('agentdev-runtime project sync')
 health.ready = lambda: 0 if (state / 'ready').exists() else 1
 
