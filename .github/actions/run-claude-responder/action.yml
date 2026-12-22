@@ -49,6 +49,7 @@ runs:
         DEV_WORKSPACE_FOLDER: ${{ github.workspace }}
         AGENTDEV_SKIP_PRE_COMMIT: '1'
         AGENTDEV_SKIP_CLAUDE_PREAPPROVE: '1'
+        AGENTDEV_SKIP_ENABLED_PLUGINS: '1'
         UV_PROJECT_ENVIRONMENT: /opt/ci-venv
       run: |
         mkdir -p /root/.claude
@@ -82,15 +83,6 @@ runs:
     - name: Install the review's managed settings
       shell: bash
       run: install -D -m 0644 "${GITHUB_ACTION_PATH}/managed-settings.json" /etc/claude-code/managed-settings.json
-
-    - name: Compose Claude arguments
-      id: claude_args
-      shell: bash
-      env:
-        ALLOWED_TOOLS: ${{ env.CLAUDE_PR_REVIEW_ARGS }}
-      run: |
-        printf 'args=%s\n' "--allowedTools '${ALLOWED_TOOLS}' --setting-sources user" \
-          >>"${GITHUB_OUTPUT}"
 
     # Minted after the lifecycle scripts so their environment never holds it.
     # Only these permission inputs bound the token, not the job's permissions.
@@ -132,7 +124,7 @@ runs:
         github_token: ${{ steps.app_token.outputs.token }}
         bot_id: ${{ steps.app_bot.outputs.id }}
         bot_name: ${{ steps.app_bot.outputs.name }}
-        claude_args: ${{ steps.claude_args.outputs.args }}
+        claude_args: --setting-sources user
         show_full_output: true
         prompt: ${{ inputs.prompt }}
 

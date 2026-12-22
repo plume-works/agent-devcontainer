@@ -33,7 +33,6 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-  CLAUDE_PR_REVIEW_ARGS: 'mcp__github__stub,mcp__github_comment__,mcp__github_inline_comment__,mcp__github_ci__'
   # Bots whose pull requests skip the AI review and are approved instead.
   TRUSTED_BOT_ACTORS: 'renovate[bot],plume-works-renovate[bot]'
 

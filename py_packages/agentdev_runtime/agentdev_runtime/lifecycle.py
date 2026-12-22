@@ -91,7 +91,7 @@ def created(settings: env.Settings) -> None:
     prepare_venv_root(settings)
     project.prepare(settings)
     with agent_state.config_lock(settings):
-        catalog.install_enabled(workspace_of(settings))
+        catalog.install_enabled(settings, workspace_of(settings))
     # Before any Claude session starts: it reads the worktree hooks only then.
     with agent_state.config_lock(settings):
         worktree.register()
