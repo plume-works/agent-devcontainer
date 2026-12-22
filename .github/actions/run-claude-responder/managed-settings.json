@@ -1,21 +1,19 @@
 {
-  "env": {
-    "DISABLE_AUTOUPDATER": "1",
-    "DISABLE_UPDATES": "1",
-    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
-    "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": "1"
-  },
-  "model": "opus",
   "autoMemoryEnabled": false,
-  "includeGitInstructions": false,
   "disableArtifact": true,
+  "disableAutoMode": "disable",
   "disableBundledSkills": true,
   "disableClaudeAiConnectors": true,
   "disableWorkflows": true,
-  "disableAutoMode": "disable",
+  "env": {
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_UPDATES": "1"
+  },
+  "includeGitInstructions": false,
+  "model": "opus",
   "permissions": {
-    "defaultMode": "dontAsk",
-    "disableBypassPermissionsMode": "disable",
     "additionalDirectories": ["/tmp", "/__w"],
     "allow": [
       "Read",
@@ -57,15 +55,16 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)",
       "Bash(gh run view *)",
-      "Bash(.agents/plugins/agentdev/skills/pr-review/agent-code/*)",
-      "Bash(/__w/*/.agents/plugins/agentdev/skills/pr-review/agent-code/*)"
+      "Bash(/__w/_temp/agentdev-catalog/.agents/plugins/agentdev/skills/pr-review/agent-code/*)"
     ],
+    "defaultMode": "dontAsk",
     "deny": [
       "Bash(sed *)",
       "Bash(git grep *-O*)",
       "Bash(git grep *--open-files-in-pager*)",
       "Bash(rg *--pre*)",
       "Bash(sort *--compress-program*)"
-    ]
+    ],
+    "disableBypassPermissionsMode": "disable"
   }
 }
