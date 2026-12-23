@@ -98,7 +98,7 @@ directories. `review-gate.js` and its test are this repository's
 action's one step writes `module=${GITHUB_ACTION_PATH}/review-gate.js` to
 `GITHUB_OUTPUT`.
 
-- [ ] `bun test .github/actions/review-gate` passes in the
+- [x] `bun test .github/actions/review-gate` passes in the
   `plume-works/quill-gha` checkout.
 - [ ] `action.yml` has an output `module`.
 
