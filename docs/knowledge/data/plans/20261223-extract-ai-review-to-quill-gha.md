@@ -230,7 +230,7 @@ clones `plume-works/agent-devcontainer` at the `AGENTDEV_COMMIT` of
 `ai-responder.yml` has this repository's triggers and one job, `review`, that
 uses `./.github/workflows/ai-review.yml` with the review job's permissions.
 
-- [ ] `actionlint .github/workflows/ai-responder.yml` reports nothing.
+- [x] `actionlint .github/workflows/ai-responder.yml` reports nothing.
 
 ### Task 11: Describe how to call the workflow
 
