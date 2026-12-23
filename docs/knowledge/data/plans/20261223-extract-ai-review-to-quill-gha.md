@@ -5,8 +5,7 @@ release: internal
 description: Move the AI review workflow, its actions, and its managed settings into the new public repository plume-works/quill-gha as a reusable workflow on the core image, and make this repository its first caller.
 sources:
 - resource: .github/workflows/ai-responder.yml
-- resource: .github/actions/run-claude-responder/action.yml
-- resource: .github/actions/ai-review-status/action.yml
+- resource: https://github.com/plume-works/quill-gha
 - resource: https://github.com/plume-works/quill-as-a-service/blob/main/reviewer/Dockerfile
 ---
 
@@ -320,7 +319,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 `git-refs` datasource, and a package rule sets `minimumReleaseAge: null` for the
 `git-refs` datasource.
 
-- [ ] `ai-responder.yml` has no `concurrency`, no `env`, and one job.
+- [x] `ai-responder.yml` has no `concurrency`, no `env`, and one job.
 - [ ] The `review` job of `ai-responder.yml` passes exactly the three secrets
   that `ai-review.yml` declares, by name.
 - [ ] `ci.yml` names neither `ai-review-status` nor
@@ -457,25 +456,16 @@ its `CI finished` check (Tasks 2 to 11 and 23).
 
 ## Key references
 
-- `.github/workflows/ai-responder.yml#jobs.preflight` — the jobs and the
-  concurrency group that move.
-- `.github/workflows/ai-responder.yml#jobs.trusted-bot-approval` ›
-  "sparse-checkout: .github/actions/ai-review-status" — the module load that
-  Task 6 replaces.
-- `.github/actions/run-claude-responder/action.yml` › "Run devcontainer
-  lifecycle commands" — the step that Task 4 drops.
-- `.github/actions/run-claude-responder/managed-settings.json#permissions.allow`
-  — the allow list that moves unchanged.
-- `.github/actions/ai-review-status/review-gate.js@wantsReview` — the gate
-  module that moves.
-- `scripts/review-run-report.py@main_transcript` — the report script that moves.
+- `.github/workflows/ai-responder.yml#jobs.review` — this repository's caller,
+  which Task 18 writes.
+- `plume-works/quill-gha`: `.github/workflows/ai-review.yml` holds the jobs and
+  the concurrency group, and `.github/actions/` holds the gate module, the
+  managed settings, and the responder action.
 - `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review@is_responder`
   — accepts the bare and the prefixed responder check name, for
   `requesting_check` and `stale_windows`.
-- `.github/workflows/ci.yml` › "bun test ./.github/actions/ai-review-status" —
-  the test step that Task 18 removes.
 - `.github/workflows/ci.yml` › "GIT_CONFIG_KEY_0: safe.directory" — how this
   repository's container jobs make git accept the checkout, which Task 4
   repeats.
-- `.github/renovate.json#packageRules` › "agentdev image digests" — the
-  release-age exemption that Task 18 repeats for `git-refs`.
+- `.github/renovate.json#packageRules` › "git-refs releases carry no timestamp"
+  — the release-age exemption for `git-refs`.
