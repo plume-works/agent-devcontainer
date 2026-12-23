@@ -327,7 +327,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 - [x] `.prettierrc.yml` names no `run-claude-responder` file.
 - [x] `.github/renovate.json` has a package rule that matches the `git-refs`
   datasource and sets `minimumReleaseAge: null`.
-- [ ] `uv run pytest scripts/tests` passes.
+- [x] `uv run pytest scripts/tests` passes.
 
 ### Task 19: Update the README and the backlog tasks
 
