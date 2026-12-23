@@ -177,22 +177,35 @@ hook and an allow rule, and a fixture git repository, and runs
 - [ ] With the `Bash(sed *)` deny rule removed from a copy of the settings,
   `test_probe_gets_its_verdict` fails on the `sed` probe.
 
-### Task 8: Add CI, Renovate, and the self-review caller
+### Task 8: Add CI
 
-**Files:** Create in `plume-works/quill-gha`: `.github/workflows/ci.yml`,
-`.github/workflows/ai-responder.yml`, `renovate.json`
+**Files:** Create in `plume-works/quill-gha`: `.github/workflows/ci.yml`
 
 `ci.yml` runs on pull requests and pushes to `main`: `bun test`, the pytest
 suite, and a final job named `CI finished` that needs the others.
-`ai-responder.yml` has this repository's triggers and one job, `review`, that
-uses `./.github/workflows/ai-review.yml` with the review job's permissions.
+
+- [ ] `actionlint .github/workflows/ci.yml` reports nothing.
+
+### Task 9: Add the Renovate configuration
+
+**Files:** Create in `plume-works/quill-gha`: `renovate.json`
+
 `renovate.json` extends `config:recommended` and adds a regex manager for
 `# renovate:` comments in `.github/**/*.yml`.
 
-- [ ] `actionlint` reports nothing on both workflows.
 - [ ] `bunx --package renovate renovate-config-validator renovate.json` passes.
 
-### Task 9: Describe how to call the workflow
+### Task 10: Add the self-review caller
+
+**Files:** Create in `plume-works/quill-gha`:
+`.github/workflows/ai-responder.yml`
+
+`ai-responder.yml` has this repository's triggers and one job, `review`, that
+uses `./.github/workflows/ai-review.yml` with the review job's permissions.
+
+- [ ] `actionlint .github/workflows/ai-responder.yml` reports nothing.
+
+### Task 11: Describe how to call the workflow
 
 **Files:** Create in `plume-works/quill-gha`: `README.md`
 
@@ -201,16 +214,18 @@ uses `./.github/workflows/ai-review.yml` with the review job's permissions.
   three secrets, the Quill App, and the labels `request-ai-review` and
   `block-ai-reviews`.
 
-### Task 10: Push the first commit of plume-works/quill-gha
+### Task 12: Push the first commit of plume-works/quill-gha
 
-**Closed by:** the `CI finished` check of the first `ci.yml` run on `main`.
+**Closed by:** the session implementing this plan, with local git, after Tasks 2
+to 11.
 
-- [ ] `CI finished` passes on the first commit of `main`.
+- [ ] `git ls-remote https://github.com/plume-works/quill-gha main` names the
+  commit that holds the files of Tasks 2 to 11.
 
-### Task 11: Copy this repository's settings to plume-works/quill-gha
+### Task 13: Copy this repository's settings to plume-works/quill-gha
 
 **Closed by:** the session implementing this plan, through `gh api`, after Task
-10\.
+12\.
 
 - [ ] The merge options match this repository: squash only, title and body from
   the pull request, auto-merge allowed, branches deleted on merge, update branch
@@ -221,15 +236,15 @@ uses `./.github/workflows/ai-review.yml` with the review job's permissions.
   `CI finished` and `review / ai-review-present`.
 - [ ] The `plume-works-review` environment exists.
 
-### Task 12: Give plume-works/quill-gha its review secrets
+### Task 14: Give plume-works/quill-gha its review secrets
 
-**Closed by:** the maintainer, after Task 11.
+**Closed by:** the maintainer, after Task 13.
 
 - [ ] The `plume-works-review` environment holds `CLAUDE_CODE_OAUTH_TOKEN`,
   `QUILL_APP_CLIENT_ID`, and `QUILL_APP_PRIVATE_KEY`.
 - [ ] The Quill App is installed on `plume-works/quill-gha`.
 
-### Task 13: Prove the wiring on a scratch pull request
+### Task 15: Prove the wiring on a scratch pull request
 
 **Closed by:** the session implementing this plan, on a scratch pull request in
 `plume-works/quill-gha` whose `ai-review.yml` replaces the Claude step with a
@@ -242,7 +257,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 - [ ] The review job takes the `request-ai-review` label.
 - [ ] `review / ai-review-present` fails, naming no accepted review.
 
-### Task 14: Accept the prefixed responder check in request-review
+### Task 16: Accept the prefixed responder check in request-review
 
 **Files:** Modify:
 `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review`,
@@ -254,7 +269,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 - [ ] `uv run pytest .agents/plugins/agentdev/tests/test_request_review.py`
   passes.
 
-### Task 15: Call plume-works/quill-gha from this repository
+### Task 17: Call plume-works/quill-gha from this repository
 
 **Files:** Modify: `.github/workflows/ai-responder.yml`,
 `.github/workflows/ci.yml`, `.prettierrc.yml`, `.github/renovate.json`; Delete:
@@ -272,7 +287,7 @@ datasource.
 - [ ] `.prettierrc.yml` names no `run-claude-responder` file.
 - [ ] `uv run pytest scripts/tests` passes.
 
-### Task 16: Update the README and the backlog tasks
+### Task 18: Update the README and the backlog tasks
 
 **Files:** Modify: `README.md`,
 `docs/knowledge/data/backlog/test-responder-workflow-js.md`,
@@ -284,22 +299,22 @@ datasource.
 - [ ] The three backlog tasks name the files in `plume-works/quill-gha` by URL
   where they named the moved files.
 
-### Task 17: Require the prefixed review check
+### Task 19: Require the prefixed review check
 
-**Closed by:** the maintainer, when Task 15's pull request is ready to merge.
+**Closed by:** the maintainer, when Task 17's pull request is ready to merge.
 
 - [ ] This repository's `main` ruleset requires `review / ai-review-present` and
   not `ai-review-present`.
 
-### Task 18: Observe the first review through plume-works/quill-gha
+### Task 20: Observe the first review through plume-works/quill-gha
 
-**Closed by:** the review run on Task 15's pull request.
+**Closed by:** the review run on Task 17's pull request.
 
 - [ ] `plume-works-quill[bot]` submits a review on the pull request.
 - [ ] The run's artifact lists no `permission_denials` entry for a tool that
   `pr-review` names.
 
-### Task 19: Observe Renovate move the pins
+### Task 21: Observe Renovate move the pins
 
 **Closed by:** Renovate's next pull requests.
 
@@ -363,7 +378,7 @@ iwe schema validate
 ```
 
 The `rg` command prints nothing. The `plume-works/quill-gha` side is closed by
-its `CI finished` check (Tasks 2 to 10).
+its `CI finished` check (Tasks 2 to 11).
 
 ## Out of scope
 
@@ -391,8 +406,8 @@ its `CI finished` check (Tasks 2 to 10).
   module that moves.
 - `scripts/review-run-report.py@main_transcript` — the report script that moves.
 - `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review@requesting_check`
-  — the exact match on `RESPONDER` that Task 14 widens.
+  — the exact match on `RESPONDER` that Task 16 widens.
 - `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review@stale_windows`
   — the second exact match on `RESPONDER`.
 - `.github/workflows/ci.yml` › "bun test ./.github/actions/ai-review-status" —
-  the test step that Task 15 removes.
+  the test step that Task 17 removes.
