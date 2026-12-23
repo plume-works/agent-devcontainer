@@ -116,7 +116,7 @@ in `docs/knowledge/schema/`
 - [x] The last item of the current structure reads "The plan and every bug that
   it completed are in the archive" in the script, the rulebook, and the test
   text.
-- [ ] The structure that ends with "and no hub links them" is one of
+- [x] The structure that ends with "and no hub links them" is one of
   `EARLIER_STRUCTURES` in the script.
 - [ ] The rulebook describes that structure as an earlier one.
 - [ ] `test_hub_ship_review_passes` checks a review in that earlier structure
