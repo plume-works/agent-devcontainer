@@ -350,7 +350,7 @@ that has not merged it reports only the bare one, so the switch lands just
 before Task 18 merges, and other open pull requests merge `main` to get the
 prefixed check.
 
-- [ ] This repository's `main` ruleset requires `review / ai-review-present` and
+- [x] This repository's `main` ruleset requires `review / ai-review-present` and
   not `ai-review-present`.
 
 ### Task 21: Observe the first review through plume-works/quill-gha
