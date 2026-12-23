@@ -320,7 +320,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 `git-refs` datasource.
 
 - [x] `ai-responder.yml` has no `concurrency`, no `env`, and one job.
-- [ ] The `review` job of `ai-responder.yml` passes exactly the three secrets
+- [x] The `review` job of `ai-responder.yml` passes exactly the three secrets
   that `ai-review.yml` declares, by name.
 - [ ] `ci.yml` names neither `ai-review-status` nor
   `bun test ./.github/actions/ai-review-status`.
