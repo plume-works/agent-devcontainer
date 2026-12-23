@@ -10,3 +10,6 @@ stage: living
 
 [Switch this repository's AI review to
 quill-as-a-service](plans/20261122-switch-agentdev-review-to-quill.md)
+
+[Extract the AI review workflow into
+plume-works/quill-gha](plans/20261223-extract-ai-review-to-quill-gha.md)
