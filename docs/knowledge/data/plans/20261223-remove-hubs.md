@@ -256,8 +256,6 @@ type](../adr/0124-graph-has-no-hubs.md)
 
 ## Key references
 
-- `.agents/plugins/agentdev-iwe/bin/hub-order@problems` — reads `[schemas.hub]`,
-  so it fails when the binding is gone.
 - `.agents/plugins/agentdev-iwe/bin/ship-records@check_plan` — accepts a review
   that matches the current structure or an earlier one.
 - `.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/agent-code/bootstrap-iwe@required_files`
