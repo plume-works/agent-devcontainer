@@ -287,7 +287,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
   `review / ai-review-present`.
 - [x] The preflight job loads the gate module and decides to review.
 - [x] The review job mints the App token from the environment's secrets.
-- [ ] After the session adds the `request-ai-review` label to the scratch pull
+- [x] After the session adds the `request-ai-review` label to the scratch pull
   request, the review job takes it.
 - [ ] `review / ai-review-present` fails, naming no accepted review.
 
