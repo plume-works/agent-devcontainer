@@ -322,7 +322,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 - [x] `ai-responder.yml` has no `concurrency`, no `env`, and one job.
 - [x] The `review` job of `ai-responder.yml` passes exactly the three secrets
   that `ai-review.yml` declares, by name.
-- [ ] `ci.yml` names neither `ai-review-status` nor
+- [x] `ci.yml` names neither `ai-review-status` nor
   `bun test ./.github/actions/ai-review-status`.
 - [ ] `.prettierrc.yml` names no `run-claude-responder` file.
 - [ ] `.github/renovate.json` has a package rule that matches the `git-refs`
