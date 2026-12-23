@@ -46,8 +46,9 @@ quill-as-a-service (ADR-0101) does not serve yet.
 - The allow list names `agent-code/` scripts under
   `/__w/_temp/agentdev-catalog`, so the workflow clones the catalog there.
 - The allow list depends on Claude Code's built-in read-only checks, which move
-  with the core image. A test in `plume-works/quill-gha` replays the permission
-  probes against the pinned image on every change.
+  with the core image, and names scripts of the catalog at `AGENTDEV_COMMIT`. A
+  test in `plume-works/quill-gha` replays the permission probes against the
+  pinned image and that catalog on every change.
 - A command that Claude Code does not treat as read-only, such as `awk`, is
   refused. `allowManagedPermissionRulesOnly` drops `--allowedTools` rules, so
   the review starts no MCP server.

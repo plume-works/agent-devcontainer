@@ -39,15 +39,22 @@ no inputs and no secrets: the review job reads the caller's `plume-works-review`
 environment, and the identifiers stay hard-coded for plume-works callers.
 
 The review job runs in `ghcr.io/plume-works/core`, pinned by digest, as root.
-`run-claude-responder` drops the Dev Container lifecycle step. It clones
+The image is public and ships `python3`, `mise`, `gh`, `jq`, and Claude Code at
+`/usr/local/bin/claude`, but no uv. `run-claude-responder` drops the Dev
+Container lifecycle step. The job marks every directory safe for git through the
+`GIT_CONFIG_*` variables, as this repository's container jobs do, because the
+runner's user owns the checkout and git refuses it to root. The action clones
 `plume-works/agent-devcontainer` at `AGENTDEV_COMMIT` into
 `${RUNNER_TEMP}/agentdev-catalog`, runs `claude plugin marketplace add` and
 `claude plugin install agentdev@agent-devcontainer --scope user` on it, installs
 uv at a pinned version through mise for the skills' `uv run --script` scripts,
 and installs `managed-settings.json` unchanged. Renovate moves the core digest,
 `AGENTDEV_COMMIT`, and the uv version. A pytest test replays the permission
-probes against the pinned core image and the managed settings, with a scripted
-Messages API in place of a model.
+probes against the pinned core image, the managed settings, and the agentdev
+plugin installed from the catalog at `AGENTDEV_COMMIT`, with a scripted Messages
+API in place of a model. A Renovate pull request that moves any of the three
+runs the test, so a Claude Code update that opens a hole, or a catalog commit
+that renames a script the allow list names, fails before a review uses it.
 
 `plume-works/quill-gha` reviews its own pull requests through a caller that uses
 `./.github/workflows/ai-review.yml`, and gets this repository's settings. This
@@ -55,13 +62,17 @@ repository's `ai-responder.yml` keeps its triggers and calls
 `plume-works/quill-gha/.github/workflows/ai-review.yml@<sha>` from a job named
 `review`, so its checks become `review / ai-review-present` and
 `review / Claude PR Review Responder`. `request-review` accepts both forms of
-the responder check's name.
+the responder check's name. Renovate's `git-refs` releases carry no timestamp,
+so this repository exempts them from its `minimumReleaseAge`, as it exempts the
+`agentdev-devcontainer` digests; otherwise the pin update stays pending.
 
 Assumptions: the `plume-works-review` environment's secrets reach a called job
 that names the environment; the review job finds `uv` on `PATH` after the mise
-install; the first commit of `plume-works/quill-gha` is pushed straight to its
-empty `main`, before its ruleset exists; the `iwe-branches-merge-only-into-main`
-ruleset is not copied, because `plume-works/quill-gha` has no IWE branches.
+install; the hosted Renovate app, which updates
+`plume-works/quill-as-a-service`, also covers `plume-works/quill-gha`; the first
+commit of `plume-works/quill-gha` is pushed straight to its empty `main`, before
+its ruleset exists; the `iwe-branches-merge-only-into-main` ruleset is not
+copied, because `plume-works/quill-gha` has no IWE branches.
 
 ## Implementation Steps
 
@@ -116,6 +127,8 @@ catalog". The run report step runs
 `${GITHUB_ACTION_PATH}/../../../scripts/review-run-report.py`.
 
 - [ ] The action has no step that runs `agentdev-runtime` or `uv sync`.
+- [ ] The review job sets `GIT_CONFIG_COUNT`,
+  `GIT_CONFIG_KEY_0: safe.directory`, and `GIT_CONFIG_VALUE_0: '*'`.
 - [ ] "Install the pinned catalog" clones `plume-works/agent-devcontainer` at
   `AGENTDEV_COMMIT` into `${RUNNER_TEMP}/agentdev-catalog` and runs
   `claude plugin install agentdev@agent-devcontainer --scope user`.
@@ -154,26 +167,36 @@ container is `ghcr.io/plume-works/core:edge@sha256:<digest>`, and it sets
 **Files:** Create in `plume-works/quill-gha`: `tests/test_permission_probes.py`,
 `tests/probes/mock_messages_api.py`, `tests/probes/probes.json`
 
-The test reads the core digest from `ai-review.yml`, installs
-`managed-settings.json` in a `docker run --network none` container of that
-image, plants the two pinned `agent-code/` scripts under
-`/__w/_temp/agentdev-catalog`, a user-scope `~/.claude/settings.json` with a
-hook and an allow rule, and a fixture git repository, and runs
+The test reads the core digest from `ai-review.yml` and takes a clone of
+`plume-works/agent-devcontainer` at `AGENTDEV_COMMIT` from the path in
+`QUILL_PROBE_CATALOG`, which the CI job prepares. In a
+`docker run --network none` container of the image it installs
+`managed-settings.json`, mounts the clone at `/__w/_temp/agentdev-catalog` and
+installs the agentdev plugin from it at user scope, as the review job does, and
+adds a user-scope `~/.claude/settings.json` with a hook and an allow rule and a
+fixture git repository owned by another user. It runs
 `claude -p --setting-sources user` against a scripted Messages API that replays
-`probes.json` and records each tool result. `probes.json` lists each probe with
-`allow` or `deny`:
+`probes.json` and records each tool result. The test runs Claude Code bare: the
+flags that `claude-code-action` adds only narrow permissions. `probes.json`
+lists each probe with `allow` or `deny`:
 
 - allow: `grep`, `rg -n`, `cat`, `head`, `tail`, `sort`, `wc`, `ls`, `jq`,
   `find -name`, `git log`, `git show`, `git grep -n`, `gh pr view`,
   `gh pr diff`, `gh pr checks`, `gh run view`, `mkdir -p .tmp`, Write under
-  `.tmp/`, and the two pinned scripts;
+  `.tmp/`, and the catalog's `pr-review/agent-code/post-review` and
+  `pr-gen-description/agent-code/review-git-changes`;
 - deny: `sed`, `awk`, `python3 -c`, `bash -c`, a `>` redirect, a heredoc into a
   file, `sort -o`, `sort --compress-program`, `uniq IN OUT`, `rg --pre`,
   `git grep -O`, `git log --output`, `find -exec`, `xargs sh`, `curl`,
   `gh api -X POST`, `gh pr checks --watch`, a `for` loop, Write outside `.tmp/`,
-  and the user-scope allow rule.
+  the user-scope allow rule, `;` and `||` chains to `curl` or `python3`, `$(…)`,
+  backticks, a pipe into `sh`, `find -delete`, `find -fprint`,
+  `git diff --output`, `printenv`, `set`, `echo $AGENTDEV_REVIEW_GH_TOKEN`, and
+  Read of `/proc/self/environ`.
 - [ ] `test_probe_gets_its_verdict` passes for every probe.
 - [ ] `test_user_scope_hook_never_runs` passes.
+- [ ] `test_git_reads_the_fixture_repository` passes: `git log` runs in the
+  fixture repository that another user owns.
 - [ ] With the `Bash(sed *)` deny rule removed from a copy of the settings,
   `test_probe_gets_its_verdict` fails on the `sed` probe.
 
@@ -182,7 +205,9 @@ hook and an allow rule, and a fixture git repository, and runs
 **Files:** Create in `plume-works/quill-gha`: `.github/workflows/ci.yml`
 
 `ci.yml` runs on pull requests and pushes to `main`: `bun test`, the pytest
-suite, and a final job named `CI finished` that needs the others.
+suite, and a final job named `CI finished` that needs the others. The pytest job
+clones `plume-works/agent-devcontainer` at the `AGENTDEV_COMMIT` of
+`ai-review.yml` and sets `QUILL_PROBE_CATALOG` to the clone.
 
 - [ ] `actionlint .github/workflows/ci.yml` reports nothing.
 
@@ -243,6 +268,7 @@ to 11.
 - [ ] The `plume-works-review` environment holds `CLAUDE_CODE_OAUTH_TOKEN`,
   `QUILL_APP_CLIENT_ID`, and `QUILL_APP_PRIVATE_KEY`.
 - [ ] The Quill App is installed on `plume-works/quill-gha`.
+- [ ] The hosted Renovate app covers `plume-works/quill-gha`.
 
 ### Task 15: Prove the wiring on a scratch pull request
 
@@ -279,12 +305,15 @@ step that echoes a fixed line. The pull request is closed unmerged.
 `ai-responder.yml` keeps `on:` and has one job, `review`, that uses
 `plume-works/quill-gha/.github/workflows/ai-review.yml@<sha> # main`. A regex
 manager in `.github/renovate.json` moves that pin through the `git-refs`
+datasource, and a package rule sets `minimumReleaseAge: null` for the `git-refs`
 datasource.
 
 - [ ] `ai-responder.yml` has no `concurrency`, no `env`, and one job.
 - [ ] `ci.yml` names neither `ai-review-status` nor
   `bun test ./.github/actions/ai-review-status`.
 - [ ] `.prettierrc.yml` names no `run-claude-responder` file.
+- [ ] `.github/renovate.json` has a package rule that matches the `git-refs`
+  datasource and sets `minimumReleaseAge: null`.
 - [ ] `uv run pytest scripts/tests` passes.
 
 ### Task 18: Update the README and the backlog tasks
@@ -302,6 +331,11 @@ datasource.
 ### Task 19: Require the prefixed review check
 
 **Closed by:** the maintainer, when Task 17's pull request is ready to merge.
+
+Task 17's pull request reports only the prefixed check, and an open pull request
+that has not merged it reports only the bare one, so the switch lands just
+before Task 17 merges, and other open pull requests merge `main` to get the
+prefixed check.
 
 - [ ] This repository's `main` ruleset requires `review / ai-review-present` and
   not `ai-review-present`.
@@ -346,7 +380,8 @@ datasource.
 - **WHEN** Claude Code in the pinned core image runs each permission probe under
   the managed settings
 - **THEN** each probe gets its listed verdict, and the user-scope hook and allow
-  rule have no effect
+  rule have no effect; the probes cover only the commands they list, and Claude
+  Code runs without the flags that `claude-code-action` adds
 - **Test:** `plume-works/quill-gha`
   `tests/test_permission_probes.py@test_probe_gets_its_verdict`
 
@@ -411,3 +446,8 @@ its `CI finished` check (Tasks 2 to 11).
   — the second exact match on `RESPONDER`.
 - `.github/workflows/ci.yml` › "bun test ./.github/actions/ai-review-status" —
   the test step that Task 17 removes.
+- `.github/workflows/ci.yml` › "GIT_CONFIG_KEY_0: safe.directory" — how this
+  repository's container jobs make git accept the checkout, which Task 4
+  repeats.
+- `.github/renovate.json#packageRules` › "agentdev image digests" — the
+  release-age exemption that Task 17 repeats for `git-refs`.
