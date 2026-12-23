@@ -275,7 +275,7 @@ to 11.
 
 **Closed by:** the maintainer, after Task 12.
 
-- [ ] The hosted Renovate app covers `plume-works/quill-gha`.
+- [x] The hosted Renovate app covers `plume-works/quill-gha`.
 
 ### Task 16: Prove the wiring on a scratch pull request
 
