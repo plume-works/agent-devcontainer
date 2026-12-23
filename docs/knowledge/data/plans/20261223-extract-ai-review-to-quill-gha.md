@@ -378,7 +378,7 @@ prefixed check.
 **Closed by:** the maintainer, who merges the `plume-works/quill-gha` pull
 request that carries the change, before Task 18.
 
-- [ ] `ai-review.yml` on `main` of `plume-works/quill-gha` declares exactly the
+- [x] `ai-review.yml` on `main` of `plume-works/quill-gha` declares exactly the
   three secrets, each required.
 - [ ] The `review` job of `ai-responder.yml` on `main` of
   `plume-works/quill-gha` passes the three secrets by name.
