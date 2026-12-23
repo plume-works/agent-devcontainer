@@ -100,7 +100,7 @@ in `docs/knowledge/schema/`
 
 - [x] No type document has a `Hub:` line.
 - [x] `schema/archive.md` moves a closed document with no hub step.
-- [ ] `schema/index-file.md` says that the index lists the trackers and changes
+- [x] `schema/index-file.md` says that the index lists the trackers and changes
   only when a tracker is added or removed.
 - [ ] `docs/knowledge/AGENTS.md` files a document with no hub step.
 - [ ] The cheatsheet of `docs/knowledge/AGENTS.md` has no command on a hub key.
