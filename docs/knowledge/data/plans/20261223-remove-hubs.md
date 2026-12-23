@@ -62,7 +62,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
 `.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/references/scaffold.md`,
 `.agents/plugins/agentdev-iwe/tests/test_iwe_bootstrap.py`
 
-- [ ] `test_installed_graph_has_the_single_home_layout` asserts that an
+- [x] `test_installed_graph_has_the_single_home_layout` asserts that an
   installed workspace binds no `hub` schema and that its `data/` holds only
   `glossary.md`, `index.md`, and `product.md` as files.
 - [ ] That test fails before the removal.
