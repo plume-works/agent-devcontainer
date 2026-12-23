@@ -72,6 +72,18 @@ SHIP_REVIEW = Structure(
         Item('Every bug in `release` is `stage: done` with no `rank`'),
         Item('Every bug in `release` has a `## Fix` that links this plan'),
         Item(
+            'The plan and every bug that it completed are in the archive',
+            not_applicable=False,
+        ),
+    ),
+    holds='correct',
+    absent='not applicable',
+)
+HUB_STRUCTURE = Structure(
+    SHIP_REVIEW.opening,
+    (
+        *SHIP_REVIEW.items[:-1],
+        Item(
             'The plan and every bug that it completed are in the archive, and no hub links them',
             not_applicable=False,
         ),
@@ -124,6 +136,7 @@ EARLIEST_ITEMS = (
     ),
 )
 EARLIER_STRUCTURES = (
+    HUB_STRUCTURE,
     FEATURE_STRUCTURE,
     *(
         Structure(OLD_OPENING, items, holds='confirmed', absent='N/A')

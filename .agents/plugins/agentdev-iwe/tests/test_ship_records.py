@@ -109,10 +109,12 @@ REVIEW = """## Ship review
 - [x] The plan is `stage: done` with `completed` and no `rank` — correct: 2026-11-14
 - [x] Every bug in `release` is `stage: done` with no `rank` — correct: data/bugs/example
 - [x] Every bug in `release` has a `## Fix` that links this plan — correct: data/bugs/example
-- [x] The plan and every bug that it completed are in the archive, and no hub links them — correct: data/archive/next-release/plans/example
+- [x] The plan and every bug that it completed are in the archive — correct: data/archive/next-release/plans/example
 """
 
-FEATURE_REVIEW = REVIEW.replace(
+HUB_REVIEW = REVIEW.replace('are in the archive —', 'are in the archive, and no hub links them —')
+
+FEATURE_REVIEW = HUB_REVIEW.replace(
     '- [x] Every bug in `release` is',
     '- [x] Every feature in `release` is `stage: implemented` — not applicable: '
     '`release` lists no feature\n- [x] Every bug in `release` is',
@@ -175,6 +177,12 @@ def test_plan_without_ship_review_passes(run: Run, write: Write) -> None:
 def test_well_formed_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review in the fixed structure passes, followed by another section."""
     result = run(write('plan.md', plan() + '\n## Verification results\n\nAll green.\n'))
+    assert (result.returncode, result.stdout) == (0, '')
+
+
+def test_hub_ship_review_passes(run: Run, write: Write) -> None:
+    """A Ship review in the structure whose last item says that no hub links the plan passes."""
+    result = run(write('plan.md', plan(HUB_REVIEW)))
     assert (result.returncode, result.stdout) == (0, '')
 
 
@@ -252,7 +260,7 @@ def test_ship_review_inside_a_code_fence_is_not_checked(run: Run, write: Write) 
 def test_missing_item_fails_naming_the_section(run: Run, write: Write) -> None:
     """A Ship review missing its last item fails and names the missing item."""
     text = plan(
-        ''.join(line for line in REVIEW.splitlines(True) if 'in the archive, and' not in line)
+        ''.join(line for line in REVIEW.splitlines(True) if 'are in the archive —' not in line)
     )
     result = run(path := write('plan.md', text))
     assert result.returncode == 1
@@ -298,7 +306,7 @@ def test_item_with_neither_ending_fails(run: Run, write: Write) -> None:
     [
         ('Verify found', '— correct: PASS, 0 CRITICAL'),
         ('The plan is `stage: done`', '— correct: 2026-11-14'),
-        ('no hub links them', '— correct: data/archive/next-release/plans/example'),
+        ('are in the archive —', '— correct: data/archive/next-release/plans/example'),
     ],
 )
 def test_na_on_a_mandatory_item_fails(run: Run, write: Write, needle: str, ending: str) -> None:

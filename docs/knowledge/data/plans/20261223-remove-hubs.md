@@ -113,7 +113,7 @@ in `docs/knowledge/schema/`
 `.agents/plugins/agentdev-iwe/tests/test_ship_records.py`,
 `.agents/plugins/agentdev-iwe/agents/iwe-ship-reviewer.agent.md`
 
-- [ ] The last item of the current structure reads "The plan and every bug that
+- [x] The last item of the current structure reads "The plan and every bug that
   it completed are in the archive" in the script, the rulebook, and the test
   text.
 - [ ] The structure that ends with "and no hub links them" is one of

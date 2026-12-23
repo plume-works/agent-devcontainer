@@ -95,7 +95,7 @@ The structure, fixed — no item is added, dropped, reordered, or reworded:
 - [x] The plan is `stage: done` with `completed` and no `rank` — correct: <completed date>
 - [x] Every bug in `release` is `stage: done` with no `rank` — correct: <keys> | not applicable: `release` lists no bug
 - [x] Every bug in `release` has a `## Fix` that links this plan — correct: <keys> | not applicable: `release` lists no bug
-- [x] The plan and every bug that it completed are in the archive, and no hub links them — correct: <archive keys>
+- [x] The plan and every bug that it completed are in the archive — correct: <archive keys>
 ```
 
 A `## Ship review` recorded before this structure follows one of four earlier
