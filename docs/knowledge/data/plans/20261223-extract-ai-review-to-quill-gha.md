@@ -261,7 +261,7 @@ to 11.
   requests.
 - [x] A `main` ruleset matches this repository's, with the required checks
   `CI finished` and `review / ai-review-present`.
-- [ ] The `plume-works-review` environment exists.
+- [x] The `plume-works-review` environment exists.
 
 ### Task 14: Give plume-works/quill-gha its review secrets
 
