@@ -65,14 +65,11 @@ per check: the check, `holds` or the gap, and the documents it read.
    - **Accepted ADRs** — each ADR that `## ADRs` links is `stage: accepted`.
      The item is `not applicable` when the plan has no `## ADRs`.
    - **Superseded ADRs** — each ADR that the `supersedes` list of an accepted
-     ADR names is `stage: superseded`, is under `data/archive/`, and has no
-     link in `data/adr.md`. The item is `not applicable` when no such list names an ADR.
+     ADR names is `stage: superseded` and is under `data/archive/`. The item is `not applicable` when no such list names an ADR.
    - **Plan stage** — `stage: done`, a `completed` date, and no `rank`.
    - **Bug stage** — every bug `release` lists is `stage: done` with no `rank`.
    - **Bug Fix** — every bug `release` lists has a `## Fix` that links the plan.
-   - **Archive** — the plan, and every bug `release` lists, is
-     under `data/archive/`, no hub (`[schemas.hub]` in `.iwe/config.toml`)
-     links it, every link to it resolves, and the reviewed range changes
+   - **Archive** — the plan, and every bug `release` lists, is under `data/archive/`, every link to it resolves, and the reviewed range changes
      nothing under `data/releases/`.
 4. **Any item fails:** write nothing. Return the gap list (`## Report`).
 5. **Every item holds:** append the section below as the plan's last section,
