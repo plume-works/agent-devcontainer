@@ -70,7 +70,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
   about hubs in `config.toml` are gone.
 - [x] The index of the scaffold lists only the product document and the
   glossary, with no empty section.
-- [ ] `scaffold.md` describes trackers and no hubs.
+- [x] `scaffold.md` describes trackers and no hubs.
 - [ ] `test_iwe_bootstrap.py` and `test_iwe_seed.py` pass.
 
 ### Task 3: Remove the hubs from this repository's graph
