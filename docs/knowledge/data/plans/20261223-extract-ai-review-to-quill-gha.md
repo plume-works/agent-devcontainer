@@ -89,9 +89,10 @@ authorized to run `gh repo create plume-works/quill-gha --public`.
 **Files:** Create in `plume-works/quill-gha`:
 `.github/actions/review-gate/action.yml`,
 `.github/actions/review-gate/review-gate.js`,
-`.github/actions/review-gate/review-gate.test.js`
+`.github/actions/review-gate/review-gate.test.js`, `bunfig.toml`
 
-`review-gate.js` and its test are this repository's
+`bunfig.toml` sets the test root to `.github`, because `bun test` skips hidden
+directories. `review-gate.js` and its test are this repository's
 `.github/actions/ai-review-status/review-gate.js` and
 `.github/actions/ai-review-status/review-gate.test.js` at `AGENTDEV_COMMIT`. The
 action's one step writes `module=${GITHUB_ACTION_PATH}/review-gate.js` to
