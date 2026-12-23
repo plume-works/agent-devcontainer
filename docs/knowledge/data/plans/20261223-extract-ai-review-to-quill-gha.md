@@ -364,7 +364,7 @@ prefixed check.
 
 **Closed by:** Renovate's next pull requests.
 
-- [ ] Renovate opens a pull request that moves `AGENTDEV_COMMIT` in
+- [x] Renovate opens a pull request that moves `AGENTDEV_COMMIT` in
   `plume-works/quill-gha`.
 - [ ] Renovate opens a pull request that moves this repository's
   `plume-works/quill-gha` pin.
