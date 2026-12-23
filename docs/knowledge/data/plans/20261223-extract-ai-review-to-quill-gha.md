@@ -254,7 +254,7 @@ to 11.
 **Closed by:** the session implementing this plan, through `gh api`, after Task
 12\.
 
-- [ ] The merge options match this repository: squash only, title and body from
+- [x] The merge options match this repository: squash only, title and body from
   the pull request, auto-merge allowed, branches deleted on merge, update branch
   allowed.
 - [ ] Actions workflow permissions are `read`, and Actions cannot approve pull
