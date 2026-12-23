@@ -98,9 +98,7 @@ The structure, fixed — no item is added, dropped, reordered, or reworded:
 - [x] The plan and every bug that it completed are in the archive — correct: <archive keys>
 ```
 
-A `## Ship review` recorded before this structure follows one of four earlier
-structures; it stays valid and is never rewritten. The newest of them has the
-same opening and endings, an item "Every feature in `release` is
+A `## Ship review` recorded before this structure follows one of five earlier structures; it stays valid and is never rewritten. The newest of them is this structure with the archive item "The plan and every bug that it completed are in the archive, and no hub links them". The next one has the same opening and endings, an item "Every feature in `release` is
 `stage: implemented`" before the first bug item, and the archive item "The plan
 and every feature and bug that it completed are in the archive, and no hub links
 them". The other three start with

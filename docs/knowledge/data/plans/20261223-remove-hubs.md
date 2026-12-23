@@ -118,7 +118,7 @@ in `docs/knowledge/schema/`
   text.
 - [x] The structure that ends with "and no hub links them" is one of
   `EARLIER_STRUCTURES` in the script.
-- [ ] The rulebook describes that structure as an earlier one.
+- [x] The rulebook describes that structure as an earlier one.
 - [ ] `test_hub_ship_review_passes` checks a review in that earlier structure
   and passes.
 - [ ] The Superseded ADRs and Archive checks of the rulebook have no hub
