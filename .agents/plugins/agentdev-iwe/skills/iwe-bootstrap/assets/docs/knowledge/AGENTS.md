@@ -144,14 +144,12 @@ know:
 
 ``` bash
 iwe retrieve -k data/adr/0001-timer-counts-wall-clock-time       # read a doc
-iwe retrieve -k data/plans --expand-includes 1                   # hub + children
 iwe find --fuzzy timer -f keys                                   # fuzzy title+key match
 iwe find --lexical "session log storage" -f keys                 # full-text ranking
 iwe find --filter '{type: plan}' -f keys                         # every plan
 iwe find --references data/adr/0001-timer-counts-wall-clock-time -f keys  # backlinks
 iwe find --filter '{type: plan, stage: done}' -f keys           # frontmatter query
 iwe find --filter '{rank: {$exists: true}}' --sort rank:1 -f keys   # the build order
-iwe tree -k data/plans -d 2                                      # subtree overview
 iwe new --key data/plans/20260801-my-plan                        # create at an explicit key
 iwe update -k data/bugs/foo --set stage=done                     # set frontmatter
 iwe rename <old-key> <new-key>                                   # move; references auto-update

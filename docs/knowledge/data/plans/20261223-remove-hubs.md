@@ -103,7 +103,7 @@ in `docs/knowledge/schema/`
 - [x] `schema/index-file.md` says that the index lists the trackers and changes
   only when a tracker is added or removed.
 - [x] `docs/knowledge/AGENTS.md` files a document with no hub step.
-- [ ] The cheatsheet of `docs/knowledge/AGENTS.md` has no command on a hub key.
+- [x] The cheatsheet of `docs/knowledge/AGENTS.md` has no command on a hub key.
 - [ ] `SCHEMA.md`, `README.md`, and `schema/fields-every-type-carries.md` name
   no hub.
 
