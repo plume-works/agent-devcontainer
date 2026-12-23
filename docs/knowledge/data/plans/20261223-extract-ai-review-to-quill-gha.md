@@ -128,7 +128,7 @@ comment, its directory appended to `GITHUB_PATH`) and "Install the pinned
 catalog". The run report step runs
 `${GITHUB_ACTION_PATH}/../../../scripts/review-run-report.py`.
 
-- [ ] The action has no step that runs `agentdev-runtime` or `uv sync`.
+- [x] The action has no step that runs `agentdev-runtime` or `uv sync`.
 - [ ] The review job sets `GIT_CONFIG_COUNT`,
   `GIT_CONFIG_KEY_0: safe.directory`, and `GIT_CONFIG_VALUE_0: '*'`.
 - [ ] "Install the pinned catalog" clones `plume-works/agent-devcontainer` at
