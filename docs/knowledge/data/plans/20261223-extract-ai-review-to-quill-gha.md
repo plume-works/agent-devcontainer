@@ -145,7 +145,7 @@ catalog". The run report step runs
 The test is this repository's `scripts/tests/test_review_run_report.py`, with
 pytest's `tmp_path` in place of `scratch.TMP_ROOT`.
 
-- [ ] `uvx pytest tests/test_review_run_report.py` passes in the
+- [x] `uvx pytest tests/test_review_run_report.py` passes in the
   `plume-works/quill-gha` checkout.
 
 ### Task 6: Write the reusable workflow
