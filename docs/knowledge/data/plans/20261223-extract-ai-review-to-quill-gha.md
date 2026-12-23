@@ -236,7 +236,7 @@ uses `./.github/workflows/ai-review.yml` with the review job's permissions.
 
 **Files:** Create in `plume-works/quill-gha`: `README.md`
 
-- [ ] `README.md` names the caller file `ai-responder.yml`, the job name
+- [x] `README.md` names the caller file `ai-responder.yml`, the job name
   `review`, the job's permissions, the `plume-works-review` environment and its
   three secrets, the Quill App, and the labels `request-ai-review` and
   `block-ai-reviews`.
