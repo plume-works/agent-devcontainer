@@ -159,7 +159,7 @@ that required `./.github/actions/ai-review-status/review-gate.js` requires the
 container is `ghcr.io/plume-works/core:edge@sha256:<digest>`, and it sets
 `AGENTDEV_COMMIT` under a `# renovate:` comment.
 
-- [ ] The workflow's only trigger is `workflow_call`, with no inputs and no
+- [x] The workflow's only trigger is `workflow_call`, with no inputs and no
   secrets.
 - [ ] No job has a `sparse-checkout` step.
 - [ ] `actionlint .github/workflows/ai-review.yml` reports nothing.
