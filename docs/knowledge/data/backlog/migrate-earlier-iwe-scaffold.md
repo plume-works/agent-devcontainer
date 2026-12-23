@@ -18,7 +18,10 @@ plans, bugs, tasks, and features listed in their hubs. The current scaffold and
 the workflow rulebooks write the new layout, so once such a consumer updates the
 catalog its graph is checked against rules it does not meet.
 
-The work: give that consumer a migration path —
+A consumer that already has the single-home layout can still have hubs. It needs
+only the steps about hubs and about the `rev` of the hooks.
+
+The work: give each consumer a migration path —
 
 - copy the new `.iwe/` bindings and schemas: `finding`, `guide`, the archive
   globs, and no `okf-log`;
