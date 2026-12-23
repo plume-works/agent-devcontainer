@@ -5,7 +5,6 @@ reader can reproduce, or code that does not agree with an accepted ADR. A bug
 holds the report and the investigation.
 
 - Path: `data/bugs/<slug>.md`.
-- Hub: `data/bugs.md`.
 
 ``` yaml
 ---

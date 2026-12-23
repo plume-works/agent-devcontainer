@@ -98,7 +98,7 @@ scaffold; Modify: `docs/knowledge/AGENTS.md`, `docs/knowledge/SCHEMA.md`,
 `guides.md`, `index-file.md`, `plans.md`, `releases.md`, and `someday-ideas.md`
 in `docs/knowledge/schema/`
 
-- [ ] No type document has a `Hub:` line.
+- [x] No type document has a `Hub:` line.
 - [ ] `schema/archive.md` moves a closed document with no hub step.
 - [ ] `schema/index-file.md` says that the index lists the trackers and changes
   only when a tracker is added or removed.

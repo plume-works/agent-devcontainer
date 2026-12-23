@@ -4,7 +4,6 @@ A finding is a measurement that does not yet settle a question. A finding is not
 a design, and it gives no behaviour that the code must have.
 
 - Path: `data/findings/<slug>.md`.
-- Hub: `data/findings.md`.
 - Frontmatter: `type: finding`. The schema does not accept a `stage`.
 
 Body: `## Measurement` and `## Closing` are required, in this order. Other
