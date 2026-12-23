@@ -123,7 +123,7 @@ in `docs/knowledge/schema/`
   and passes.
 - [x] The Superseded ADRs and Archive checks of the rulebook have no hub
   condition.
-- [ ] `ship-records` passes on every document under
+- [x] `ship-records` passes on every document under
   `docs/knowledge/data/archive/`.
 
 ### Task 6: Remove the hub steps from the skills and agents
