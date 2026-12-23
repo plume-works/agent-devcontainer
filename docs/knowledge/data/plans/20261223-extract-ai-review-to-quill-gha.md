@@ -100,7 +100,7 @@ action's one step writes `module=${GITHUB_ACTION_PATH}/review-gate.js` to
 
 - [x] `bun test .github/actions/review-gate` passes in the
   `plume-works/quill-gha` checkout.
-- [ ] `action.yml` has an output `module`.
+- [x] `action.yml` has an output `module`.
 
 ### Task 3: Port ai-review-status and log-debug-stats
 
