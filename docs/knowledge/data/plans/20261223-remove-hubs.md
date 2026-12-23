@@ -146,7 +146,7 @@ in `docs/knowledge/schema/`
 **Files:** Modify: `.agents/plugins/agentdev-iwe/skills/iwe-weekly/SKILL.md`,
 `.agents/plugins/agentdev-iwe/agents/iwe-verifier.agent.md`
 
-- [ ] `iwe-weekly` and the audit mode of `iwe-verifier` take dangling links from
+- [x] `iwe-weekly` and the audit mode of `iwe-verifier` take dangling links from
   `iwe stats` and ignore its orphans.
 
 ### Task 8: Update the migration task for consumers

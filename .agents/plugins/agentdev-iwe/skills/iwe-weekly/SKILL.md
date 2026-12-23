@@ -27,9 +27,8 @@ next. Numbers come from frontmatter and git — never from memory.
    `iwe find --filter '{type: task, stage: pending, priority: high, rank: {$exists: false}}' -f keys`,
    plus how long they've sat (`created`).
 5. **Graph health.** `iwe schema validate` (report violations) and `iwe stats`
-   (dangling links, plus any document outside `data/archive/` listed under
-   Orphans — every live content doc should be reachable from a hub). Healthy
-   means zero of each.
+   (dangling links; ignore its orphans, because most documents have no incoming
+   link). Healthy means zero of each.
 6. **Print the digest** — shipped / in flight / bugs / backlog / health — and
    end with **the single most leveraged next action**, chosen from what the
    sweep showed, with a one-line justification.
