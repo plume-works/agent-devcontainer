@@ -257,7 +257,7 @@ to 11.
 - [x] The merge options match this repository: squash only, title and body from
   the pull request, auto-merge allowed, branches deleted on merge, update branch
   allowed.
-- [ ] Actions workflow permissions are `read`, and Actions cannot approve pull
+- [x] Actions workflow permissions are `read`, and Actions cannot approve pull
   requests.
 - [ ] A `main` ruleset matches this repository's, with the required checks
   `CI finished` and `review / ai-review-present`.
