@@ -30,6 +30,8 @@ quill-as-a-service (ADR-0101) does not serve yet.
   brings a development toolchain and lifecycle that a review never runs.
 - The catalog of the calling repository's default branch. Rejected: the review's
   skills would then depend on which repository calls it.
+- `secrets: inherit` in the caller. Rejected: it passes every secret of the
+  calling repository, and the review needs three.
 
 ## Consequences
 
@@ -40,11 +42,9 @@ quill-as-a-service (ADR-0101) does not serve yet.
 - A calling repository holds the `plume-works-review` environment with the
   secrets `CLAUDE_CODE_OAUTH_TOKEN`, `QUILL_APP_CLIENT_ID`, and
   `QUILL_APP_PRIVATE_KEY`, has the Quill App installed, names its caller file
-  `ai-responder.yml`, grants the called jobs their permissions, and sets
-  `secrets: inherit`. GitHub gives a called job an empty environment secret when
-  the caller does not pass it.
-- `secrets: inherit` also lets the pinned workflow read the calling repository's
-  other Actions secrets.
+  `ai-responder.yml`, grants the called jobs their permissions, and passes the
+  three secrets to the workflow by name. GitHub gives a called job an empty
+  environment secret when the caller does not pass it.
 - A catalog change reaches a review only after Renovate moves `AGENTDEV_COMMIT`
   in `plume-works/quill-gha` and then the caller's pin.
 - The allow list names `agent-code/` scripts under
