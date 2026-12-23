@@ -49,7 +49,7 @@ graph without hubs.
 
 - [x] The script and its test file are gone, and no hook, workflow step, README
   passage, or test fixture names `hub-order`.
-- [ ] `test_published_hook.py` passes with the `hub-order` entry, `HUB_CONFIG`,
+- [x] `test_published_hook.py` passes with the `hub-order` entry, `HUB_CONFIG`,
   and `HUB` removed.
 
 ### Task 2: Remove the hubs from the scaffold
