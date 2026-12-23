@@ -162,7 +162,7 @@ container is `ghcr.io/plume-works/core:edge@sha256:<digest>`, and it sets
 - [x] The workflow's only trigger is `workflow_call`, with no inputs and no
   secrets.
 - [x] No job has a `sparse-checkout` step.
-- [ ] `actionlint .github/workflows/ai-review.yml` reports nothing.
+- [x] `actionlint .github/workflows/ai-review.yml` reports nothing.
 
 ### Task 7: Test the allow list against the pinned core image
 
