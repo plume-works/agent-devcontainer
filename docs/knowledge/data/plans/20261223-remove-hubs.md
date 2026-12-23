@@ -68,7 +68,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
 - [x] That test fails before the removal.
 - [ ] The nine hubs, `hub.yaml`, the `[schemas.hub]` binding, and the comments
   about hubs in `config.toml` are gone.
-- [ ] The index of the scaffold lists only the product document and the
+- [x] The index of the scaffold lists only the product document and the
   glossary, with no empty section.
 - [ ] `scaffold.md` describes trackers and no hubs.
 - [ ] `test_iwe_bootstrap.py` and `test_iwe_seed.py` pass.
