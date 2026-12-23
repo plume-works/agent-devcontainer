@@ -65,7 +65,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
 - [x] `test_installed_graph_has_the_single_home_layout` asserts that an
   installed workspace binds no `hub` schema and that its `data/` holds only
   `glossary.md`, `index.md`, and `product.md` as files.
-- [ ] That test fails before the removal.
+- [x] That test fails before the removal.
 - [ ] The nine hubs, `hub.yaml`, the `[schemas.hub]` binding, and the comments
   about hubs in `config.toml` are gone.
 - [ ] The index of the scaffold lists only the product document and the
