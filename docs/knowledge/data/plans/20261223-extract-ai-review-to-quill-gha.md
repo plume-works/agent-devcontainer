@@ -211,7 +211,7 @@ suite, and a final job named `CI finished` that needs the others. The pytest job
 clones `plume-works/agent-devcontainer` at the `AGENTDEV_COMMIT` of
 `ai-review.yml` and sets `QUILL_PROBE_CATALOG` to the clone.
 
-- [ ] `actionlint .github/workflows/ci.yml` reports nothing.
+- [x] `actionlint .github/workflows/ci.yml` reports nothing.
 
 ### Task 9: Add the Renovate configuration
 
