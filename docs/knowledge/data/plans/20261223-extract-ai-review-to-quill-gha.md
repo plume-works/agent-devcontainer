@@ -246,7 +246,7 @@ uses `./.github/workflows/ai-review.yml` with the review job's permissions.
 **Closed by:** the session implementing this plan, with local git, after Tasks 2
 to 11.
 
-- [ ] `git ls-remote https://github.com/plume-works/quill-gha main` names the
+- [x] `git ls-remote https://github.com/plume-works/quill-gha main` names the
   commit that holds the files of Tasks 2 to 11.
 
 ### Task 13: Copy this repository's settings to plume-works/quill-gha
