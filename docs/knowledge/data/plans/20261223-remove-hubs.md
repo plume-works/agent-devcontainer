@@ -87,7 +87,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
 - [x] The glossary has no **Hub** entry.
 - [x] Task 8 of the plan `20261122-switch-agentdev-review-to-quill`, when that
   plan is still active, does not name `docs/knowledge/data/backlog.md`.
-- [ ] `iwe schema validate` passes.
+- [x] `iwe schema validate` passes.
 
 ### Task 4: Remove hubs from the knowledge base instructions
 
