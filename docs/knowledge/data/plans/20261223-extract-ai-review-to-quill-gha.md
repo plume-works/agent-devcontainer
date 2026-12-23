@@ -357,7 +357,7 @@ prefixed check.
 
 **Closed by:** the review run on Task 18's pull request.
 
-- [ ] `plume-works-quill[bot]` submits a review on the pull request.
+- [x] `plume-works-quill[bot]` submits a review on the pull request.
 - [ ] The run's artifact lists no `permission_denials` entry for a tool that
   `pr-review` names.
 
