@@ -99,7 +99,7 @@ scaffold; Modify: `docs/knowledge/AGENTS.md`, `docs/knowledge/SCHEMA.md`,
 in `docs/knowledge/schema/`
 
 - [x] No type document has a `Hub:` line.
-- [ ] `schema/archive.md` moves a closed document with no hub step.
+- [x] `schema/archive.md` moves a closed document with no hub step.
 - [ ] `schema/index-file.md` says that the index lists the trackers and changes
   only when a tracker is added or removed.
 - [ ] `docs/knowledge/AGENTS.md` files a document with no hub step.
