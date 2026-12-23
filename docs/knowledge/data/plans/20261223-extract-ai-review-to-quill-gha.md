@@ -267,7 +267,7 @@ to 11.
 
 **Closed by:** the maintainer, after Task 13.
 
-- [ ] The `plume-works-review` environment holds `CLAUDE_CODE_OAUTH_TOKEN`,
+- [x] The `plume-works-review` environment holds `CLAUDE_CODE_OAUTH_TOKEN`,
   `QUILL_APP_CLIENT_ID`, and `QUILL_APP_PRIVATE_KEY`.
 - [x] The Quill App is installed on `plume-works/quill-gha`.
 
