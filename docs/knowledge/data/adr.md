@@ -242,3 +242,6 @@ all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
 
 [The CI review's managed settings are its only rule
 source](adr/0122-ci-review-managed-settings-are-the-only-rule-source.md)
+
+[The AI review workflow lives in
+plume-works/quill-gha](adr/0123-ai-review-workflow-lives-in-quill-gha.md)
