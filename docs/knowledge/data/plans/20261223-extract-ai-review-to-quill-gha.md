@@ -197,7 +197,7 @@ lists each probe with `allow` or `deny`:
   Read of `/proc/self/environ`.
 - [x] `test_probe_gets_its_verdict` passes for every probe.
 - [x] `test_user_scope_hook_never_runs` passes.
-- [ ] `test_git_reads_the_fixture_repository` passes: `git log` runs in the
+- [x] `test_git_reads_the_fixture_repository` passes: `git log` runs in the
   fixture repository that another user owns.
 - [ ] With the `Bash(sed *)` deny rule removed from a copy of the settings,
   `test_probe_gets_its_verdict` fails on the `sed` probe.
