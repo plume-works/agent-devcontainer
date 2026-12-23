@@ -382,7 +382,7 @@ request that carries the change, before Task 18.
   three secrets, each required.
 - [x] The `review` job of `ai-responder.yml` on `main` of
   `plume-works/quill-gha` passes the three secrets by name.
-- [ ] The caller example in `README.md` on `main` of `plume-works/quill-gha`
+- [x] The caller example in `README.md` on `main` of `plume-works/quill-gha`
   passes the three secrets by name.
 
 ## Acceptance
