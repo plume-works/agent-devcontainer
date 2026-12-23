@@ -283,7 +283,7 @@ to 11.
 `plume-works/quill-gha` whose `ai-review.yml` replaces the Claude step with a
 step that echoes a fixed line. The pull request is closed unmerged.
 
-- [ ] The run's checks are `review / Claude PR Review Responder` and
+- [x] The run's checks are `review / Claude PR Review Responder` and
   `review / ai-review-present`.
 - [ ] The preflight job loads the gate module and decides to review.
 - [ ] The review job mints the App token from the environment's secrets.
