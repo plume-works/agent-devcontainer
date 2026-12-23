@@ -85,7 +85,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
 - [x] `data/index.md` lists only the product document and the glossary, with no
   empty section and no leftover text of a removed link.
 - [x] The glossary has no **Hub** entry.
-- [ ] Task 8 of the plan `20261122-switch-agentdev-review-to-quill`, when that
+- [x] Task 8 of the plan `20261122-switch-agentdev-review-to-quill`, when that
   plan is still active, does not name `docs/knowledge/data/backlog.md`.
 - [ ] `iwe schema validate` passes.
 
