@@ -134,7 +134,7 @@ in `docs/knowledge/schema/`
 `iwe-explore/SKILL.md`, and `iwe-setup/SKILL.md` in
 `.agents/plugins/agentdev-iwe/skills/`
 
-- [ ] Plan, Capture, Explore, Setup, and Implement file a document with no link
+- [x] Plan, Capture, Explore, Setup, and Implement file a document with no link
   step.
 - [ ] Ship and its cancel operation archive a document with no link removal.
 - [ ] The release cut reads `data/releases/` and writes no link to the page.

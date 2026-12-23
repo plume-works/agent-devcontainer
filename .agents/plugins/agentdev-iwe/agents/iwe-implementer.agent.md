@@ -215,7 +215,7 @@ Route each finding by type:
   `## Running the loop`.
 - A finding or a guide → write the document as
   `docs/knowledge/schema/findings.md` or `docs/knowledge/schema/guides.md`
-  defines it, and link it from its hub.
+  defines it.
 - A fact about a running system that its as-built record does not give, or
   gives incorrectly → edit the record as
   `docs/knowledge/schema/as-built.md` defines it.

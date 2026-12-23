@@ -77,14 +77,14 @@ When the user wants a record, select the applicable destination:
 - **A someday idea, a finding, a guide, or an as-built record:**
   `docs/knowledge/SCHEMA.md#what-goes-where` gives which of these the topic is.
   Write the document as its document in `docs/knowledge/schema/` defines it.
-  Link the document from its hub.
 - **A decision:** Give the decision and its rejected alternatives to Plan in
   the plan handoff below. Plan proposes the ADR. Do not write an ADR from
   explore mode.
 - **A bug or a backlog task:** Give the settled content to
   `/agentdev-iwe:iwe-capture`. Specify `bug` or `task`. A defect
-  includes reproducible incorrect behavior. `/agentdev-iwe:iwe-capture` controls the document format, hub link, and duplicate
-  check.
+  includes reproducible incorrect behavior. `/agentdev-iwe:iwe-capture` controls
+  the document
+  format and the duplicate check.
 - **A finding that belongs to an active plan:** Use
   `## During implementation` instead. Return the finding to that plan. Do not
   create a separate document beside the plan.

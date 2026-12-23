@@ -46,11 +46,8 @@ Run every `iwe` command from the repository root; keys are relative to
    `## Fix`. Add `sources` that name each code path and each page that the item
    came from.
 
-5. **Link it from its hub** at its sorted position, as
-   `docs/knowledge/schema/hubs.md` defines. A bug filed into the archive gets no
-   hub link.
-
-   When the caller says the captured item closes an existing task or bug — a
+5. **Close what the item closes.** When the caller says the captured item closes
+   an existing task or bug — a
    fix that settles a pending task, say — set that document to `stage: done`
    with the fields its schema document gives for that stage (for a bug, the
    caller's `## Fix`), and move it to the archive as
@@ -58,7 +55,7 @@ Run every `iwe` command from the repository root; keys are relative to
 
 6. **Validate.** Run `iwe normalize`, then `iwe schema validate`; both must
    pass before anything else happens.
-7. **Report** the key written, its hub, and any `sources`.
+7. **Report** the key written and any `sources`.
 
 ## Promoting a someday idea
 
@@ -80,5 +77,5 @@ caller adds — usually the priority. Then:
 - Capture is model-invocable so the `iwe-implementer` rulebook can file a
   defect or deferred task mid-run without stopping for the user. A refusal returns to
   that caller, which keeps the item in its handoff report.
-- Capture edits only the new document and its hub links, the someday hub when
-  promoting, and a task or bug the caller says the new item closes.
+- Capture edits only the new document and a task or bug the caller says the new
+  item closes.
