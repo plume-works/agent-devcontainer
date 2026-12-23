@@ -82,7 +82,7 @@ copied, because `plume-works/quill-gha` has no IWE branches.
 **Closed by:** the session implementing this plan, which the maintainer
 authorized to run `gh repo create plume-works/quill-gha --public`.
 
-- [ ] `gh repo view plume-works/quill-gha --json visibility` prints `PUBLIC`.
+- [x] `gh repo view plume-works/quill-gha --json visibility` prints `PUBLIC`.
 
 ### Task 2: Move the gate module into a review-gate action
 
