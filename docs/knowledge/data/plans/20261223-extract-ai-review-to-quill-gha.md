@@ -35,9 +35,10 @@ Inside a called workflow, `$/` loads an action from the called workflow's
 repository, while `github.repository` names the caller. The jobs that today
 sparse-check out `review-gate.js` from the checkout under review load it instead
 from a `review-gate` action, whose output names the module's path. The workflow
-takes no inputs and no secrets: the review job reads the caller's
-`plume-works-review` environment, and the identifiers stay hard-coded for
-plume-works callers.
+declares no inputs and no secrets. The review job names the caller's
+`plume-works-review` environment, and the caller sets `secrets: inherit`,
+because GitHub gives a called job an empty environment secret when the caller
+does not pass it. The identifiers stay hard-coded for plume-works callers.
 
 The review job runs in `ghcr.io/plume-works/core`, pinned by digest, as root.
 The image is public and ships `python3`, `mise`, `gh`, `jq`, and Claude Code at
@@ -61,19 +62,19 @@ that renames a script the allow list names, fails before a review uses it.
 `./.github/workflows/ai-review.yml`, and gets this repository's settings. This
 repository's `ai-responder.yml` keeps its triggers and calls
 `plume-works/quill-gha/.github/workflows/ai-review.yml@<sha>` from a job named
-`review`, so its checks become `review / ai-review-present` and
-`review / Claude PR Review Responder`. `request-review` accepts both forms of
-the responder check's name. Renovate's `git-refs` releases carry no timestamp,
-so this repository exempts them from its `minimumReleaseAge`, as it exempts the
-`agentdev-devcontainer` digests; otherwise the pin update stays pending.
+`review` with `secrets: inherit`, so its checks become
+`review / ai-review-present` and `review / Claude PR Review Responder`.
+`request-review` accepts both forms of the responder check's name. Renovate's
+`git-refs` releases carry no timestamp, so this repository exempts them from its
+`minimumReleaseAge`, as it exempts the `agentdev-devcontainer` digests;
+otherwise the pin update stays pending.
 
-Assumptions: the `plume-works-review` environment's secrets reach a called job
-that names the environment; the review job finds `uv` on `PATH` after the mise
-install; the hosted Renovate app, which updates
-`plume-works/quill-as-a-service`, also covers `plume-works/quill-gha`; the first
-commit of `plume-works/quill-gha` is pushed straight to its empty `main`, before
-its ruleset exists; the `iwe-branches-merge-only-into-main` ruleset is not
-copied, because `plume-works/quill-gha` has no IWE branches.
+Assumptions: the review job finds `uv` on `PATH` after the mise install; the
+hosted Renovate app, which updates `plume-works/quill-as-a-service`, also covers
+`plume-works/quill-gha`; the first commit of `plume-works/quill-gha` is pushed
+straight to its empty `main`, before its ruleset exists; the
+`iwe-branches-merge-only-into-main` ruleset is not copied, because
+`plume-works/quill-gha` has no IWE branches.
 
 ## Implementation Steps
 
@@ -311,12 +312,14 @@ step that echoes a fixed line. The pull request is closed unmerged.
 `scripts/review-run-report.py`, `scripts/tests/test_review_run_report.py`
 
 `ai-responder.yml` keeps `on:` and has one job, `review`, that uses
-`plume-works/quill-gha/.github/workflows/ai-review.yml@<sha> # main`. A regex
-manager in `.github/renovate.json` moves that pin through the `git-refs`
+`plume-works/quill-gha/.github/workflows/ai-review.yml@<sha> # main` with
+`secrets: inherit`. The `<sha>` is a commit that holds the change of Task 23. A
+regex manager in `.github/renovate.json` moves that pin through the `git-refs`
 datasource, and a package rule sets `minimumReleaseAge: null` for the `git-refs`
 datasource.
 
 - [ ] `ai-responder.yml` has no `concurrency`, no `env`, and one job.
+- [ ] The `review` job of `ai-responder.yml` sets `secrets: inherit`.
 - [ ] `ci.yml` names neither `ai-review-status` nor
   `bun test ./.github/actions/ai-review-status`.
 - [ ] `.prettierrc.yml` names no `run-claude-responder` file.
@@ -364,6 +367,19 @@ prefixed check.
   `plume-works/quill-gha`.
 - [ ] Renovate opens a pull request that moves this repository's
   `plume-works/quill-gha` pin.
+
+### Task 23: Pass the caller's secrets in plume-works/quill-gha
+
+**Files:** Modify in `plume-works/quill-gha`:
+`.github/workflows/ai-responder.yml`, `README.md`
+
+**Closed by:** the maintainer, who merges the `plume-works/quill-gha` pull
+request that carries the change, before Task 18.
+
+- [ ] The `review` job of `ai-responder.yml` on `main` of
+  `plume-works/quill-gha` sets `secrets: inherit`.
+- [ ] The caller example in `README.md` on `main` of `plume-works/quill-gha`
+  sets `secrets: inherit`.
 
 ## Acceptance
 
@@ -421,7 +437,7 @@ iwe schema validate
 ```
 
 The `rg` command prints nothing. The `plume-works/quill-gha` side is closed by
-its `CI finished` check (Tasks 2 to 11).
+its `CI finished` check (Tasks 2 to 11 and 23).
 
 ## Out of scope
 
