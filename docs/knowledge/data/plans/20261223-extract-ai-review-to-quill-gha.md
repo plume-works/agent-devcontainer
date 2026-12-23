@@ -336,7 +336,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 `docs/knowledge/data/backlog/fail-review-run-without-review.md`,
 `docs/knowledge/data/backlog/verify-assignee-review-automerge.md`
 
-- [ ] `README.md#pull-request-automation` says that `ai-responder.yml` calls
+- [x] `README.md#pull-request-automation` says that `ai-responder.yml` calls
   `plume-works/quill-gha` and links its README.
 - [ ] The three backlog tasks name the files in `plume-works/quill-gha` by URL
   where they named the moved files.
