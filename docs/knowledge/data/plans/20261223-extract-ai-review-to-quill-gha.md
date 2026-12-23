@@ -30,13 +30,14 @@ moves with it.
 
 `plume-works/quill-gha` holds `.github/workflows/ai-review.yml`, an
 `on: workflow_call` workflow with the four jobs and the concurrency group of
-today's `ai-responder.yml`, and the actions it uses through `$/`. Inside a
-called workflow, `$/` loads an action from the called workflow's repository,
-while `github.repository` names the caller. The jobs that today sparse-check out
-`review-gate.js` from the checkout under review load it instead from a
-`review-gate` action, whose output names the module's path. The workflow takes
-no inputs and no secrets: the review job reads the caller's `plume-works-review`
-environment, and the identifiers stay hard-coded for plume-works callers.
+this repository's `ai-responder.yml`, and the actions it uses through `$/`.
+Inside a called workflow, `$/` loads an action from the called workflow's
+repository, while `github.repository` names the caller. The jobs that today
+sparse-check out `review-gate.js` from the checkout under review load it instead
+from a `review-gate` action, whose output names the module's path. The workflow
+takes no inputs and no secrets: the review job reads the caller's
+`plume-works-review` environment, and the identifiers stay hard-coded for
+plume-works callers.
 
 The review job runs in `ghcr.io/plume-works/core`, pinned by digest, as root.
 The image is public and ships `python3`, `mise`, `gh`, `jq`, and Claude Code at
@@ -268,9 +269,14 @@ to 11.
 - [ ] The `plume-works-review` environment holds `CLAUDE_CODE_OAUTH_TOKEN`,
   `QUILL_APP_CLIENT_ID`, and `QUILL_APP_PRIVATE_KEY`.
 - [ ] The Quill App is installed on `plume-works/quill-gha`.
+
+### Task 15: Confirm Renovate covers plume-works/quill-gha
+
+**Closed by:** the maintainer, after Task 12.
+
 - [ ] The hosted Renovate app covers `plume-works/quill-gha`.
 
-### Task 15: Prove the wiring on a scratch pull request
+### Task 16: Prove the wiring on a scratch pull request
 
 **Closed by:** the session implementing this plan, on a scratch pull request in
 `plume-works/quill-gha` whose `ai-review.yml` replaces the Claude step with a
@@ -280,10 +286,11 @@ step that echoes a fixed line. The pull request is closed unmerged.
   `review / ai-review-present`.
 - [ ] The preflight job loads the gate module and decides to review.
 - [ ] The review job mints the App token from the environment's secrets.
-- [ ] The review job takes the `request-ai-review` label.
+- [ ] After the session adds the `request-ai-review` label to the scratch pull
+  request, the review job takes it.
 - [ ] `review / ai-review-present` fails, naming no accepted review.
 
-### Task 16: Accept the prefixed responder check in request-review
+### Task 17: Accept the prefixed responder check in request-review
 
 **Files:** Modify:
 `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review`,
@@ -295,7 +302,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 - [ ] `uv run pytest .agents/plugins/agentdev/tests/test_request_review.py`
   passes.
 
-### Task 17: Call plume-works/quill-gha from this repository
+### Task 18: Call plume-works/quill-gha from this repository
 
 **Files:** Modify: `.github/workflows/ai-responder.yml`,
 `.github/workflows/ci.yml`, `.prettierrc.yml`, `.github/renovate.json`; Delete:
@@ -316,7 +323,7 @@ datasource.
   datasource and sets `minimumReleaseAge: null`.
 - [ ] `uv run pytest scripts/tests` passes.
 
-### Task 18: Update the README and the backlog tasks
+### Task 19: Update the README and the backlog tasks
 
 **Files:** Modify: `README.md`,
 `docs/knowledge/data/backlog/test-responder-workflow-js.md`,
@@ -328,27 +335,27 @@ datasource.
 - [ ] The three backlog tasks name the files in `plume-works/quill-gha` by URL
   where they named the moved files.
 
-### Task 19: Require the prefixed review check
+### Task 20: Require the prefixed review check
 
-**Closed by:** the maintainer, when Task 17's pull request is ready to merge.
+**Closed by:** the maintainer, when Task 18's pull request is ready to merge.
 
-Task 17's pull request reports only the prefixed check, and an open pull request
+Task 18's pull request reports only the prefixed check, and an open pull request
 that has not merged it reports only the bare one, so the switch lands just
-before Task 17 merges, and other open pull requests merge `main` to get the
+before Task 18 merges, and other open pull requests merge `main` to get the
 prefixed check.
 
 - [ ] This repository's `main` ruleset requires `review / ai-review-present` and
   not `ai-review-present`.
 
-### Task 20: Observe the first review through plume-works/quill-gha
+### Task 21: Observe the first review through plume-works/quill-gha
 
-**Closed by:** the review run on Task 17's pull request.
+**Closed by:** the review run on Task 18's pull request.
 
 - [ ] `plume-works-quill[bot]` submits a review on the pull request.
 - [ ] The run's artifact lists no `permission_denials` entry for a tool that
   `pr-review` names.
 
-### Task 21: Observe Renovate move the pins
+### Task 22: Observe Renovate move the pins
 
 **Closed by:** Renovate's next pull requests.
 
@@ -441,13 +448,13 @@ its `CI finished` check (Tasks 2 to 11).
   module that moves.
 - `scripts/review-run-report.py@main_transcript` — the report script that moves.
 - `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review@requesting_check`
-  — the exact match on `RESPONDER` that Task 16 widens.
+  — the exact match on `RESPONDER` that Task 17 widens.
 - `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review@stale_windows`
   — the second exact match on `RESPONDER`.
 - `.github/workflows/ci.yml` › "bun test ./.github/actions/ai-review-status" —
-  the test step that Task 17 removes.
+  the test step that Task 18 removes.
 - `.github/workflows/ci.yml` › "GIT_CONFIG_KEY_0: safe.directory" — how this
   repository's container jobs make git accept the checkout, which Task 4
   repeats.
 - `.github/renovate.json#packageRules` › "agentdev image digests" — the
-  release-age exemption that Task 17 repeats for `git-refs`.
+  release-age exemption that Task 18 repeats for `git-refs`.
