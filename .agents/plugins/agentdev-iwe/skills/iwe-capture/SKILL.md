@@ -47,10 +47,9 @@ Run every `iwe` command from the repository root; keys are relative to
    came from.
 
 5. **Close what the item closes.** When the caller says the captured item closes
-   an existing task or bug — a
-   fix that settles a pending task, say — set that document to `stage: done`
-   with the fields its schema document gives for that stage (for a bug, the
-   caller's `## Fix`), and move it to the archive as
+   an existing task or bug — a fix that settles a pending task, say — set that
+   document to `stage: done` with the fields its schema document gives for that
+   stage (for a bug, the caller's `## Fix`), and move it to the archive as
    `docs/knowledge/schema/archive.md` gives.
 
 6. **Validate.** Run `iwe normalize`, then `iwe schema validate`; both must
