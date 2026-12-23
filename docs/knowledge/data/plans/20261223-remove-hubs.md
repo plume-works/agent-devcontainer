@@ -138,7 +138,7 @@ in `docs/knowledge/schema/`
   step.
 - [x] Ship and its cancel operation archive a document with no link removal.
 - [x] The release cut reads `data/releases/` and writes no link to the page.
-- [ ] The promotion of a someday idea in `iwe-capture` is a rename and a
+- [x] The promotion of a someday idea in `iwe-capture` is a rename and a
   frontmatter change, with no link edit.
 
 ### Task 7: Stop reading the orphan count

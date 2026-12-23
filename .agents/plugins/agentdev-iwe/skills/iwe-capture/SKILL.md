@@ -65,11 +65,9 @@ Step 2 skips the idea itself and Step 3 checks the idea plus whatever the
 caller adds — usually the priority. Then:
 
 1. `iwe rename data/someday/<slug> data/backlog/<slug>` moves the document and
-   repoints every reference, including the link in `data/someday.md`.
+   repoints every reference.
 2. Rewrite the frontmatter to the task shape in Step 4, keeping `sources`.
-3. Remove the link from `data/someday.md`, since the document left that hub,
-   and add it at its sorted position in `data/backlog.md`.
-4. Continue from Step 6.
+3. Continue from Step 6.
 
 ## Boundaries
 
