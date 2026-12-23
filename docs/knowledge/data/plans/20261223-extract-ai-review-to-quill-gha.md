@@ -134,7 +134,7 @@ catalog". The run report step runs
 - [x] "Install the pinned catalog" clones `plume-works/agent-devcontainer` at
   `AGENTDEV_COMMIT` into `${RUNNER_TEMP}/agentdev-catalog` and runs
   `claude plugin install agentdev@agent-devcontainer --scope user`.
-- [ ] `managed-settings.json` is identical to this repository's
+- [x] `managed-settings.json` is identical to this repository's
   `.github/actions/run-claude-responder/managed-settings.json`.
 
 ### Task 5: Port the review run report
