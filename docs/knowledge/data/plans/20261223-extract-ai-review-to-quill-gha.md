@@ -199,7 +199,7 @@ lists each probe with `allow` or `deny`:
 - [x] `test_user_scope_hook_never_runs` passes.
 - [x] `test_git_reads_the_fixture_repository` passes: `git log` runs in the
   fixture repository that another user owns.
-- [ ] With the `Bash(sed *)` deny rule removed from a copy of the settings,
+- [x] With the `Bash(sed *)` deny rule removed from a copy of the settings,
   `test_probe_gets_its_verdict` fails on the `sed` probe.
 
 ### Task 8: Add CI
