@@ -5,8 +5,8 @@ stage: pending
 priority: medium
 description: Fail a Claude PR review responder run that published no review of its own, by tying the published review to the run through an identity rather than a time window.
 sources:
-- resource: .github/actions/run-claude-responder/action.yml
-- resource: .github/workflows/ai-responder.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/actions/run-claude-responder/action.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
 - resource: https://github.com/plume-works/agent-devcontainer/issues/198
 rank: 1400
 ---
@@ -26,17 +26,13 @@ that is not.
 ## What to do
 
 The check needs an identity, not a window. A time-window predicate — a timestamp
-stamped before the Claude step, then any review by `claude[bot]` or
-`github-actions[bot]` submitted after it — is unsound: nothing ties the matched
-review to the run being checked, so an abandoned run passes on a concurrent
-run's review.
+stamped before the Claude step, then any review by `plume-works-quill[bot]`
+submitted after it — is unsound: nothing ties the matched review to the run
+being checked, so an abandoned run passes on a review from elsewhere.
 
-Concurrent responder runs on one pull request are ordinary. A dispatched run's
-concurrency group is `dispatch-<comment_id>`, so two `@claude review` comments
-occupy different groups, and a dispatched run and a `pull_request` run
-(`pr-<n>`) are distinct too. `cancel-in-progress` is set only for a
-`pull_request` `synchronize` event, so nothing cancels an in-flight dispatched
-run.
+The review runs of one pull request share the group `pr-<n>`, so they do not
+overlap. The `agentdev:pr-review` skill posts as the same App from a local
+session, though, and such a review can land inside a run's window.
 
 Candidate identities:
 
@@ -45,11 +41,12 @@ Candidate identities:
 - the submitted review's id captured from the session's output.
 
 Done when a responder run whose session published no review fails the job, and a
-concurrent run's review cannot satisfy that check.
+review from outside the run cannot satisfy that check.
 
 ## Key references
 
-- `.github/workflows/ai-responder.yml#concurrency` — `concurrency`, the
-  per-comment and per-PR groups, with `cancel-in-progress`
-- `.github/workflows/ai-responder.yml#jobs.ai-review-present` —
-  `ai-review-present`, the gate that accepts an earlier review
+- [`.github/workflows/ai-review.yml`](https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml)
+  › `concurrency`, the per-PR, per-label-run, and per-review groups, with
+  `cancel-in-progress`
+- [`.github/workflows/ai-review.yml`](https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml)
+  › `ai-review-present`, the gate that accepts an earlier review

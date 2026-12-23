@@ -185,6 +185,12 @@ def after(value: Any, cutoff: datetime | None) -> bool:
     return cutoff is None or (moment is not None and moment > cutoff)
 
 
+def is_responder(run: dict[str, Any]) -> bool:
+    """Return whether a check is the responder's, called from another workflow or not."""
+    name = str(run.get('name') or '')
+    return name == RESPONDER or name.endswith(f' / {RESPONDER}')
+
+
 Window = tuple[datetime, datetime | None]
 
 
@@ -193,7 +199,7 @@ def stale_windows(runs: list[dict[str, Any]], cutoff: datetime | None) -> list[W
     windows = []
     for run in runs:
         start = timestamp(run.get('started_at'))
-        if run.get('name') == RESPONDER and start and cutoff and start <= cutoff:
+        if is_responder(run) and start and cutoff and start <= cutoff:
             windows.append((start, timestamp(run.get('completed_at'))))
     return windows
 
@@ -222,7 +228,7 @@ def reviewed(
 def requesting_check(runs: list[dict[str, Any]], cutoff: datetime | None) -> str:
     """Return the URL of a responder check that counts as a request."""
     for run in runs:
-        if run.get('name') == RESPONDER and (
+        if is_responder(run) and (
             run.get('status') != 'completed'
             or (
                 run.get('conclusion') not in ('skipped', 'cancelled')

@@ -119,14 +119,17 @@ trusted repositories and container contents.
 
 ## Pull-request automation
 
-The optional `ai-responder.yml` workflow performs Claude-powered pull request reviews.
+The optional `ai-responder.yml` workflow performs Claude-powered pull request reviews. It calls
+the reusable workflow of `plume-works/quill-gha` at a pinned commit; the
+[quill-gha README](https://github.com/plume-works/quill-gha#readme) describes how a repository
+calls it.
 It runs only on pull request events; no comment starts it. Its merge gate stays pending
 while review runs and requires an accepted AI review.
 
 Security gates prevent the responder from checking out or executing untrusted fork
 code and restrict reviews to pull request events from actors with write access. Reviews use the
-catalog of the default branch, so a pull request that changes a review skill is reviewed by the
-merged skill.
+catalog commit that `plume-works/quill-gha` pins, so a change to a review skill reaches reviews
+when Renovate moves that pin and then the pin in `ai-responder.yml`.
 To request another review after new work lands, add the `request-ai-review` label; the
 workflow removes it when the review finishes. While the `block-ai-reviews` label is on, no
 review runs, requested ones included; removing it runs a waiting request.
