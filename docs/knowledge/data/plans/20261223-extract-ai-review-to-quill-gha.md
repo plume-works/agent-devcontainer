@@ -131,7 +131,7 @@ catalog". The run report step runs
 - [x] The action has no step that runs `agentdev-runtime` or `uv sync`.
 - [x] The review job sets `GIT_CONFIG_COUNT`,
   `GIT_CONFIG_KEY_0: safe.directory`, and `GIT_CONFIG_VALUE_0: '*'`.
-- [ ] "Install the pinned catalog" clones `plume-works/agent-devcontainer` at
+- [x] "Install the pinned catalog" clones `plume-works/agent-devcontainer` at
   `AGENTDEV_COMMIT` into `${RUNNER_TEMP}/agentdev-catalog` and runs
   `claude plugin install agentdev@agent-devcontainer --scope user`.
 - [ ] `managed-settings.json` is identical to this repository's
