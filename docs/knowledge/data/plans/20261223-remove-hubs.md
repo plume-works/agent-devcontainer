@@ -104,7 +104,7 @@ in `docs/knowledge/schema/`
   only when a tracker is added or removed.
 - [x] `docs/knowledge/AGENTS.md` files a document with no hub step.
 - [x] The cheatsheet of `docs/knowledge/AGENTS.md` has no command on a hub key.
-- [ ] `SCHEMA.md`, `README.md`, and `schema/fields-every-type-carries.md` name
+- [x] `SCHEMA.md`, `README.md`, and `schema/fields-every-type-carries.md` name
   no hub.
 
 ### Task 5: Drop the hub condition from the Ship review

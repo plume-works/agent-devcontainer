@@ -1,1 +1,0 @@
-../../../.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/docs/knowledge/schema/hubs.md

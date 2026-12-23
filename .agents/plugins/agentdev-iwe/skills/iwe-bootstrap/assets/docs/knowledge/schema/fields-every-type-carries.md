@@ -16,8 +16,8 @@ each schema. `.iwe/schemas/okf.yaml` checks them.
 
 `stage` is the only lifecycle field. The state of a work item — its `stage`,
 `priority`, `completed`, and `rank` — lives only in its own frontmatter, and no
-hub repeats it, so a state change edits one file that only its own pull request
-touches.
+other document repeats it, so a state change edits one file that only its own
+pull request touches.
 
 The workspace diverges from OKF only to cut merge and upkeep cost. No document
 sets the optional `status` of OKF, so a state change edits one field. No
