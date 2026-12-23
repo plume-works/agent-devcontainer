@@ -242,3 +242,6 @@ all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
 
 [The CI review's managed settings are its only rule
 source](adr/0122-ci-review-managed-settings-are-the-only-rule-source.md)
+
+[The graph has no hubs, and a query lists the documents of a
+type](adr/0124-graph-has-no-hubs.md)
