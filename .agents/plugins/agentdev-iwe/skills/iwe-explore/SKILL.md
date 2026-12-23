@@ -81,10 +81,9 @@ When the user wants a record, select the applicable destination:
   the plan handoff below. Plan proposes the ADR. Do not write an ADR from
   explore mode.
 - **A bug or a backlog task:** Give the settled content to
-  `/agentdev-iwe:iwe-capture`. Specify `bug` or `task`. A defect
-  includes reproducible incorrect behavior. `/agentdev-iwe:iwe-capture` controls
-  the document
-  format and the duplicate check.
+  `/agentdev-iwe:iwe-capture`. Specify `bug` or `task`. A defect includes
+  reproducible incorrect behavior. `/agentdev-iwe:iwe-capture` controls the
+  document format and the duplicate check.
 - **A finding that belongs to an active plan:** Use
   `## During implementation` instead. Return the finding to that plan. Do not
   create a separate document beside the plan.

@@ -36,9 +36,8 @@ what the code can't answer. Every future session reads what you write here.
    - _Rules_: recurring instructions they find themselves repeating to agents
      or contributors — these become the Authoring rules section.
 5. **Write.** Fill every `data/product.md` section, deleting the italic
-   instruction lines as sections fill. Write
-   the guides the developer approved. A measurement the scan made that settles
-   nothing yet is a finding
+   instruction lines as sections fill. Write the guides the developer approved.
+   A measurement the scan made that settles nothing yet is a finding
    (`docs/knowledge/schema/findings.md`): write it.
 6. **Complete the onboarding.** Close the finished onboarding task
    `fill-product-doc` as done and move it to the archive, as
@@ -49,8 +48,8 @@ what the code can't answer. Every future session reads what you write here.
    `iwe rename data/backlog/<slug> data/archive/next-release/backlog/<slug>`.
    Delete the example docs — every `*.example.md` under `data/`
    (`iwe delete <key>` per doc). `iwe delete` _flattens_ inline links to plain
-   text: sweep
-   the remaining docs for leftover de-linked example lines and remove them.
+   text: sweep the remaining docs for leftover de-linked example lines and remove
+   them.
 7. **Validate & commit.** `iwe normalize`, then `iwe schema validate` — both
    must pass clean. Commit with a message like
    `setup: product doc filled, first guides drafted, examples removed`.
