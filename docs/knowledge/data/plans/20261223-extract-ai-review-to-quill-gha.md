@@ -289,7 +289,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 - [x] The review job mints the App token from the environment's secrets.
 - [x] After the session adds the `request-ai-review` label to the scratch pull
   request, the review job takes it.
-- [ ] `review / ai-review-present` fails, naming no accepted review.
+- [x] `review / ai-review-present` fails, naming no accepted review.
 
 ### Task 17: Accept the prefixed responder check in request-review
 
