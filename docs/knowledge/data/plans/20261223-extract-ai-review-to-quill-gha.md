@@ -220,7 +220,7 @@ clones `plume-works/agent-devcontainer` at the `AGENTDEV_COMMIT` of
 `renovate.json` extends `config:recommended` and adds a regex manager for
 `# renovate:` comments in `.github/**/*.yml`.
 
-- [ ] `bunx --package renovate renovate-config-validator renovate.json` passes.
+- [x] `bunx --package renovate renovate-config-validator renovate.json` passes.
 
 ### Task 10: Add the self-review caller
 
