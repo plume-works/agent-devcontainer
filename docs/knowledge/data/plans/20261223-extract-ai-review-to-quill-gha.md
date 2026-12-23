@@ -325,7 +325,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 - [x] `ci.yml` names neither `ai-review-status` nor
   `bun test ./.github/actions/ai-review-status`.
 - [x] `.prettierrc.yml` names no `run-claude-responder` file.
-- [ ] `.github/renovate.json` has a package rule that matches the `git-refs`
+- [x] `.github/renovate.json` has a package rule that matches the `git-refs`
   datasource and sets `minimumReleaseAge: null`.
 - [ ] `uv run pytest scripts/tests` passes.
 
