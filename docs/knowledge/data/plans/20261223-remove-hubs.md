@@ -81,7 +81,7 @@ Modify: `.iwe/config.toml`, `data/index.md` of the scaffold,
 `docs/knowledge/data/glossary.md`,
 `docs/knowledge/data/plans/20261122-switch-agentdev-review-to-quill.md`
 
-- [ ] `iwe delete` removed the nine hubs.
+- [x] `iwe delete` removed the nine hubs.
 - [x] `data/index.md` lists only the product document and the glossary, with no
   empty section and no leftover text of a removed link.
 - [ ] The glossary has no **Hub** entry.
