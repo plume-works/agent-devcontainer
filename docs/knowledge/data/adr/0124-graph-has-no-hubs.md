@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 supersedes:
 - adr/0009-graph-layout-avoids-merge-conflicts
 ---

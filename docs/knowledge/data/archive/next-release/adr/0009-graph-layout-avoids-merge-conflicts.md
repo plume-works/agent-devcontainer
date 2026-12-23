@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: superseded
 ---
 
 # The graph layout keeps parallel pull requests free of merge conflicts

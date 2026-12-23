@@ -1,6 +1,8 @@
 ---
 type: plan
+stage: done
 created: 2026-12-23
+completed: 2026-12-23
 release: internal
 description: Remove the nine hub documents, their schema, the hub-order check, and every instruction that maintains them, from this repository's graph and from the agentdev-iwe catalog.
 sources:
@@ -212,7 +214,7 @@ in `docs/knowledge/schema/`
 ## ADRs
 
 [The graph has no hubs, and a query lists the documents of a
-type](../adr/0124-graph-has-no-hubs.md)
+type](../../../adr/0124-graph-has-no-hubs.md)
 
 ## Verification
 
@@ -250,7 +252,7 @@ type](../adr/0124-graph-has-no-hubs.md)
 
 - The graphs of other repositories. Each one removes its own hubs when it takes
   the new catalog, as [Migrate a repository that consumed the earlier IWE
-  scaffold](../backlog/migrate-earlier-iwe-scaffold.md) describes.
+  scaffold](../../../backlog/migrate-earlier-iwe-scaffold.md) describes.
 - Archived documents, release pages, and findings that mention hubs.
 - Any replacement for the hubs: no generated list and no new command.
 
