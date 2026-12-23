@@ -259,7 +259,7 @@ to 11.
   allowed.
 - [x] Actions workflow permissions are `read`, and Actions cannot approve pull
   requests.
-- [ ] A `main` ruleset matches this repository's, with the required checks
+- [x] A `main` ruleset matches this repository's, with the required checks
   `CI finished` and `review / ai-review-present`.
 - [ ] The `plume-works-review` environment exists.
 
