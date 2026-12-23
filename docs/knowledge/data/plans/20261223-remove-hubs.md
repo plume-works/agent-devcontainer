@@ -155,7 +155,7 @@ in `docs/knowledge/schema/`
 
 - [x] The task tells a consumer to remove its hubs, their binding, and the
   `hub-order` hook, in place of adding the findings and guides hubs.
-- [ ] The task says to compare each hub section with the frontmatter of its
+- [x] The task says to compare each hub section with the frontmatter of its
   members first, and to record an order that is deliberate as `rank`.
 - [ ] The task covers a consumer that has the current layout with hubs, not only
   the earlier scaffold.

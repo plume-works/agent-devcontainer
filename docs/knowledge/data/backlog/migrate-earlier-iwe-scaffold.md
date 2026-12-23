@@ -35,4 +35,9 @@ The work: give that consumer a migration path —
   that took it, and drop `released`;
 - replace each release-page link with its text, and delete `data/log.md`.
 
+Before a hub is removed, its sections are compared with the `stage` and
+`priority` of each member, and a mismatch is settled in the frontmatter. The
+order of a list that is deliberate, and not the order of filing, is recorded as
+`rank`.
+
 The plan decides the form of the migration.
