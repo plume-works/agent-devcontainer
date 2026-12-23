@@ -137,7 +137,7 @@ in `docs/knowledge/schema/`
 - [x] Plan, Capture, Explore, Setup, and Implement file a document with no link
   step.
 - [x] Ship and its cancel operation archive a document with no link removal.
-- [ ] The release cut reads `data/releases/` and writes no link to the page.
+- [x] The release cut reads `data/releases/` and writes no link to the page.
 - [ ] The promotion of a someday idea in `iwe-capture` is a rename and a
   frontmatter change, with no link edit.
 
