@@ -301,7 +301,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 - [x] `test_prefixed_responder_check_counts_as_request` passes.
 - [x] `test_prefixed_responder_check_before_metadata_edit_still_requests`
   passes.
-- [ ] `uv run pytest .agents/plugins/agentdev/tests/test_request_review.py`
+- [x] `uv run pytest .agents/plugins/agentdev/tests/test_request_review.py`
   passes.
 
 ### Task 18: Call plume-works/quill-gha from this repository
