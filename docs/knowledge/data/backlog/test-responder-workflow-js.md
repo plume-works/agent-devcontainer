@@ -5,7 +5,7 @@ stage: pending
 priority: medium
 description: Give the responder workflow's inline github-script logic executable regression coverage, which no test harness in this repository currently reaches.
 sources:
-- resource: .github/workflows/ai-responder.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
 - resource: .agents/plugins/agentdev/tests/
 - resource: https://github.com/plume-works/agent-devcontainer/pull/163
 rank: 1500
@@ -13,12 +13,12 @@ rank: 1500
 
 # Test the responder workflow's inline JavaScript
 
-`.github/workflows/ai-responder.yml` carries decision logic in
-`actions/github-script` blocks: which events want a review, the
-`[ci:skip-ai-review]` and `[ci:review-effort=…]` body markers, the effort tier's
-comment-over-marker precedence, the prompt the responder receives, and the
-bridge's review-versus-task classification. None of it is reachable by a test
-today.
+[`.github/workflows/ai-review.yml`](https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml)
+in `plume-works/quill-gha` carries decision logic in `actions/github-script`
+blocks: which events want a review, the `[ci:skip-ai-review]` and
+`[ci:review-effort=…]` body markers, the effort tier's comment-over-marker
+precedence, the prompt the responder receives, and the bridge's
+review-versus-task classification. None of it is reachable by a test today.
 
 Both pytest suites in `testpaths` test *scripts* — Python and bash under
 `.agents/plugins/agentdev/`. No harness in this repository loads a workflow

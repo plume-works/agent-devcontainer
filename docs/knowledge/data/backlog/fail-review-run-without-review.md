@@ -5,8 +5,8 @@ stage: pending
 priority: medium
 description: Fail a Claude PR review responder run that published no review of its own, by tying the published review to the run through an identity rather than a time window.
 sources:
-- resource: .github/actions/run-claude-responder/action.yml
-- resource: .github/workflows/ai-responder.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/actions/run-claude-responder/action.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
 - resource: https://github.com/plume-works/agent-devcontainer/issues/198
 rank: 1400
 ---
@@ -49,7 +49,7 @@ concurrent run's review cannot satisfy that check.
 
 ## Key references
 
-- `.github/workflows/ai-responder.yml#concurrency` — `concurrency`, the
-  per-comment and per-PR groups, with `cancel-in-progress`
-- `.github/workflows/ai-responder.yml#jobs.ai-review-present` —
-  `ai-review-present`, the gate that accepts an earlier review
+- [`.github/workflows/ai-review.yml`](https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml)
+  › `concurrency`, the per-comment and per-PR groups, with `cancel-in-progress`
+- [`.github/workflows/ai-review.yml`](https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml)
+  › `ai-review-present`, the gate that accepts an earlier review

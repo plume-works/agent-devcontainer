@@ -338,7 +338,7 @@ the three secrets by name. The `<sha>` is a commit that holds the change of Task
 
 - [x] `README.md#pull-request-automation` says that `ai-responder.yml` calls
   `plume-works/quill-gha` and links its README.
-- [ ] The three backlog tasks name the files in `plume-works/quill-gha` by URL
+- [x] The three backlog tasks name the files in `plume-works/quill-gha` by URL
   where they named the moved files.
 
 ### Task 20: Require the prefixed review check
