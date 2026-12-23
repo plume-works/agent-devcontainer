@@ -83,24 +83,11 @@ def test_published_hook_accepts_a_tick_with_evidence(consumer: Path, plugin_root
 
 
 BUG = '---\ntype: bug\nstage: done\n---\n\n# Bug: example\n\n## Symptom\n\nIt breaks.\n'
-HUB_CONFIG = '[workspace]\npath = "docs/knowledge"\n\n[schemas.hub]\nmatch = ["data/plans"]\n'
-HUB = '---\ntype: hub\n---\n\n# Plans\n\n'
 GRAPH_HOOKS = {
     'ship-records': (
         {'docs/knowledge/data/archive/1.0.0/bugs/example.md': BUG},
         {'docs/knowledge/data/archive/1.0.0/bugs/example.md': f'{BUG}\n## Fix\n\nFixed.\n'},
         'docs/knowledge/data/archive/1.0.0/bugs/example.md:1 ',
-    ),
-    'hub-order': (
-        {
-            '.iwe/config.toml': HUB_CONFIG,
-            'docs/knowledge/data/plans.md': f'{HUB}[B](plans/b.md)\n\n[A](plans/a.md)\n',
-        },
-        {
-            '.iwe/config.toml': HUB_CONFIG,
-            'docs/knowledge/data/plans.md': f'{HUB}[A](plans/a.md)\n\n[B](plans/b.md)\n',
-        },
-        'data/plans: plans/a.md is out of order',
     ),
     'banned-frontmatter-keys': (
         {'docs/knowledge/data/note.md': '---\ntype: note\nstatus: x\n---\n# Note\n'},

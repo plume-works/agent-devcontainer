@@ -47,7 +47,7 @@ graph without hubs.
 `.agents/plugins/agentdev-iwe/README.md`,
 `.agents/plugins/agentdev-iwe/tests/test_published_hook.py`
 
-- [ ] The script and its test file are gone, and no hook, workflow step, README
+- [x] The script and its test file are gone, and no hook, workflow step, README
   passage, or test fixture names `hub-order`.
 - [ ] `test_published_hook.py` passes with the `hub-order` entry, `HUB_CONFIG`,
   and `HUB` removed.

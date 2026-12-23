@@ -75,7 +75,6 @@ repos:
     hooks:
       - id: completion-evidence
       - id: ship-records
-      - id: hub-order
       - id: banned-frontmatter-keys
       - id: check-anchors
       - id: shared-ranks
@@ -84,9 +83,6 @@ repos:
 - `ship-records` checks the Ship review of a plan, the `## Fix` section of a
   done bug, the links of a release page, and that each work item and ADR is
   inside or outside `docs/knowledge/data/archive/` as its stage needs.
-- `hub-order` checks that each hub that `[schemas.hub]` binds in
-  `.iwe/config.toml` lists its members sorted by key, and that the binding names
-  every `type: hub` document.
 - `banned-frontmatter-keys` checks that no document under
   `docs/knowledge/data/` sets `status`, `generated`, or `verified`.
 - `check-anchors` checks that no document under `docs/knowledge/data/` records
@@ -117,7 +113,6 @@ in CI, run each hook over every file:
 
 ```sh
 pre-commit run ship-records --all-files
-pre-commit run hub-order --all-files
 pre-commit run banned-frontmatter-keys --all-files
 pre-commit run check-anchors --all-files
 pre-commit run shared-ranks --all-files

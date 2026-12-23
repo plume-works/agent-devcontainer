@@ -176,15 +176,6 @@ repos:
         files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/)?docs/knowledge/data/.*\.md$'
         pass_filenames: true
 
-      # A hub lists its members sorted by key, so parallel pull requests insert at different lines.
-      - id: hub-order
-        name: hub-order
-        entry: mise -E dev exec --locked -- .agents/plugins/agentdev-iwe/bin/hub-order
-        language: system
-        # `.iwe` is a link to the scaffold's copy, so git names the config by its scaffold path.
-        files: '^(\.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/\.iwe/config\.toml|docs/knowledge/data/[^/]+\.md)$'
-        pass_filenames: false
-
       # Equal ranks are valid and break by key; the warning only surfaces them.
       - id: shared-ranks
         name: shared-ranks

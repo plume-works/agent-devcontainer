@@ -14,14 +14,6 @@
   language: script
   files: '^docs/knowledge/data/(adr|archive|backlog|bugs|plans|releases)/.*\.md$'
 
-- id: hub-order
-  name: hub-order
-  description: Every hub of the knowledge graph lists its members sorted by key.
-  entry: .agents/plugins/agentdev-iwe/bin/hub-order
-  language: script
-  files: '^(\.iwe/config\.toml|docs/knowledge/data/[^/]+\.md)$'
-  pass_filenames: false
-
 - id: banned-frontmatter-keys
   name: banned-frontmatter-keys
   description: No knowledge graph document sets `status`, `generated`, or `verified`.
