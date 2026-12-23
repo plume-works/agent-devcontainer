@@ -269,7 +269,7 @@ to 11.
 
 - [ ] The `plume-works-review` environment holds `CLAUDE_CODE_OAUTH_TOKEN`,
   `QUILL_APP_CLIENT_ID`, and `QUILL_APP_PRIVATE_KEY`.
-- [ ] The Quill App is installed on `plume-works/quill-gha`.
+- [x] The Quill App is installed on `plume-works/quill-gha`.
 
 ### Task 15: Confirm Renovate covers plume-works/quill-gha
 
