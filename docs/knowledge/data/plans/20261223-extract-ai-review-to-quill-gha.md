@@ -298,7 +298,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 `.agents/plugins/agentdev/skills/pr-request-ai-review/agent-code/request-review`,
 `.agents/plugins/agentdev/tests/test_request_review.py`
 
-- [ ] `test_prefixed_responder_check_counts_as_request` passes.
+- [x] `test_prefixed_responder_check_counts_as_request` passes.
 - [ ] `test_prefixed_responder_check_before_metadata_edit_still_requests`
   passes.
 - [ ] `uv run pytest .agents/plugins/agentdev/tests/test_request_review.py`
