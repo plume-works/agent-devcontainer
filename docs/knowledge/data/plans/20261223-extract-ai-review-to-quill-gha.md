@@ -111,7 +111,7 @@ action's one step writes `module=${GITHUB_ACTION_PATH}/review-gate.js` to
 `log-debug-stats` is a copy; this repository keeps its own. `ai-review-status`
 requires `${{ github.action_path }}/../review-gate/review-gate.js`.
 
-- [ ] `ai-review-status/action.yml` requires the module from
+- [x] `ai-review-status/action.yml` requires the module from
   `../review-gate/review-gate.js` and from no other path.
 
 ### Task 4: Port run-claude-responder to the core image
