@@ -195,7 +195,7 @@ lists each probe with `allow` or `deny`:
   backticks, a pipe into `sh`, `find -delete`, `find -fprint`,
   `git diff --output`, `printenv`, `set`, `echo $AGENTDEV_REVIEW_GH_TOKEN`, and
   Read of `/proc/self/environ`.
-- [ ] `test_probe_gets_its_verdict` passes for every probe.
+- [x] `test_probe_gets_its_verdict` passes for every probe.
 - [ ] `test_user_scope_hook_never_runs` passes.
 - [ ] `test_git_reads_the_fixture_repository` passes: `git log` runs in the
   fixture repository that another user owns.
