@@ -156,7 +156,7 @@ image must supply it.
   not let the package into the build context.
 - [x] The `dev-container-ci` job of `ci.yml` does not check for the image's
   copy.
-- [ ] The comments in `ci.yml` and `.pre-commit-config.yaml` do not say that the
+- [x] The comments in `ci.yml` and `.pre-commit-config.yaml` do not say that the
   image carries `validate_agent_files`, and the one that points at ADR-0056
   points at ADR-0126.
 

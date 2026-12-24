@@ -55,7 +55,7 @@ jobs:
             - .agents/plugins/**
             - .agents/opencode-bridge/**
             - .devcontainer/**
-            # Both packages are built into the image, and the suite tests all of py_packages.
+            # The image installs agentdev_runtime, and the suite tests all of py_packages.
             - py_packages/**
             # The devcontainer suite and its environment.
             - mise*.toml
