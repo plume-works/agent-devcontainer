@@ -78,12 +78,12 @@ def main() -> int:
         refresh_mise_digests()
     # Every hook runs its tool through `mise exec`, which reads only trusted config: ADR-0114.
     os.environ['MISE_TRUSTED_CONFIG_PATHS'] = root
-    # The image carries the old iwe; the bumped one migrates .iwe/ and runs the hooks' `iwe`.
+    # The job installed the old iwe; the bumped one migrates .iwe/ and runs the hooks' `iwe`.
     locked: tuple[str, ...] = ()
     if TOOLCHAIN in changed:
         locked = ('mise', 'exec', '--locked', '--')
         run(*locked, 'iwe', 'normalize')
-    # pre-commit through uv, not the image's copy: see ADR-0050.
+    # pre-commit through uv, not the toolchain's copy: see ADR-0050.
     # Post-upgrade runs on the base branch; the guard is for commits.
     skip = os.environ.get('SKIP')
     os.environ['SKIP'] = f'{skip},no-commit-to-branch' if skip else 'no-commit-to-branch'

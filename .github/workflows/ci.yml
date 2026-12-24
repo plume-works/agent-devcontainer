@@ -266,7 +266,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
 
-  # Every hook on every file with the tools the rebuilt image provisions, so a bump that
+  # Every hook on every file in the rebuilt image with the checkout's tools, so a bump that
   # breaks a hook fails before promotion. See ADR-0064.
   candidate-pre-commit:
     name: pre-commit on the candidate image

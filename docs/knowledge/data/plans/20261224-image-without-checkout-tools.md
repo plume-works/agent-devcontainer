@@ -106,7 +106,7 @@ image has them, so the nested engine keeps its limits throughout.
 - [x] The jobs `renovate` of `renovate.yml` and `validate` of
   `validate-renovate-config.yml` run `scripts/install-toolchain /usr/local/bin`
   after the checkout and before the first step that uses `bunx`.
-- [ ] The comments in these workflows and in `scripts/renovate-post-upgrade.py`
+- [x] The comments in these workflows and in `scripts/renovate-post-upgrade.py`
   that say the image supplies the tools say that the checkout does.
 
 ### Task 4: The pinned base image carries the SSH client

@@ -59,8 +59,8 @@ jobs:
     permissions:
       actions: read
       contents: read
-    # The same digest as devcontainer-compose-pins.yml, so the hooks run the tools the
-    # image installs.
+    # The same digest as devcontainer-compose-pins.yml, so the hooks run in the Dev
+    # Container's image, with the tools the checkout declares.
     container:
       image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:f4132c405f6b53da93ff79fd20777e6d0224e5be2fc06b6ed361c37fd172b8dc
     timeout-minutes: 30
