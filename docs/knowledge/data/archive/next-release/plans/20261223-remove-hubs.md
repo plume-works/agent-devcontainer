@@ -214,7 +214,7 @@ in `docs/knowledge/schema/`
 ## ADRs
 
 [The graph has no hubs, and a query lists the documents of a
-type](../../../adr/0124-graph-has-no-hubs.md)
+type](../../../adr/0125-graph-has-no-hubs.md)
 
 ## Verification
 
@@ -277,7 +277,7 @@ type](../../../adr/0124-graph-has-no-hubs.md)
 - [x] Verify found no CRITICAL problem — correct: Ready to ship, zero CRITICAL,
   at commit `c313cf03fce6c3ddd543800e276be8365f8b5786`
 - [x] Every ADR that the plan proposed is `stage: accepted` — correct:
-  `data/adr/0124-graph-has-no-hubs`
+  `data/adr/0125-graph-has-no-hubs`
 - [x] Every ADR that the plan superseded is `stage: superseded` and in the
   archive — correct:
   `data/archive/next-release/adr/0009-graph-layout-avoids-merge-conflicts`

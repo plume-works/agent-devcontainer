@@ -1,7 +1,7 @@
 ---
 type: bug
 description: The macOS bootstrap is excluded from shellcheck on the grounds that it is checked with zsh -n, but no hook, workflow, or test runs zsh -n on it.
-stage: pending
+stage: cancelled
 severity: low
 sources:
 - resource: .pre-commit-config.yaml
@@ -36,3 +36,7 @@ the comment "the macOS bootstrap is checked with `zsh -n`", and
 `.github/workflows/validate-agent-files.yml#jobs.macos-bootstrap` runs the
 script on a macOS runner, which is a functional check, not the syntax gate the
 comment names.
+
+## Resolution
+
+Not fixed: the macOS bootstrap is removed, so no script needs the check.

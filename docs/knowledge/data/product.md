@@ -73,8 +73,8 @@ come first.
   - `docker/devcontainer/` — the image build: its Dockerfile and the systemd
     units under `systemd/`.
   - `mise.toml`, `mise.dev.toml` and their lockfiles — the checksum-pinned
-    release tools that `scripts/install-toolchain` installs in the image, on a
-    cloud session's host, and on macOS.
+    release tools that `scripts/install-toolchain` installs in the image and on
+    a cloud session's host.
   - `.devcontainer/` — the devcontainer descriptor this repository develops in.
   - `py_packages/agentdev_runtime/` — the `agentdev-runtime` CLI the image
     installs as a uv tool: the root bootstrap, the health probes, and the

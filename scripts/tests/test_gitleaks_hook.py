@@ -81,7 +81,7 @@ class History:
 
 
 @pytest.fixture
-def history(monkeypatch: pytest.MonkeyPatch) -> Iterator[History]:
+def history(monkeypatch: pytest.MonkeyPatch, pinned_hook_tools: None) -> Iterator[History]:
     """Create base, a commit adding a secret, and head, which removes it again."""
     for name in ('GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE'):
         monkeypatch.delenv(name, raising=False)

@@ -46,47 +46,6 @@ attach phase registers the OpenCode bridge of the checkout in
 `~/.config/opencode/opencode.json`; the bridge loads every plugin that the
 marketplace publishes.
 
-## Native macOS
-
-To run the catalog on a Mac without the devcontainer, install
-[Homebrew](https://brew.sh) and then run the bootstrap with macOS's own zsh:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/plume-works/agent-devcontainer/main/.agents/plugins/agentdev/bin/macos-bootstrap.zsh | zsh
-```
-
-Once the plugin is enabled, the same script is on `PATH` as
-`macos-bootstrap.zsh`, so re-running it is a plain command. Every step is safe
-to repeat. It changes the host in these ways:
-
-- **Homebrew packages** — `mise` and the `claude-code` cask, at whatever
-  version Homebrew ships.
-- **`~/.local/bin`** — `uv`, `bun`, `jq`, `gh`, `shellcheck`, `pre-commit`,
-  `iwe`, and `iwes`, at the versions and checksums the repository's `mise.toml`
-  and `mise.lock` record, the same ones the devcontainer image installs. The
-  bootstrap downloads both files and the repository's `scripts/install-toolchain`
-  from GitHub. mise keeps the tools under `~/.local/share/agentdev/mise`, apart
-  from your own mise installs, so your `mise prune` never removes them.
-- **Python** — `uv python install --default` puts the Python version the catalog
-  is tested on in `~/.local/bin` as `python3`.
-- **`~/.zprofile`** — one block between `# >>> agentdev macos-bootstrap >>>`
-  markers that loads `brew shellenv` and puts `~/.local/bin` first on `PATH`.
-  A re-run rewrites that block and leaves the rest of the file alone.
-- **`~/.config/fish/conf.d/agentdev.fish`** — when fish is installed or is your
-  login shell, the same kind of block for fish: `brew shellenv fish`, then
-  `fish_add_path` for `~/.local/bin`.
-- **Plugins** — registers this marketplace in Claude Code at user scope and
-  installs `agentdev`; Claude Code is the only agent it configures. Pass
-  `--skip-plugins` (`curl ... | zsh -s -- --skip-plugins`) to leave Claude
-  Code's plugins untouched.
-
-It ends by checking every tool and the `python3` from a fresh zsh login shell,
-and `python3` again from your `$SHELL` when that is not zsh, and exits nonzero
-naming whatever failed. A shell configuration that later puts another `python3`
-first, such as a `config.fish` that re-runs `brew shellenv`, fails that check. Open a new terminal afterwards to pick up
-the `PATH` change. Docker-backed skills such as `devcontainer-sandbox` are
-not set up.
-
 ## Using it
 
 Skills are namespaced by the plugin name — `/agentdev:pr-open`,
