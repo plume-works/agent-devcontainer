@@ -196,7 +196,7 @@ plume-works/images#277.
 
 - [x] `README.md` and `product.md` say that the checkout installs its tools and
   that `agentdev-runtime` is the one program of this repository in the image.
-- [ ] Each comment or description in these files that points at ADR-0111 points
+- [x] Each comment or description in these files that points at ADR-0111 points
   at ADR-0126.
 
 ### Task 11: Renovate works in the published image

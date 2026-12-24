@@ -10,9 +10,9 @@ import subprocess
 import sys
 import urllib.request
 
-# Declares the iwe that the hooks and .iwe/ migrations run: see ADR-0111.
+# Declares the iwe that the hooks and .iwe/ migrations run: see ADR-0126.
 TOOLCHAIN = 'mise.toml'
-# Pins the mise release, and its digests, for hosts without mise: see ADR-0111.
+# Pins the mise release, and its digests, for hosts without mise: see ADR-0126.
 INSTALLER = 'scripts/install-toolchain'
 MISE_RELEASES = 'https://github.com/jdx/mise/releases/download'
 
