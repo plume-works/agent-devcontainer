@@ -183,7 +183,7 @@ that the review action runs and the settings table that lists
 
 ## Verification
 
-``` bash
+```bash
 uv run pytest py_packages/agentdev_runtime scripts/tests/test_agentdev_devcontainer_lifecycle.py
 uv run validate_agent_files --recommend . --require-marketplace claude
 rg -n "AGENTDEV_CATALOG_DIR|AGENTDEV_PLUGIN_VERSION|UV_FIND_LINKS|staged|stages (the|an) |image's user scope" \

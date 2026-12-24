@@ -113,7 +113,7 @@ last](../adr/0094-code-then-git-history-then-documents.md)
 
 ## Verification
 
-``` bash
+```bash
 uv run validate_agent_files --recommend . --require-marketplace claude
 rg -n 'source of truth for project state' AGENTS.md
 ```

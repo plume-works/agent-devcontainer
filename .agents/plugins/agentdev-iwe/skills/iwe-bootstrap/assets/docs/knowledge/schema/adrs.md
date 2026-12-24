@@ -31,7 +31,7 @@ These decisions qualify:
 - a constraint that the code does not show;
 - an alternative that was rejected for a reason that is not obvious.
 
-``` yaml
+```yaml
 ---
 type: adr # required
 stage: proposed # required: see the table

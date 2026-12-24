@@ -6,7 +6,7 @@ one topic: work that needs two unrelated verification stories is two plans.
 
 - Path: `data/plans/YYYYMMDD-<slug>.md`. The date is the day of creation.
 
-``` yaml
+```yaml
 ---
 type: plan # required
 stage: done # done | cancelled — absent while the plan is active
@@ -73,7 +73,7 @@ exceptions: `## Acceptance` and `## Verification` are always there.
 - `## Ship review` — the checklist that `iwe-ship-reviewer` appends after the
   plan ships.
 
-``` markdown
+```markdown
 ### Scenario: A done bug without a fix fails the check
 
 - **WHEN** a bug at `stage: done` has no `## Fix` section

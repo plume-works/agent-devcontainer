@@ -6,7 +6,7 @@ specific to this project, each with one name. It is a tracker at
 
 ## Structure
 
-``` md
+```md
 # Glossary
 
 {One or two sentences: what the project is and why it exists.}

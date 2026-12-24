@@ -4,7 +4,7 @@ An active plan, a pending or planned bug, and a pending backlog task can have a
 `rank`. The `rank` is a positive integer. It gives the place of the item in one
 build order that the three types share. A lower `rank` comes first.
 
-``` yaml
+```yaml
 rank: 300 # optional; positive integer
 ```
 

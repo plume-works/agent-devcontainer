@@ -231,7 +231,7 @@ type](../../../adr/0125-graph-has-no-hubs.md)
 - This search finds only the earlier Ship review structures in
   `iwe-ship-reviewer.agent.md`:
 
-  ``` bash
+  ```bash
   A=.agents/plugins/agentdev-iwe
   K=docs/knowledge
   grep -niE 'hub-order|\bhubs?\b' .iwe/config.toml \
