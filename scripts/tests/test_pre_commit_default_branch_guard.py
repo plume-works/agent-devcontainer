@@ -49,7 +49,7 @@ def guard_only_config() -> dict[str, object]:
 
 
 @pytest.fixture
-def repo() -> Iterator[Path]:
+def repo(pinned_hook_tools: None) -> Iterator[Path]:
     """Create a Git repository with only the guard hook installed."""
     TMP_ROOT.mkdir(exist_ok=True)
     root = TMP_ROOT / f'pre-commit-guard-{uuid4().hex}'

@@ -12,12 +12,18 @@ image but skips every acceptance test fails: it accepted nothing.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 import os
+from pathlib import Path
+import shutil
 import subprocess
+from uuid import uuid4
 
 from acceptance_label import ACCEPTANCE_LABEL
 import pytest
+from scratch import TMP_ROOT
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 ACCEPTANCE_MODULE = 'test_agent_runtime_acceptance.py'
 IMAGE_VARIABLE = 'AGENTDEV_RUNTIME_TEST_IMAGE'
 # Removal order: containers hold volumes and networks.
@@ -31,6 +37,32 @@ ROOT_MARKER = 'requires_root'
 LAUNCHER_VARIABLE = 'AGENTDEV_ROOT_TEST_LAUNCHER'
 
 _outcomes = {'ran': 0, 'skipped': 0}
+
+
+@pytest.fixture
+def pinned_hook_tools(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Put links to the pinned uv and gitleaks on PATH ahead of their mise shims."""
+    # A shim takes its version from the working directory, and a scratch repository has none.
+    # Links, because `mise exec` drops mise's own install directories from PATH.
+    directory = TMP_ROOT / f'hook-tools-{uuid4().hex}'
+    directory.mkdir(parents=True)
+    try:
+        for tool in ('uv', 'gitleaks'):
+            found = shutil.which(tool)
+            if found is None or Path(found).resolve().name != 'mise':
+                continue
+            located = subprocess.run(
+                ['mise', '-E', 'dev', 'which', tool],
+                cwd=REPO_ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            (directory / tool).symlink_to(located.stdout.strip())
+        monkeypatch.setenv('PATH', f'{directory}{os.pathsep}{os.environ["PATH"]}')
+        yield
+    finally:
+        shutil.rmtree(directory)
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
