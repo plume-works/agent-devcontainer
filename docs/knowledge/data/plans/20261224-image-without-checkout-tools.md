@@ -33,11 +33,13 @@ The checkout installs its tools with the script that a cloud session already
 uses, `scripts/install-toolchain`. `agentdev-runtime project sync` runs it
 before `uv sync` and links the binaries into `~/.local/bin`. The create phase,
 the attach phase, and a manual `project sync` all go through that function, so a
-changed `mise.toml` takes effect at the next attach. mise keeps its installs
-under the home, which is a volume. `~/.local/bin` comes first on the image's
-`PATH`, so the checkout's version of a tool wins over the base image's. The base
-image's own `mise install` lifecycle commands do not run here: they are in its
-`devcontainer.metadata` label, which the label of this image replaces.
+changed `mise.toml` takes effect at the next attach. A repeated install leaves a
+link that is already right alone, because an attach can run while agents use the
+tools. mise keeps its installs under the home, which is a volume. `~/.local/bin`
+comes first on the image's `PATH`, so the checkout's version of a tool wins over
+the base image's. The base image's own `mise install` lifecycle commands do not
+run here: they are in its `devcontainer.metadata` label, which the label of this
+image replaces.
 
 A CI job that runs in the image runs the same script in a step of its own, into
 `/usr/local/bin`, because the job runs as root and GitHub changes its `HOME`.
@@ -63,14 +65,19 @@ image has them, so the nested engine keeps its limits throughout.
 
 **Files:** Modify: `py_packages/agentdev_runtime/agentdev_runtime/project.py`,
 `py_packages/agentdev_runtime/tests/test_project_sync.py`,
-`py_packages/agentdev_runtime/README.md`
+`py_packages/agentdev_runtime/README.md`, `scripts/install-toolchain`,
+`scripts/tests/test_install_toolchain.py`
 
 - [ ] `project.sync` runs the checkout's `scripts/install-toolchain` with
   `MISE_ENV=dev` and the directory `.local/bin` of the home, before `uv sync`.
-- [ ] In a checkout without that script, `project.sync` skips the install with a
-  message and runs `uv sync`.
-- [ ] When the script fails, `project.sync` names the failed toolchain install
-  on stderr, returns its exit status, and does not run `uv sync`.
+- [ ] When the script exits with a status other than 0, `project.sync` raises a
+  `ProjectError` that names the toolchain install, and does not run `uv sync`.
+- [ ] When the checkout has no `scripts/install-toolchain`, `project.sync`
+  raises the same error and does not run `uv sync`.
+- [ ] `agentdev-runtime project sync` prints a `ProjectError` on stderr and
+  exits 1, as the lifecycle commands already do.
+- [ ] `scripts/install-toolchain` does not touch a link that already points at
+  the installed binary.
 - [ ] `py_packages/agentdev_runtime/README.md` says that `project sync` installs
   the checkout's tools.
 
@@ -106,8 +113,9 @@ image has them, so the nested engine keeps its limits throughout.
 **Closed by:** the Renovate pull request that moves the
 `ghcr.io/plume-works/devcontainer-base` digest in
 `docker/devcontainer/agentdev-devcontainer.Dockerfile` to a build that has
-plume-works/images#240. Task 7 stops installing `openssh-client`, so the pinned
-base image must supply it.
+plume-works/images#240. The image has no uv and no Bun after Task 5 only when
+the base image has none. Task 7 stops installing `openssh-client`, so the base
+image must supply it.
 
 - [ ] `docker run --rm --entrypoint sh <pinned base image> -c 'command -v ssh ssh-keygen'`
   prints both paths.
@@ -115,14 +123,16 @@ base image must supply it.
 ### Task 5: Build the image without the mise tools
 
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
-`.dockerignore`, `.github/workflows/ci.yml`, `mise.dev.toml`,
-`scripts/tests/test_agentdev_devcontainer_image.py`
+`.dockerignore`, `.github/workflows/ci.yml`, `.github/renovate.json`,
+`mise.dev.toml`, `scripts/tests/test_agentdev_devcontainer_image.py`
 
 - [ ] The Dockerfile has no `install-toolchain` step and no
   `MISE_SHARED_INSTALL_DIRS`, and `.dockerignore` lets no `mise*` file and no
   `scripts/install-toolchain` into the build context.
 - [ ] The `agentdev-runtime` install step mounts uv from a build stage on
   `ghcr.io/astral-sh/uv`, pinned by tag and digest, at a path outside `PATH`.
+- [ ] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
+  so one pull request moves every uv pin.
 - [ ] `/home/dev/.local/bin` is the first entry of the image's `PATH`.
 - [ ] The direct-consumer fixture gets this repository's `mise.toml`,
   `mise.lock`, `mise.dev.toml`, `mise.dev.lock`, and `scripts/install-toolchain`
@@ -186,23 +196,14 @@ plume-works/images#277.
 - [ ] Each comment or description in these files that points at ADR-0111 points
   at ADR-0126.
 
-### Task 11: The pull request jobs work in the published image
+### Task 11: Renovate works in the published image
 
-**Closed by:** the first pull request that moves the `agentdev-devcontainer`
-digest to an image built from Task 9.
+**Closed by:** the first `Renovate` run on `main` that updates a branch after
+the `agentdev-devcontainer` digest moves to an image built from Task 9.
 
-- [ ] The `pre-commit` job of `primary-checks.yml` runs its hooks in the new
-  image.
-- [ ] The `validate` job of `validate-renovate-config.yml` validates the
-  configuration in the new image.
-
-### Task 12: Renovate works in the published image
-
-**Closed by:** the first `Renovate` run on `main` after the digest pull request
-of Task 11 merges.
-
-- [ ] The log of the run has `Repository finished`. The status of the run is not
-  the check while [the Bun version
+- [ ] The log of that run shows `scripts/renovate-post-upgrade.py` finishing
+  without an error, because only that script uses uv and iwe. The status of the
+  run is not the check while [the Bun version
   bug](../bugs/renovate-run-fails-on-bun-node-version.md) is open.
 
 ## Acceptance
@@ -218,22 +219,22 @@ of Task 11 merges.
 
 ### Scenario: A failed tool install stops the sync
 
-- **WHEN** `scripts/install-toolchain` exits with a status other than 0
-- **THEN** the sync names the toolchain install on stderr, returns that status,
-  and does not run `uv sync`
+- **WHEN** `scripts/install-toolchain` fails, or the checkout has no such script
+- **THEN** `agentdev-runtime project sync` names the toolchain install on
+  stderr, exits 1, and does not run `uv sync`
 - **Test:**
   `py_packages/agentdev_runtime/tests/test_project_sync.py@test_a_failed_toolchain_install_stops_the_sync`
 
-### Scenario: A checkout without the script still syncs
+### Scenario: A repeated install leaves the links alone
 
-- **WHEN** the checkout has no `scripts/install-toolchain`
-- **THEN** the sync says that it skips the toolchain and runs `uv sync`
+- **WHEN** `scripts/install-toolchain` runs again with no changed version
+- **THEN** it replaces no link in the target directory
 - **Test:**
-  `py_packages/agentdev_runtime/tests/test_project_sync.py@test_a_checkout_without_the_installer_only_syncs`
+  `scripts/tests/test_install_toolchain.py@test_a_repeated_install_replaces_no_link`
 
 ### Scenario: The start phase sets up no git credential helper
 
-- **WHEN** the start phase runs
+- **WHEN** the start phase runs with `--no-wait`
 - **THEN** it trusts the checkout and applies the agent policy, and does nothing
   else
 - **Test:**
@@ -325,6 +326,7 @@ of Task 11 merges.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@write_environment_file`
   — hands the image's `PATH` to the create phase's unit.
 - `scripts/install-toolchain@main` — installs and links the tools.
+- `.github/renovate.json#packageRules` › "astral-sh/uv" — the uv group.
 - `scripts/tests/test_agentdev_devcontainer_image.py@Consumer` — creates the
   fixture workspace.
 - `.github/workflows/ci.yml#jobs.candidate-pre-commit`
