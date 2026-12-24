@@ -22,6 +22,7 @@ AUTHOR = 'octocat'
 HEAD_SHA = 'a' * 40
 OLD_SHA = 'b' * 40
 RESPONDER = 'Claude PR Review Responder'
+PREFIXED_RESPONDER = f'review / {RESPONDER}'
 AI_REVIEWER = 'plume-works-quill[bot]'
 CHECK_URL = 'https://github.com/octo/repo/runs/700'
 POSTED_URL = 'https://github.com/octo/repo/pull/42#issuecomment-900'
@@ -439,6 +440,19 @@ def test_responder_check_on_head_counts_as_request(
     assert calls == []
 
 
+def test_prefixed_responder_check_counts_as_request(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """The check of a called workflow carries the caller's job name as a prefix."""
+    fixture = make_fixture(check_runs=[check_run('queued', name=PREFIXED_RESPONDER)])
+
+    completed, calls = run_script(plugin_root, plugin_tmp_path, fixture, '--pr', PR_NUMBER)
+
+    assert outcome(completed) == (4, 'RESULT=ALREADY_REQUESTED')
+    assert f'CHECK_URL={CHECK_URL}' in completed.stdout.splitlines()
+    assert calls == []
+
+
 @pytest.mark.parametrize('conclusion', ['skipped', 'cancelled'])
 def test_skipped_or_cancelled_responder_still_requests(
     plugin_root: Path, plugin_tmp_path: Path, conclusion: str
@@ -547,6 +561,30 @@ def test_review_from_a_run_started_before_the_edit_does_not_count(
 
     assert outcome(completed) == expected
     assert bool(request_calls(calls)) == (expected[0] == 0)
+
+
+def test_prefixed_responder_check_before_metadata_edit_still_requests(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """A review from a prefixed run that read the old title and description does not count."""
+    fixture = make_fixture(
+        reviews=[review(AI_REVIEWER, HEAD_SHA, submitted_at='2026-01-01T11:20:00Z')],
+        check_runs=[
+            check_run(
+                'completed',
+                'success',
+                name=PREFIXED_RESPONDER,
+                started_at='2026-01-01T10:30:00Z',
+                completed_at='2026-01-01T11:30:00Z',
+            )
+        ],
+        edits={'body': LATER},
+    )
+
+    completed, calls = run_script(plugin_root, plugin_tmp_path, fixture, '--pr', PR_NUMBER)
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert request_calls(calls) == [REQUEST_LABEL]
 
 
 def test_edit_time_query_sends_owner_and_name_as_strings(

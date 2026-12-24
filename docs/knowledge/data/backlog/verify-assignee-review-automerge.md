@@ -5,7 +5,7 @@ priority: medium
 created: 2026-10-26
 description: Settle, on two throwaway pull requests, whether an assignee-triggered re-review holds a merge because the required ai-review-present is re-expected, and whether auto-merge waits for it.
 sources:
-- resource: .github/workflows/ai-responder.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
 - resource: https://github.com/plume-works/agent-devcontainer/pull/475
 rank: 1300
 ---
@@ -28,8 +28,8 @@ waits until these two tests settle it.
 
    - PR A goes from scratch branch A into `main`, and is never merged.
    - PR B goes from scratch branch B into branch A.
-   - A temporary ruleset on branch A requires `ai-review-present` from GitHub
-     Actions.
+   - A temporary ruleset on branch A requires `review / ai-review-present` from
+     GitHub Actions.
 
    Once B is `CLEAN` after its first review, enable squash auto-merge on B. Then
    remove the author as assignee and add them back. Record whether B merges
