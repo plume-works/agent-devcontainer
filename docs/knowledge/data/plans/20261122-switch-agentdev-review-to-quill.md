@@ -206,8 +206,8 @@ quill-as-a-service](../adr/0101-ai-review-runs-in-quill-as-a-service.md)
 ## Depends on
 
 [Extract the AI review workflow into
-plume-works/quill-gha](20261223-extract-ai-review-to-quill-gha.md) moves the
-workflow whose caller Task 1 deletes.
+plume-works/quill-gha](../archive/next-release/plans/20261223-extract-ai-review-to-quill-gha.md)
+moves the workflow whose caller Task 1 deletes.
 
 ## Verification
 
