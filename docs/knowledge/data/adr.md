@@ -225,9 +225,6 @@ hook](adr/0115-plugin-publishes-the-completion-evidence-hook.md)
 [The agentdev-devcontainer image serves only this
 repository](adr/0116-image-serves-only-this-repository.md)
 
-[The CI review installs the catalog of the default
-branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
-
 [A release without a build reuses the tested main
 image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
 
@@ -239,9 +236,6 @@ numbers](adr/0119-anchors-not-line-numbers-outside-the-archive.md)
 
 [`post-review` posts as the configured review app, or not at
 all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
-
-[The CI review's managed settings are its only rule
-source](adr/0122-ci-review-managed-settings-are-the-only-rule-source.md)
 
 [The AI review workflow lives in
 plume-works/quill-gha](adr/0123-ai-review-workflow-lives-in-quill-gha.md)

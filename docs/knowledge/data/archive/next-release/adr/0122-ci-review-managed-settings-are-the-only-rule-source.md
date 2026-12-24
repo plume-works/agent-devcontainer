@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: superseded
 supersedes:
 - adr/0117-ci-review-installs-the-catalog-of-the-default-branch
 ---

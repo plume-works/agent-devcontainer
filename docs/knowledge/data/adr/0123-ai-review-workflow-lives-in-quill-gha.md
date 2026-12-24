@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 supersedes:
 - adr/0117-ci-review-installs-the-catalog-of-the-default-branch
 - adr/0122-ci-review-managed-settings-are-the-only-rule-source

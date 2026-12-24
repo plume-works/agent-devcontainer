@@ -7,6 +7,8 @@ sources:
 - resource: .github/workflows/ai-responder.yml
 - resource: https://github.com/plume-works/quill-gha
 - resource: https://github.com/plume-works/quill-as-a-service/blob/main/reviewer/Dockerfile
+stage: done
+completed: 2026-12-24
 ---
 
 # Extract the AI review workflow into plume-works/quill-gha
@@ -18,10 +20,10 @@ Every repository that wants the AI review copies
 move the workflow into its own public repository, `plume-works/quill-gha`, which
 repositories call as a reusable workflow. It is the review for repositories that
 quill-as-a-service
-([ADR-0101](../adr/0101-ai-review-runs-in-quill-as-a-service.md)) does not serve
-yet. This repository becomes the first caller. The work ports the workflow: the
-tokens, the posting, the gate, and the `agentdev:pr-review` skill stay as they
-are, and the managed allow list of
+([ADR-0101](../../../adr/0101-ai-review-runs-in-quill-as-a-service.md)) does not
+serve yet. This repository becomes the first caller. The work ports the
+workflow: the tokens, the posting, the gate, and the `agentdev:pr-review` skill
+stay as they are, and the managed allow list of
 [ADR-0122](../adr/0122-ci-review-managed-settings-are-the-only-rule-source.md)
 moves with it.
 
@@ -424,7 +426,7 @@ request that carries the change, before Task 18.
 ## ADRs
 
 [The AI review workflow lives in
-plume-works/quill-gha](../adr/0123-ai-review-workflow-lives-in-quill-gha.md)
+plume-works/quill-gha](../../../adr/0123-ai-review-workflow-lives-in-quill-gha.md)
 
 ## Verification
 
@@ -450,7 +452,8 @@ its `CI finished` check (Tasks 2 to 11 and 23).
 - The wording of `pr-merge`, `pr-request-ai-review`, and
   `pr-eval-review-needed`, which name the checks by their job names.
 - Moving this repository to quill-as-a-service; [Switch this repository's AI
-  review to quill-as-a-service](20261122-switch-agentdev-review-to-quill.md)
+  review to
+  quill-as-a-service](../../../plans/20261122-switch-agentdev-review-to-quill.md)
   holds it.
 
 ## Key references

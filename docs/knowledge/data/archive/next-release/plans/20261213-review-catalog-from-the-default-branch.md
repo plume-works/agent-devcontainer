@@ -47,7 +47,7 @@ directory source, as the declaration of the checkout is, so the merge of the two
 entries gives one valid entry.
 
 Then the image and the create phase stop staging and installing a catalog.
-[ADR-0117](../../../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+[ADR-0117](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 records the decision.
 
 ## Implementation Steps
@@ -172,7 +172,7 @@ built from this change.
 ## ADRs
 
 [The CI review installs the catalog of the default
-branch](../../../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+branch](../adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
 
 ## Depends on
 
