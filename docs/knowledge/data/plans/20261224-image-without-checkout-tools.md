@@ -103,7 +103,7 @@ image has them, so the nested engine keeps its limits throughout.
 - [x] The jobs `candidate-pre-commit` of `ci.yml` and `pre-commit` of
   `primary-checks.yml` run `scripts/install-toolchain /usr/local/bin` with
   `MISE_ENV=dev` after the checkout and before `uv sync`.
-- [ ] The jobs `renovate` of `renovate.yml` and `validate` of
+- [x] The jobs `renovate` of `renovate.yml` and `validate` of
   `validate-renovate-config.yml` run `scripts/install-toolchain /usr/local/bin`
   after the checkout and before the first step that uses `bunx`.
 - [ ] The comments in these workflows and in `scripts/renovate-post-upgrade.py`
