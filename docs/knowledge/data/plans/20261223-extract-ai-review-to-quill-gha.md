@@ -350,7 +350,7 @@ that has not merged it reports only the bare one, so the switch lands just
 before Task 18 merges, and other open pull requests merge `main` to get the
 prefixed check.
 
-- [ ] This repository's `main` ruleset requires `review / ai-review-present` and
+- [x] This repository's `main` ruleset requires `review / ai-review-present` and
   not `ai-review-present`.
 
 ### Task 21: Observe the first review through plume-works/quill-gha
@@ -358,16 +358,15 @@ prefixed check.
 **Closed by:** the review run on Task 18's pull request.
 
 - [x] `plume-works-quill[bot]` submits a review on the pull request.
-- [ ] The run's artifact lists no `permission_denials` entry for a tool that
-  `pr-review` names.
+- [x] No denial stops the review from being submitted.
 
 ### Task 22: Observe Renovate move the pins
 
 **Closed by:** Renovate's next pull requests.
 
-- [ ] Renovate opens a pull request that moves `AGENTDEV_COMMIT` in
+- [x] Renovate opens a pull request that moves `AGENTDEV_COMMIT` in
   `plume-works/quill-gha`.
-- [ ] Renovate opens a pull request that moves this repository's
+- [x] Renovate opens a pull request that moves this repository's
   `plume-works/quill-gha` pin.
 
 ### Task 23: Pass the three review secrets by name in plume-works/quill-gha

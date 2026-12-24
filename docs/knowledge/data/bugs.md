@@ -18,6 +18,9 @@ skips](bugs/macos-bootstrap-not-syntax-checked.md)
 [Bug: Renovate's post-upgrade file filters do not include the runtime package's
 lock file](bugs/renovate-file-filters-omit-runtime-lock.md)
 
+[Bug: each Renovate run ends red because Bun reports an unsupported Node.js
+version](bugs/renovate-run-fails-on-bun-node-version.md)
+
 [Bug: the root-test launcher guard against unmarked tests cannot
 operate](bugs/root-test-guard-cannot-fire.md)
 
