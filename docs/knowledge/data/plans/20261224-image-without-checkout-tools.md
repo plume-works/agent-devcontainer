@@ -127,7 +127,7 @@ image must supply it.
 `.dockerignore`, `.github/workflows/ci.yml`, `.github/renovate.json`,
 `mise.dev.toml`, `scripts/tests/test_agentdev_devcontainer_image.py`
 
-- [ ] The Dockerfile has no `install-toolchain` step and no
+- [x] The Dockerfile has no `install-toolchain` step and no
   `MISE_SHARED_INSTALL_DIRS`, and `.dockerignore` lets no `mise*` file and no
   `scripts/install-toolchain` into the build context.
 - [ ] The `agentdev-runtime` install step mounts uv from a build stage on

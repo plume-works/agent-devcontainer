@@ -3,9 +3,6 @@
 # another path adds it here.
 *
 !docker/devcontainer
-!scripts/install-toolchain
-!mise*.toml
-!mise*.lock
 !py_packages/validate_agent_files
 !py_packages/agentdev_runtime
 **/__pycache__
