@@ -78,7 +78,7 @@ image has them, so the nested engine keeps its limits throughout.
   exits 1, as the lifecycle commands already do.
 - [x] `scripts/install-toolchain` does not touch a link that already points at
   the installed binary.
-- [ ] `py_packages/agentdev_runtime/README.md` says that `project sync` installs
+- [x] `py_packages/agentdev_runtime/README.md` says that `project sync` installs
   the checkout's tools.
 
 ### Task 2: Leave the git credential helper to the base image
