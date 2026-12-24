@@ -471,3 +471,26 @@ its `CI finished` check (Tasks 2 to 11 and 23).
   repeats.
 - `.github/renovate.json#packageRules` › "git-refs releases carry no timestamp"
   — the release-age exemption for `git-refs`.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-24.
+
+- [x] Verify found no CRITICAL problem — correct: **Ready to ship**:
+  `data/plans/20261223-extract-ai-review-to-quill-gha`, at commit
+  `ac2d73c58852b1ac63cc854b486e03ef1787c1e7`
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  `data/adr/0123-ai-review-workflow-lives-in-quill-gha`
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — correct:
+  `data/archive/next-release/adr/0117-ci-review-installs-the-catalog-of-the-default-branch`,
+  `data/archive/next-release/adr/0122-ci-review-managed-settings-are-the-only-rule-source`
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-24
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  `data/archive/next-release/plans/20261223-extract-ai-review-to-quill-gha`
