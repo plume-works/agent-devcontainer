@@ -148,7 +148,8 @@ image must supply it.
 ### Task 6: Take validate_agent_files out of the image
 
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
-`.dockerignore`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`
+`.dockerignore`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`,
+`py_packages/validate_agent_files/pyproject.toml`
 
 - [ ] The Dockerfile has no `validate_agent_files` install, no
   `VALIDATE_AGENT_FILES_VERSION`, and no label for it, and `.dockerignore` does
@@ -321,10 +322,8 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
   then registers the hooks, which need `pre-commit` from the toolchain.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@created` — the
   create phase.
-- `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@ready` — calls the
-  credential helper setup.
-- `py_packages/agentdev_runtime/agentdev_runtime/git.py@credential_helper` —
-  goes.
+- `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@ready` — the start
+  phase.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@write_environment_file`
   — hands the image's `PATH` to the create phase's unit.
 - `scripts/install-toolchain@main` — installs and links the tools.
