@@ -70,7 +70,7 @@ image has them, so the nested engine keeps its limits throughout.
 
 - [x] `project.sync` runs the checkout's `scripts/install-toolchain` with
   `MISE_ENV=dev` and the directory `.local/bin` of the home, before `uv sync`.
-- [ ] When the script exits with a status other than 0, `project.sync` raises a
+- [x] When the script exits with a status other than 0, `project.sync` raises a
   `ProjectError` that names the toolchain install, and does not run `uv sync`.
 - [ ] When the checkout has no `scripts/install-toolchain`, `project.sync`
   raises the same error and does not run `uv sync`.
