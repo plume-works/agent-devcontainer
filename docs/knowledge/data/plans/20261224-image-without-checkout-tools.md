@@ -74,7 +74,7 @@ image has them, so the nested engine keeps its limits throughout.
   `ProjectError` that names the toolchain install, and does not run `uv sync`.
 - [x] When the checkout has no `scripts/install-toolchain`, `project.sync`
   raises the same error and does not run `uv sync`.
-- [ ] `agentdev-runtime project sync` prints a `ProjectError` on stderr and
+- [x] `agentdev-runtime project sync` prints a `ProjectError` on stderr and
   exits 1, as the lifecycle commands already do.
 - [ ] `scripts/install-toolchain` does not touch a link that already points at
   the installed binary.
