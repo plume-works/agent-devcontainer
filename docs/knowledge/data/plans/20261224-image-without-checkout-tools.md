@@ -132,7 +132,7 @@ image must supply it.
   `scripts/install-toolchain` into the build context.
 - [x] The `agentdev-runtime` install step mounts uv from a build stage on
   `ghcr.io/astral-sh/uv`, pinned by tag and digest, at a path outside `PATH`.
-- [ ] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
+- [x] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
   so one pull request moves every uv pin.
 - [ ] `/home/dev/.local/bin` is the first entry of the image's `PATH`.
 - [ ] The direct-consumer fixture gets this repository's `mise.toml`,
