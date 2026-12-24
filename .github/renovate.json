@@ -53,10 +53,12 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "The base image publishes only `edge`, so Renovate moves its digest. A bump edits the image Dockerfile, which rebuilds and accepts the image from the new base before it can merge. That is what makes automerge safe here.",
+      "description": "The base image publishes only `edge`, so Renovate moves its digest. A bump edits the image Dockerfile, which rebuilds and accepts the image from the new base before it can merge. That is what makes automerge safe here. The digest skips the release-age wait and the daily window: plume-works/images already applies the wait to what goes into the base (its ADR 0019), and Renovate sees only the digest `edge` names now, which moves faster than any wait elapses.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/plume-works/devcontainer-base"],
-      "groupName": "plume-works base image"
+      "groupName": "plume-works base image",
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null
     },
     {
       "description": "The toolchain mise.toml and mise.dev.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. See ADR-0111.",
