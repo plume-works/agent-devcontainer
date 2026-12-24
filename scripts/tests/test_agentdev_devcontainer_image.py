@@ -215,6 +215,12 @@ def test_the_image_carries_no_tool_the_checkout_declares():
     assert found.stdout.splitlines() == ['/usr/local/bin/agentdev-runtime']
 
 
+def test_the_image_locale_is_utf8():
+    result = run_in_image('locale')
+    assert {'LANG=C.UTF-8', 'LC_ALL=C.UTF-8'} <= set(result.stdout.splitlines())
+    assert result.stderr == ''
+
+
 def test_the_checkout_tools_win_from_any_directory(consumer):
     box = consumer('direct')
     box.up()

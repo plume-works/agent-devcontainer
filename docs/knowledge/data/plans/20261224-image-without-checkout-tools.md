@@ -168,7 +168,7 @@ image must supply it.
 - [x] The Dockerfile has no `apt-get` step, no locale generation, and no
   timezone setup. It sets `LANG` and `LC_ALL` to `C.UTF-8` and does not set
   `LANGUAGE`.
-- [ ] The locale test that `## Acceptance` names exists.
+- [x] The locale test that `## Acceptance` names exists.
 
 ### Task 8: The pinned base image limits container logs and build cache
 
