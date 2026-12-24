@@ -8,19 +8,6 @@ FROM ghcr.io/plume-works/devcontainer-base:edge@sha256:6e8618e0b21d6739dac1a80db
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-# From the base image's dated Ubuntu archive snapshot; fuse-overlayfs serves the nested engine.
-RUN apt-get update --error-on=any \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      bash-completion dirmngr ffmpeg fuse-overlayfs locales \
-      lsb-release openssh-client python3-argcomplete python3-pip \
-      python3-setuptools python3-venv tzdata unzip wget xz-utils \
- && locale-gen en_US.UTF-8 \
- && update-locale LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
- && ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime \
- && echo Etc/UTC > /etc/timezone \
- && rm -rf /var/lib/apt/lists/*
-ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
-
 # On the system interpreter, outside every home; the bind mount is writable because setuptools
 # writes its egg-info beside the source.
 RUN --mount=type=bind,from=uv,source=/uv,target=/tmp/uv \
@@ -53,6 +40,8 @@ RUN systemctl enable agentdev-bootstrap.service agentdev-created.service
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
     NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
     AGENTDEV_USER=dev \
     AGENTDEV_HOME=/home/dev \
     AGENTDEV_AGENTS_AUTH_DIR=/var/lib/agentdev/auth \

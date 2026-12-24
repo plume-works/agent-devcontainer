@@ -165,7 +165,7 @@ image must supply it.
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
 `scripts/tests/test_agentdev_devcontainer_image.py`
 
-- [ ] The Dockerfile has no `apt-get` step, no locale generation, and no
+- [x] The Dockerfile has no `apt-get` step, no locale generation, and no
   timezone setup. It sets `LANG` and `LC_ALL` to `C.UTF-8` and does not set
   `LANGUAGE`.
 - [ ] The locale test that `## Acceptance` names exists.
