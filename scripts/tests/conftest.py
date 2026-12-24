@@ -49,16 +49,18 @@ def pinned_hook_tools(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     try:
         for tool in ('uv', 'gitleaks'):
             found = shutil.which(tool)
-            if found is None or Path(found).resolve().name != 'mise':
+            if found is None:
                 continue
-            located = subprocess.run(
-                ['mise', '-E', 'dev', 'which', tool],
-                cwd=REPO_ROOT,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            (directory / tool).symlink_to(located.stdout.strip())
+            if Path(found).resolve().name == 'mise':
+                located = subprocess.run(
+                    ['mise', '-E', 'dev', 'which', tool],
+                    cwd=REPO_ROOT,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                found = located.stdout.strip()
+            (directory / tool).symlink_to(found)
         monkeypatch.setenv('PATH', f'{directory}{os.pathsep}{os.environ["PATH"]}')
         yield
     finally:
