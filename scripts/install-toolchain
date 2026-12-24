@@ -4,10 +4,10 @@
 set -euo pipefail
 
 # renovate: datasource=github-releases depName=jdx/mise
-readonly MISE_VERSION=2026.11.14
+readonly MISE_VERSION=2026.12.14
 # The musl asset's SHA-256 per architecture: renovate-post-upgrade.py refreshes them on a bump.
-readonly MISE_SHA256_X64=3b2dbc7011bfd96c4b1160db2bca9f0937f226cc61ae5beddfd1fec536e81b2a
-readonly MISE_SHA256_ARM64=7a5252b6a4f30baa96486234e9f217c9f9aaef2343f32b744cd1a54fb4248268
+readonly MISE_SHA256_X64=46491100ac629d2f9c1419c19c54384d0cc6e1b432a93cca792591dbc7c210a0
+readonly MISE_SHA256_ARM64=c6d5b49b9b11d80c833deb0e41d1230d9d489c6a65d32ea8d988d0c70392d132
 
 die() {
   echo "install-toolchain: $*" >&2
