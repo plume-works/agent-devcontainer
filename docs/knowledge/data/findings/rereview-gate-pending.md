@@ -2,8 +2,8 @@
 type: finding
 description: How the required ai-review-present check could read pending while a re-review runs, so a merge or auto-merge waits for it; a separate commit status is the leading candidate, and the marker-commit trigger and a merged review-and-gate job are rejected.
 sources:
-- resource: .github/workflows/ai-responder.yml
-- resource: .github/actions/ai-review-status/action.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/actions/ai-review-status/action.yml
 - resource: docs/knowledge/data/backlog/verify-assignee-review-automerge.md
 ---
 
@@ -118,9 +118,9 @@ only how the gate's result is published.
   reviews the review job produced?
 - All `pull_request` events share one concurrency group, and a newer queued run
   replaces an older one. Should the `preflight` job of
-  `.github/workflows/ai-responder.yml` decide to review from the pull request's
-  state on any event, rather than from the triggering action, so a dropped run
-  cannot leave the gate red with nothing reviewing?
+  `.github/workflows/ai-review.yml` in `plume-works/quill-gha` decide to review
+  from the pull request's state on any event, rather than from the triggering
+  action, so a dropped run cannot leave the gate red with nothing reviewing?
 
 ## Closing
 

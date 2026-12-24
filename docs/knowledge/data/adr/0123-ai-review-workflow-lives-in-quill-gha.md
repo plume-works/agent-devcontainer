@@ -1,7 +1,8 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 supersedes:
+- adr/0117-ci-review-installs-the-catalog-of-the-default-branch
 - adr/0122-ci-review-managed-settings-are-the-only-rule-source
 ---
 
@@ -45,6 +46,9 @@ quill-as-a-service (ADR-0101) does not serve yet.
   `ai-responder.yml`, grants the called jobs their permissions, and passes the
   three secrets to the workflow by name. GitHub gives a called job an empty
   environment secret when the caller does not pass it.
+- `TRUSTED_BOT_ACTORS`, the list of trusted bots of ADR-0037, is in the `env` of
+  `.github/workflows/ai-review.yml` in `plume-works/quill-gha`, so a calling
+  repository does not set it.
 - A catalog change reaches a review only after Renovate moves `AGENTDEV_COMMIT`
   in `plume-works/quill-gha` and then the caller's pin.
 - The allow list names `agent-code/` scripts under
