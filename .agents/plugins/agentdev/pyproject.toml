@@ -5,7 +5,7 @@ description = "The scripts of the agentdev plugin, run through `uv run`."
 requires-python = ">=3.12"
 dependencies = [
     "agentdev-lib==1.0",
-    "pyjwt[crypto]==2.10.1",
+    "pyjwt[crypto]==2.15.1",
 ]
 
 [tool.uv]
