@@ -19,8 +19,8 @@ v0.2 bundle — an open standard for agent-maintained knowledge — so your proj
 graph is portable to any OKF consumer, not locked to one tool. Every document
 carries a `type`, provenance (`sources`) and lifecycle (`stage`, `rank`,
 `stale_after`) live in frontmatter, and conformance is checked in CI on every
-commit. Hubs are flat sorted lists and a work item's state lives only in its own
-file, so parallel pull requests rarely conflict in the graph.
+commit. No document lists the others, and a work item's state lives only in its
+own file, so parallel pull requests rarely conflict in the graph.
 
 ## Quickstart
 
@@ -73,15 +73,15 @@ iwe find --references data/adr/0001-timer-counts-wall-clock-time -f keys  # what
 data/
 ├── index.md                            # the graph root
 ├── product.md                          # the document that each session reads first
-├── plans.md           plans/
-├── bugs.md            bugs/
-├── adr.md             adr/
-├── as-built.md        as-built/
-├── findings.md        findings/
-├── guides.md          guides/
-├── releases.md        releases/
-├── backlog.md         backlog/
-├── someday.md         someday/
+├── plans/
+├── bugs/
+├── adr/
+├── as-built/
+├── findings/
+├── guides/
+├── releases/
+├── backlog/
+├── someday/
 └── archive/
 ```
 
@@ -99,8 +99,8 @@ deleted by setup.
 ## Built on IWE
 
 [IWE](https://iwe.md) treats markdown files as a graph: a link on its own line
-makes the target a child document, so hubs and release pages are structure, not
-convention. The CLI queries it (`iwe find`, `iwe tree`), refactors it safely
+makes the target a child document, so the links between documents are structure,
+not convention. The CLI queries it (`iwe find`, `iwe tree`), refactors it safely
 (`iwe rename` updates every reference), and validates it
 (`iwe schema validate`). Editor support (VSCode, Neovim, Zed, Helix) via LSP.
 

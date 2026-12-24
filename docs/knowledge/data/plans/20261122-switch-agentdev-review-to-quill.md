@@ -120,8 +120,7 @@ assignee trigger end with it and are cancelled.
 
 ### Task 8: Cancel the backlog tasks the workflow carried
 
-**Files:** Modify: `docs/knowledge/data/backlog.md`; Move:
-`docs/knowledge/data/backlog/test-responder-workflow-js.md`,
+**Files:** Move: `docs/knowledge/data/backlog/test-responder-workflow-js.md`,
 `docs/knowledge/data/backlog/fail-review-run-without-review.md`,
 `docs/knowledge/data/backlog/verify-assignee-review-automerge.md`
 

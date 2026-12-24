@@ -227,9 +227,12 @@ def test_installed_graph_has_the_single_home_layout(
     schemas = config['schemas']
 
     assert {'finding', 'guide'} <= set(schemas)
-    assert {'data/findings', 'data/guides'} <= set(schemas['hub']['match'])
-    assert (data / 'findings.md').is_file() and (data / 'guides.md').is_file()
-    assert not (data / 'architecture.md').exists()
+    assert 'hub' not in schemas
+    assert {path.name for path in data.iterdir() if path.is_file()} == {
+        'glossary.md',
+        'index.md',
+        'product.md',
+    }
     assert not (data / 'architecture').exists()
     assert not (data / 'log.md').exists()
     assert not (data / 'archive').exists()

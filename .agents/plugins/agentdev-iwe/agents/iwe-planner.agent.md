@@ -68,7 +68,7 @@ This rulebook is never dispatched. It runs in place, in one of two modes:
    Ship applies `release` as written. List in it each bug that the work fixes.
 
    File each ADR that the plan proposes as `docs/knowledge/schema/adrs.md`
-   defines it, at `stage: proposed`, and add its link to `data/adr.md`.
+   defines it, at `stage: proposed`.
    `## ADRs` below gives when to propose an ADR.
 
    In revise mode, apply the requested decision and reconcile every affected
@@ -89,8 +89,6 @@ This rulebook is never dispatched. It runs in place, in one of two modes:
    and report them; do not rewrite that implementation from this skill.
 
 5. **File a created plan.** In create mode, do these steps:
-   - Add the link of the plan to `data/plans.md` as
-     `docs/knowledge/schema/hubs.md` defines.
    - If the user gives the position of the plan in the build order, set its
      `rank` as `docs/knowledge/schema/build-order.md` gives. Do not edit the
      `rank` of a different document. If the user gives no position, set no

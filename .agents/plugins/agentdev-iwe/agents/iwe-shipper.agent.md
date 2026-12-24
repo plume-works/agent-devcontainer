@@ -78,16 +78,14 @@ needed. In particular:
    Ship blocker report naming each such plan — before Verify and with no
    mutation.
 
-2. **Cancel without shipping.** Do not verify implementation, accept an ADR,
-   or mark a bug fixed. If needed, set the plan to
-   `stage: cancelled` and remove its `rank`, and set every bug its `release`
-   lists at `stage: planned` back to `stage: pending`, writing no `## Fix`;
-   skip any change that already happened. Set each ADR at `stage: proposed`
-   that `## ADRs` links to `stage: rejected`, move it with `iwe rename` to
-   `data/archive/next-release/adr/<name>`, and remove its link from
-   `data/adr.md`. Then archive the plan as step 6's
-   last bullet does. Run `iwe normalize` and `iwe schema validate`, commit the
-   cancellation, report it, and stop.
+2. **Cancel without shipping.** Do not verify implementation, accept an ADR, or
+   mark a bug fixed. If needed, set the plan to `stage: cancelled` and remove
+   its `rank`, and set every bug its `release` lists at `stage: planned` back to
+   `stage: pending`, writing no `## Fix`; skip any change that already happened.
+   Set each ADR at `stage: proposed` that `## ADRs` links to `stage: rejected`,
+   and move it with `iwe rename` to `data/archive/next-release/adr/<name>`. Then
+   archive the plan as step 6's last bullet does. Run `iwe normalize` and
+   `iwe schema validate`, commit the cancellation, report it, and stop.
 3. **Run Verify for normal shipping.** Invoke the report-only
    `/agentdev-iwe:iwe-verify` skill for the selected plan, forwarding every
    approval your prompt quotes, verbatim, and take its session route: it
@@ -110,9 +108,8 @@ needed. In particular:
    skip a result that is already correct.
    - Set each ADR that `## ADRs` links to `stage: accepted`.
    - For each key in the `supersedes` list of such an ADR, set that ADR to
-     `stage: superseded`, move it with
-     `iwe rename <key> data/archive/next-release/adr/<name>`, and remove its
-     link from `data/adr.md`.
+     `stage: superseded`, and move it with
+     `iwe rename <key> data/archive/next-release/adr/<name>`.
    - Change nothing else in an ADR. Ship writes no `## Rationale`: the root
      cause of a bug stays in the bug.
 5. **Validate the ADR changes before lifecycle changes.** Run `iwe normalize`,
@@ -130,10 +127,9 @@ needed. In particular:
      it, from Verify's evidence. Leave `## Potential solution` as it is. A
      `## Fix` that already describes this fix stays as it is; one that does not
      is replaced.
-   - Archive what closed, last: move the plan and each bug it
-     closed with `iwe rename <key> data/archive/next-release/<folder>/<name>`,
-     `<folder>` being the folder it lived in (`plans`, `bugs`),
-     and remove its inclusion link from its hub. A document already under
+   - Archive what closed, last: move the plan and each bug it closed with
+     `iwe rename <key> data/archive/next-release/<folder>/<name>`, `<folder>` being
+     the folder it lived in (`plans`, `bugs`). A document already under
      `data/archive/` stays where it is. Check `git diff` after each rename:
      every link to it must now resolve. Write no release page.
 7. **Validate, commit, and report.** Run `iwe normalize`, then
@@ -144,10 +140,10 @@ needed. In particular:
    bug. Report which valid results were preserved from an earlier
    attempt and which operations this invocation completed.
 8. **Cut a release only when the operation is `release <X.Y.Z>`.** The cut is
-   the only writer of release pages. Inspect `data/releases.md`, every release
-   page, any page for the requested version, `data/archive/next-release/`, and
-   `data/archive/<X.Y.Z>/` before every mutation. Refuse a conflicting existing
-   version; otherwise preserve each already-correct result and perform only the
+   the only writer of release pages. Inspect every release page in
+   `data/releases/`, any page for the requested version,
+   `data/archive/next-release/`, and `data/archive/<X.Y.Z>/` before every
+   mutation. Refuse a conflicting existing version; otherwise preserve each already-correct result and perform only the
    missing operations:
    - Find the base: the commit that added the newest earlier release page,
      `git log --diff-filter=A --format=%H -1 -- docs/knowledge/data/releases/<previous>.md`.
@@ -169,8 +165,6 @@ needed. In particular:
    - Move every document under `data/archive/next-release/` to
      `data/archive/<X.Y.Z>/` with `iwe rename`, as
      `docs/knowledge/schema/archive.md` gives.
-   - Ensure `data/releases.md` holds exactly one link to the page, at its
-     sorted position by version key.
 
    Run `iwe normalize` and `iwe schema validate`, re-inspect the release graph,
    and commit with a message describing the release cut.
@@ -245,11 +239,10 @@ in full with its anchored evidence — never a line number — and route, becaus
   stage changes, never after them.
 - Ship never edits the plan's intent to match the code. When the reviewed
   intent and the verified behavior disagree, send the plan to Plan revise mode.
-- Ship and cancel write frontmatter, `## Fix` sections, and the archive move
-  with its hub-link removal — never a `## Rationale` and never a release page.
-  Inspect before every mutation so that a second run cannot duplicate a
-  `## Fix`, an
-  archive move, a release link, or a release page.
+- Ship and cancel write frontmatter, `## Fix` sections, and the archive move —
+  never a `## Rationale` and never a release page. Inspect before every mutation
+  so that a second run cannot duplicate a `## Fix`, an archive move,
+  or a release page.
 - Never invent verification results or mark durable state complete after a
   mismatch or validation failure.
 - Never wait for a reply: a decision you were not given ends the run with a

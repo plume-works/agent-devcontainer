@@ -5,7 +5,6 @@ plan is an implementation plan, a migration, or a design proposal. One plan has
 one topic: work that needs two unrelated verification stories is two plans.
 
 - Path: `data/plans/YYYYMMDD-<slug>.md`. The date is the day of creation.
-- Hub: `data/plans.md`.
 
 ``` yaml
 ---

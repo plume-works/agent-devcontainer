@@ -5,7 +5,6 @@ they connect, and the state that no tracked file gives. A record is not a
 decision, a procedure, a measurement, or the output of a build.
 
 - Path: `data/as-built/<slug>.md`. The slug names the system or the host.
-- Hub: `data/as-built.md`.
 - Frontmatter: `type: as-built`. The schema does not accept a `stage`.
 
 A statement belongs in a record only when all three of these are true:

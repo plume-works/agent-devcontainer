@@ -4,7 +4,6 @@ A backlog task is one small work item with a priority, which waits to become a
 plan or a quick fix. A task that one session cannot complete becomes a plan.
 
 - Path: `data/backlog/<slug>.md`.
-- Hub: `data/backlog.md`.
 
 ``` yaml
 ---

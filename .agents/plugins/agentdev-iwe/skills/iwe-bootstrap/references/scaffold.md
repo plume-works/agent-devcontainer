@@ -12,8 +12,8 @@ installs, laid out exactly as it lands in a repository root:
 
 ## What the graph contains
 
-- **Hubs and trackers** — one per document type. The documents in `schema/`
-  define the types.
+- **Trackers** — `data/product.md` and `data/glossary.md`, with `data/index.md`
+  as the graph root. The documents in `schema/` define the document types.
 - **`data/product.md`** — the foundation document, left as ✏️ placeholder blocks
   for `/agentdev-iwe:iwe-setup` to fill.
 - **Onboarding tasks** under `data/backlog/` — `fill-product-doc` is the one

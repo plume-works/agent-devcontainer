@@ -9,8 +9,7 @@ not read it.
 
 - The session that closes a plan, a bug, a task, or an ADR moves it with
   `iwe rename` to `data/archive/next-release/<folder>/` in the same change that
-  closes it, and removes its link from its hub. The stage table of each type
-  shows which stages are in the archive.
+  closes it. The stage table of each type shows which stages are in the archive.
 - The release cut moves all documents under `next-release` to the folder of the
   version, and keeps the subfolders.
 - The folder is the only record of the release of a document. No document has a
