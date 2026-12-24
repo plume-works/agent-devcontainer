@@ -21,13 +21,15 @@ pending while a re-review runs, and green again once the review lands?
 
 ## Measurement
 
-- **During a re-review of an unchanged head, the required check most likely
-  keeps reading the earlier pass.** The gate job's check run is created only
-  once its `needs: claude-respond` is met, so nothing new named
-  `ai-review-present` exists on the head while the review runs. The pull
-  request's status rollup listed the earlier run's passing `ai-review-present`
-  while a requested review was in progress. The check-run API exposes no
-  creation time, so the job's creation point is inferred from its start time.
+- **During a re-review of an unchanged head that dismisses no approval, the
+  required check most likely keeps reading the earlier pass.** The same holds
+  before the dismissal in a re-review that dismisses one; the gate after a
+  dismissal is described below. The gate job's check run is created only once
+  its `needs: claude-respond` is met, so nothing new named `ai-review-present`
+  exists on the head while the review runs. The pull request's status rollup
+  listed the earlier run's passing `ai-review-present` while a requested review
+  was in progress. The check-run API exposes no creation time, so the job's
+  creation point is inferred from its start time.
 - **A review run dismisses the earlier approvals of `plume-works-quill[bot]`**
   immediately before Claude starts, and keeps its change requests. On
   `plume-works/images` pull request 281 the App dismissed its approval 52
