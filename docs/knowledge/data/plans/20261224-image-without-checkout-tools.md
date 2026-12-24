@@ -8,6 +8,7 @@ sources:
 - resource: py_packages/agentdev_runtime/agentdev_runtime/project.py
 - resource: scripts/install-toolchain
 - resource: https://github.com/plume-works/images/pull/240
+- resource: https://github.com/plume-works/images/pull/277
 - resource: https://github.com/plume-works/agent-devcontainer/issues/1061
 ---
 
@@ -51,9 +52,10 @@ image.
 The locale becomes `C.UTF-8`, which Ubuntu carries without the `locales`
 package.
 
-Without `daemon.json`, the nested engine's container logs do not rotate, and
-Docker's default garbage collection limits its build cache instead of the 10 GB
-cap. The base image's `docker-prune` timer removes old build cache by age.
+The base image takes over the limits of `daemon.json`: from
+plume-works/images#277 on, its own copy has the same log rotation and the same
+build cache cap. The copy of this repository goes only after the pinned base
+image has them, so the nested engine keeps its limits throughout.
 
 ## Implementation Steps
 
@@ -155,14 +157,25 @@ base image must supply it.
   `LANGUAGE`.
 - [ ] The locale test that `## Acceptance` names exists.
 
-### Task 8: Drop the Docker daemon configuration
+### Task 8: The pinned base image limits container logs and build cache
+
+**Closed by:** the Renovate pull request that moves the
+`ghcr.io/plume-works/devcontainer-base` digest in
+`docker/devcontainer/agentdev-devcontainer.Dockerfile` to a build that has
+plume-works/images#277.
+
+- [ ] `docker run --rm --entrypoint cat <pinned base image> /etc/docker/daemon.json`
+  prints the `log-opts` and `builder.gc` values of
+  `docker/devcontainer/daemon.json`.
+
+### Task 9: Leave the Docker daemon configuration to the base image
 
 **Files:** Delete: `docker/devcontainer/daemon.json`; Modify:
 `docker/devcontainer/agentdev-devcontainer.Dockerfile`
 
 - [ ] The Dockerfile neither copies `daemon.json` nor creates `/etc/docker`.
 
-### Task 9: Describe the image as it is
+### Task 10: Describe the image as it is
 
 **Files:** Modify: `README.md`, `docs/knowledge/data/product.md`, `mise.toml`,
 `scripts/install-toolchain`, `scripts/renovate-post-upgrade.py`,
@@ -173,20 +186,20 @@ base image must supply it.
 - [ ] Each comment or description in these files that points at ADR-0111 points
   at ADR-0126.
 
-### Task 10: The pull request jobs work in the published image
+### Task 11: The pull request jobs work in the published image
 
 **Closed by:** the first pull request that moves the `agentdev-devcontainer`
-digest to an image built from Task 8.
+digest to an image built from Task 9.
 
 - [ ] The `pre-commit` job of `primary-checks.yml` runs its hooks in the new
   image.
 - [ ] The `validate` job of `validate-renovate-config.yml` validates the
   configuration in the new image.
 
-### Task 11: Renovate works in the published image
+### Task 12: Renovate works in the published image
 
 **Closed by:** the first `Renovate` run on `main` after the digest pull request
-of Task 10 merges.
+of Task 11 merges.
 
 - [ ] The log of the run has `Repository finished`. The status of the run is not
   the check while [the Bun version
@@ -250,9 +263,10 @@ of Task 10 merges.
 - **Test:**
   `scripts/tests/test_agentdev_devcontainer_image.py@test_the_image_locale_is_utf8`
 
-### Scenario: The nested engine runs with its default configuration
+### Scenario: The nested engine runs with the base image's configuration
 
-- **WHEN** a Dev Container starts from the image without `daemon.json`
+- **WHEN** a Dev Container starts from the image without this repository's
+  `daemon.json`
 - **THEN** the runtime becomes ready and the nested engine builds an image
 - **Test:**
   `scripts/tests/test_agentdev_devcontainer_image.py@test_a_direct_consumer_gets_the_managed_runtime_without_lifecycle_scripts`
