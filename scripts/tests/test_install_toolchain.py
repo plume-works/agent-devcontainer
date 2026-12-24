@@ -87,6 +87,31 @@ def test_installs_from_the_checkout_and_links_every_executable(scratch: Path) ->
     assert os.readlink(bin_dir / 'alpha') == str(first / 'alpha')
 
 
+def test_a_repeated_install_replaces_no_link(scratch: Path) -> None:
+    """An attach may rerun the install while agents use the tools."""
+    stubs, tools, bin_dir = scratch / 'stubs', scratch / 'installs/a', scratch / 'out'
+    stub(stubs, 'mise', MISE_STUB)
+    stub(tools, 'alpha', '#!/bin/sh\n')
+    assert run(scratch, stubs, str(bin_dir), TOOL_DIRS=str(tools)).returncode == 0
+    before = (bin_dir / 'alpha').lstat()
+
+    again = subprocess.run(
+        [str(scratch / 'repo/scripts/install-toolchain'), str(bin_dir)],
+        env={
+            'PATH': f'{stubs}:/usr/bin:/bin',
+            'CALLS': str(scratch / 'calls'),
+            'TOOL_DIRS': str(tools),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert again.returncode == 0, again.stderr
+    after = (bin_dir / 'alpha').lstat()
+    assert (after.st_ino, after.st_ctime_ns) == (before.st_ino, before.st_ctime_ns)
+
+
 def test_iwec_is_not_linked(scratch: Path) -> None:
     """The iwe release's MCP server stays unlinked: see ADR-0004."""
     stubs = scratch / 'stubs'

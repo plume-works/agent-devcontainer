@@ -51,9 +51,9 @@ main() {
     for tool in "$dir"/*; do
       # iwe's tarball also ships iwec, the MCP server the image does not install: ADR-0004.
       [ "${tool##*/}" != iwec ] || continue
-      if [ -f "$tool" ] && [ -x "$tool" ]; then
-        ln -sf "$tool" "$bin_dir/${tool##*/}"
-      fi
+      [ -f "$tool" ] && [ -x "$tool" ] || continue
+      # Agents may be running the tools, so a link that is already right stays.
+      [ "$(readlink "$bin_dir/${tool##*/}")" = "$tool" ] || ln -sf "$tool" "$bin_dir/${tool##*/}"
     done
   done
 }
