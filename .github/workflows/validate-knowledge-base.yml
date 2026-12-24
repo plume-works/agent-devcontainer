@@ -85,9 +85,6 @@ jobs:
       - name: Warn about work items that share a rank
         run: .agents/plugins/agentdev-iwe/bin/shared-ranks | sed 's/^/::warning::/'
 
-      - name: Check the order of every hub
-        run: .agents/plugins/agentdev-iwe/bin/hub-order
-
       - name: Check that no document sets a banned frontmatter key
         run: |
           find docs/knowledge/data .agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/docs/knowledge/data \

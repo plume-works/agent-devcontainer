@@ -3,13 +3,13 @@
 Finished work is archived. `data/archive/` has the folder `next-release` and one
 folder for each cut version that has not been pruned. Each folder has the
 subfolder that its documents were in: `plans/`, `bugs/`, `backlog/`, `adr/`, or
-a retired type's folder. No schema is bound under `data/archive/`: archived
-documents are not validated.
+a retired type's folder. Archived documents are neither re-verified nor
+maintained: no schema is bound under `data/archive/`, and `check-anchors` does
+not read it.
 
 - The session that closes a plan, a bug, a task, or an ADR moves it with
   `iwe rename` to `data/archive/next-release/<folder>/` in the same change that
-  closes it, and removes its link from its hub. The stage table of each type
-  shows which stages are in the archive.
+  closes it. The stage table of each type shows which stages are in the archive.
 - The release cut moves all documents under `next-release` to the folder of the
   version, and keeps the subfolders.
 - The folder is the only record of the release of a document. No document has a

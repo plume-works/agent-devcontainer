@@ -48,8 +48,7 @@ software project's memory and system of record. The division of labor:
    `schema/` for that type gives its path, frontmatter, body, and stages.
    - Work starts → `/agentdev-iwe:iwe-plan`.
    - A bug or an actionable task → `/agentdev-iwe:iwe-capture`.
-   - An idea, a finding, a guide, or an as-built record → write the document and
-     add its link to its hub.
+   - An idea, a finding, a guide, or an as-built record → write the document.
    - Work ships, or a plan is abandoned → `/agentdev-iwe:iwe-ship`. It runs
      `/agentdev-iwe:iwe-verify` first.
    - A release cut → the release mode of `/agentdev-iwe:iwe-ship`.
@@ -65,22 +64,21 @@ software project's memory and system of record. The division of labor:
 ## Conventions
 
 - **Inclusion link** = a markdown link on its own line — it makes the target a
-  child in the graph. Hubs (`data/plans.md`, `data/bugs.md`, …) inclusion-link
-  their members. Inline links (inside sentences/list items) are soft references
-  for cross-cutting relationships.
+  child in the graph. Inline links (inside sentences/list items) are soft
+  references for cross-cutting relationships.
 - **`SCHEMA.md` and the documents in `schema/` are the only definition of the
   document types.** `SCHEMA.md#what-goes-where` gives what goes where. One
   document in `schema/` for each type gives the path, the frontmatter, the body,
-  and the stages of that type. Other documents there give the hubs
-  (`schema/hubs.md`), the index file (`schema/index-file.md`), the build order
-  (`schema/build-order.md`), and the archive (`schema/archive.md`). Refer to the
-  document. Do not give a definition again in a different file.
+  and the stages of that type. Other documents there give the index file
+  (`schema/index-file.md`), the build order (`schema/build-order.md`), and the
+  archive (`schema/archive.md`). Refer to the document. Do not give a definition
+  again in a different file.
 - **Never put a plan task on `data/index.md` for ordinary document work.**
 - **No changelogs.** No document records its own history: no `## Changelog`
   section, no `CHANGELOG` file, no dated list of edits. Git history records what
   changed and when.
-- **Queries select documents by `type` and frontmatter fields**, not by hub
-  membership.
+- **Queries select documents by `type` and frontmatter fields.** No document
+  lists the documents of a type.
 - **`data/` is an OKF (Open Knowledge Format) v0.2 bundle**, and CI checks
   conformance on each commit. Never unbind a schema to get around `okf.yaml` or
   `okf-index.yaml`.
@@ -146,14 +144,12 @@ know:
 
 ``` bash
 iwe retrieve -k data/adr/0001-timer-counts-wall-clock-time       # read a doc
-iwe retrieve -k data/plans --expand-includes 1                   # hub + children
 iwe find --fuzzy timer -f keys                                   # fuzzy title+key match
 iwe find --lexical "session log storage" -f keys                 # full-text ranking
 iwe find --filter '{type: plan}' -f keys                         # every plan
 iwe find --references data/adr/0001-timer-counts-wall-clock-time -f keys  # backlinks
 iwe find --filter '{type: plan, stage: done}' -f keys           # frontmatter query
 iwe find --filter '{rank: {$exists: true}}' --sort rank:1 -f keys   # the build order
-iwe tree -k data/plans -d 2                                      # subtree overview
 iwe new --key data/plans/20260801-my-plan                        # create at an explicit key
 iwe update -k data/bugs/foo --set stage=done                     # set frontmatter
 iwe rename <old-key> <new-key>                                   # move; references auto-update

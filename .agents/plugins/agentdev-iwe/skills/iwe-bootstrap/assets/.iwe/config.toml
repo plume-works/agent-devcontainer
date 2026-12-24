@@ -56,8 +56,7 @@ reverse = false
 # Document-schema bindings. Each entry names a schema file in .iwe/schemas/<name>.yaml
 # and a key-glob that binds it. Bindings are BY PATH, not by frontmatter fields,
 # and are relative to [workspace].path above (docs/knowledge), not to the repo
-# root or to .iwe/ itself. The extension-less hub keys (data/plans, data/bugs,
-# ...) match none of the directory globs; [schemas.hub] binds them by name.
+# root or to .iwe/ itself.
 # Run: iwe schema validate  (--explain shows the binding trace).
 
 [schemas.plan]
@@ -86,20 +85,6 @@ match = "data/guides/**"
 
 [schemas.someday]
 match = "data/someday/**"
-
-# Directory hubs are typed and validated like every other document.
-[schemas.hub]
-match = [
-  "data/adr",
-  "data/as-built",
-  "data/backlog",
-  "data/bugs",
-  "data/findings",
-  "data/guides",
-  "data/plans",
-  "data/releases",
-  "data/someday",
-]
 
 [schemas.tracker]
 match = ["data/product", "data/glossary"]

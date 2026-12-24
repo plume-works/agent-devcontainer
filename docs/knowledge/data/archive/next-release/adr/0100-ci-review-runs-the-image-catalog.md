@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: superseded
 supersedes:
 - adr/0041-ci-agent-jobs-run-lifecycle-commands
 ---

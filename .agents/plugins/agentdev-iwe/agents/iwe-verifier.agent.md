@@ -110,8 +110,8 @@ decision your prompt does not carry, stop and report it under
      `rank`
      (`iwe find --filter '{rank: {$exists: true}, stage: {$in: [done, cancelled]}}' -f keys`)
      or lives outside `data/archive/`; `iwe schema validate` violations;
-     `iwe stats` dangling links and the documents outside `data/archive/`
-     listed under Orphans.
+     `iwe stats` dangling links. Ignore its orphans: most documents have no
+     incoming link.
    - Report in the same CRITICAL/WARNING/SUGGESTION format, grouped by fix
      owner: "run `/agentdev-iwe:iwe-ship` on X", "revise plan Y", "close bug Z".
 
@@ -138,7 +138,7 @@ then:
 
 ## Rules
 
-- Report, never fix — even a one-character hub-section fix is someone else's
+- Report, never fix — even a one-character fix is someone else's
   commit, so the audit trail stays clean.
 - Zero CRITICAL findings are the required handoff for normal Ship; Verify
   supplies that verdict but never performs Ship's ADR or lifecycle mutations.

@@ -134,8 +134,11 @@ def opencode(settings: env.Settings, root: str) -> None:
     print(f'Registered the OpenCode bridge {bridge} in {config}.')
 
 
-def install_enabled(project: str) -> None:
+def install_enabled(settings: env.Settings, project: str) -> None:
     """Install at user scope each plugin that the project enables from another marketplace."""
+    if settings.raw('AGENTDEV_SKIP_ENABLED_PLUGINS'):
+        print('AGENTDEV_SKIP_ENABLED_PLUGINS is set; skipping the plugins the project enables.')
+        return
     path = Path(project) / '.claude' / 'settings.json'
     if not path.is_file():
         return

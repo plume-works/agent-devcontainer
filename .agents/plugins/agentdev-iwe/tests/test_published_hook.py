@@ -83,24 +83,11 @@ def test_published_hook_accepts_a_tick_with_evidence(consumer: Path, plugin_root
 
 
 BUG = '---\ntype: bug\nstage: done\n---\n\n# Bug: example\n\n## Symptom\n\nIt breaks.\n'
-HUB_CONFIG = '[workspace]\npath = "docs/knowledge"\n\n[schemas.hub]\nmatch = ["data/plans"]\n'
-HUB = '---\ntype: hub\n---\n\n# Plans\n\n'
 GRAPH_HOOKS = {
     'ship-records': (
         {'docs/knowledge/data/archive/1.0.0/bugs/example.md': BUG},
         {'docs/knowledge/data/archive/1.0.0/bugs/example.md': f'{BUG}\n## Fix\n\nFixed.\n'},
         'docs/knowledge/data/archive/1.0.0/bugs/example.md:1 ',
-    ),
-    'hub-order': (
-        {
-            '.iwe/config.toml': HUB_CONFIG,
-            'docs/knowledge/data/plans.md': f'{HUB}[B](plans/b.md)\n\n[A](plans/a.md)\n',
-        },
-        {
-            '.iwe/config.toml': HUB_CONFIG,
-            'docs/knowledge/data/plans.md': f'{HUB}[A](plans/a.md)\n\n[B](plans/b.md)\n',
-        },
-        'data/plans: plans/a.md is out of order',
     ),
     'banned-frontmatter-keys': (
         {'docs/knowledge/data/note.md': '---\ntype: note\nstatus: x\n---\n# Note\n'},
@@ -168,3 +155,39 @@ def test_published_shared_ranks_hook_names_a_shared_rank_and_passes(
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'rank 100 is shared by data/backlog/alpha, data/backlog/beta' in result.stdout
+
+
+def test_published_check_anchors_hook_skips_a_listed_span_only_in_its_file(
+    plugin_tmp_path: Path, plugin_root: Path
+) -> None:
+    """The consumer's ignore list lets one file name `root@pam`; another file still fails."""
+    record = '---\ntype: as-built\n---\n\n# Hypervisor\n\nLog in as `root@pam`.\n'
+    files = {
+        'docs/knowledge/check-anchors-ignore.yml': (
+            'docs/knowledge/data/as-built/hypervisor.md:\n  - root@pam\n'
+        ),
+        'docs/knowledge/data/as-built/hypervisor.md': record,
+        'docs/knowledge/data/guides/backup.md': record,
+    }
+
+    result = try_graph_hook(plugin_tmp_path, plugin_root, 'check-anchors', files)
+
+    assert result.returncode != 0
+    assert 'docs/knowledge/data/guides/backup.md:7 [anchor] `root@pam`' in result.stdout
+    assert 'hypervisor.md' not in result.stdout
+
+
+def test_published_check_anchors_hook_does_not_read_the_archive(
+    plugin_tmp_path: Path, plugin_root: Path
+) -> None:
+    """An archived plan is not read; the same text in a live guide fails."""
+    files = {
+        'docs/knowledge/data/archive/1.0.0/plans/20260101-old.md': '# Old\n\nSee `gone.py:7`.\n',
+        'docs/knowledge/data/guides/setup.md': '# Setup\n\nSee `gone.py:7`.\n',
+    }
+
+    result = try_graph_hook(plugin_tmp_path, plugin_root, 'check-anchors', files)
+
+    assert result.returncode != 0
+    assert 'docs/knowledge/data/guides/setup.md:3 [line-number]' in result.stdout
+    assert 'archive' not in result.stdout

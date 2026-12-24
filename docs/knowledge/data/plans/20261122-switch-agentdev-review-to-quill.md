@@ -16,8 +16,9 @@ sources:
 quill-as-a-service](https://github.com/plume-works/quill-as-a-service/blob/main/docs/plans/20261122-quill-as-a-service.md),
 in `plume-works/quill-as-a-service`, builds the service and proves it on
 `plume-works/images`. Until it is ready, this repository keeps
-`.github/workflows/ai-responder.yml`, its two actions, the `plume-works-review`
-environment, and the required `ai-review-present` check.
+`.github/workflows/ai-responder.yml`, which calls the workflow of
+`plume-works/quill-gha`, the `plume-works-review` environment, and the required
+`review / ai-review-present` check.
 
 The catalog's review skills assume the workflow: `request-review` reads the runs
 of `ai-responder.yml` and the `Claude PR Review Responder` check, and `pr-merge`
@@ -25,9 +26,9 @@ and `pr-eval-review-needed` describe `ai-review-present` as the gate.
 
 ## Approach
 
-One change removes the workflow, its actions, its CI hooks, and the cost scripts
-that read its runs. The `main` ruleset keeps its required approval and drops the
-`ai-review-present` check (quill-as-a-service
+One change removes the caller workflow and the cost scripts that read its runs.
+The `main` ruleset keeps its required approval and drops the
+`review / ai-review-present` check (quill-as-a-service
 [ADR-0001](https://github.com/plume-works/quill-as-a-service/blob/main/docs/adrs/0001-required-approval-is-the-only-ai-review-gate.md)),
 and the service configuration lists this repository
 ([ADR-0101](../adr/0101-ai-review-runs-in-quill-as-a-service.md)).
@@ -47,18 +48,11 @@ assignee trigger end with it and are cancelled.
 
 ## Implementation Steps
 
-### Task 1: Remove the workflow and its actions
+### Task 1: Remove the caller workflow
 
-**Files:** Delete: `.github/workflows/ai-responder.yml`,
-`.github/actions/run-claude-responder/action.yml`,
-`.github/actions/ai-review-status/action.yml`,
-`.github/actions/ai-review-status/review-gate.js`,
-`.github/actions/ai-review-status/review-gate.test.js`; Modify:
-`.github/workflows/ci.yml`
+**Files:** Delete: `.github/workflows/ai-responder.yml`
 
-- [ ] The workflow and both action directories are gone.
-- [ ] `.github/workflows/ci.yml` names neither `ai-review-status` in its path
-  filters nor `bun test ./.github/actions/ai-review-status`.
+- [ ] `.github/workflows/ai-responder.yml` is gone.
 
 ### Task 2: Remove the responder cost scripts
 
@@ -126,8 +120,7 @@ assignee trigger end with it and are cancelled.
 
 ### Task 8: Cancel the backlog tasks the workflow carried
 
-**Files:** Modify: `docs/knowledge/data/backlog.md`; Move:
-`docs/knowledge/data/backlog/test-responder-workflow-js.md`,
+**Files:** Move: `docs/knowledge/data/backlog/test-responder-workflow-js.md`,
 `docs/knowledge/data/backlog/fail-review-run-without-review.md`,
 `docs/knowledge/data/backlog/verify-assignee-review-automerge.md`
 
@@ -146,7 +139,8 @@ service configuration, when this plan's pull request merges.
 
 **Closed by:** a repository administrator, when this plan's pull request merges.
 
-- [ ] The `main` ruleset requires one approval and no `ai-review-present` check.
+- [ ] The `main` ruleset requires one approval and no
+  `review / ai-review-present` check.
 
 ### Task 11: Delete the review environment
 
@@ -208,6 +202,12 @@ service configuration, when this plan's pull request merges.
 [The AI review of this repository runs in
 quill-as-a-service](../adr/0101-ai-review-runs-in-quill-as-a-service.md)
 
+## Depends on
+
+[Extract the AI review workflow into
+plume-works/quill-gha](../archive/next-release/plans/20261223-extract-ai-review-to-quill-gha.md)
+moves the workflow whose caller Task 1 deletes.
+
 ## Verification
 
 ``` bash
@@ -250,5 +250,3 @@ The `rg` command prints nothing.
 - `.agents/plugins/agentdev/skills/pr-eval-review-needed/SKILL.md#why-this-decision-has-an-owner`
   — the gate the skill explains.
 - `README.md#pull-request-automation` — the workflow's description.
-- `.github/workflows/ci.yml` › "bun test ./.github/actions/ai-review-status" —
-  the CI step that tests the gate module.

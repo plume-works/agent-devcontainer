@@ -4,7 +4,6 @@ An ADR records one design decision and its reason.
 
 - Path: `data/adr/NNNN-<slug>.md`. `NNNN` is the next free four-digit number in
   `data/adr/` and `data/archive/*/adr/`.
-- Hub: `data/adr.md`.
 
 A decision gets an ADR only when all three of these are true:
 

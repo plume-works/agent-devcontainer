@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "agent-devcontainer",
+      "devDependencies": {
+        "prettier": "3.10.3",
+        "prettier-plugin-sort-json": "4.3.0",
+      },
+    },
+  },
+  "packages": {
+    "prettier": ["prettier@3.10.3", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA=="],
+
+    "prettier-plugin-sort-json": ["prettier-plugin-sort-json@4.3.0", "", { "peerDependencies": { "prettier": "^3.0.0" } }, "sha512-pH0+aCOHLvu6ketEQb/Kjdcu4TrwmgHSDCCZMdlm/lrZzXnW5ieyuaT9Hn1RtITgAmpyX6bJIG4fiyQiw3Hpbw=="],
+  }
+}

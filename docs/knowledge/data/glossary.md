@@ -144,8 +144,6 @@ a someday idea.
 
 **Tracker**: A living document that sessions edit in place.
 
-**Hub**: The list of the live documents of one type.
-
 **Inclusion link**: A link on its own line, which makes its target a child of
 the document.
 

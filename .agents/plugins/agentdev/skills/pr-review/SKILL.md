@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: 'Perform a thorough automated code review of a GitHub pull request, publishing feedback as a single GitHub pull request review with inline comments (a standalone comment only as fallback when inline posting fails). Use when asked to review a pull request, or when a PR is opened/reopened and an automated review is required. Keywords: PR review, code review, pull request review, automated review.'
+description: 'Perform a thorough automated code review of a GitHub pull request, publishing feedback as a single GitHub pull request review with inline comments (a finding GitHub will not place inline goes into the review summary). Use when asked to review a pull request, or when a PR is opened/reopened and an automated review is required. Keywords: PR review, code review, pull request review, automated review.'
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/agent-code/*)
 ---
 
@@ -16,6 +16,8 @@ Use this skill to review a pull request's diff and publish feedback as a GitHub 
 ## Prerequisites
 
 - `gh` must be installed and authenticated
+- A repository whose `.agentdev.toml` has a `[pr-review.review-app]` table posts the review as that GitHub App; `op` must then be authenticated, through `OP_SERVICE_ACCOUNT_TOKEN` or a signed-in session
+- `AGENTDEV_REVIEW_GH_TOKEN`, when set, is the token the review posts with, and `.agentdev.toml` is not read
 - REPO (`owner/name`) and PR NUMBER must be known — read them from the workflow context or ask the user if not provided
 
 ## Review Focus
@@ -135,5 +137,6 @@ Concretely:
 
 ## Constraints
 
-- **Never execute code** — no test run, build, linter, dependency install or sync, `docker`, or `devcontainer` command, in this session or in any pass or validator it dispatches. CI runs those; a review reads the diff and the head commit. A pass or validator never reads CI results either: it states the Trigger, Path, and Outcome from the code alone. This skill's own `agent-code/` scripts are the only programs it runs.
+- **Never execute code** — no test run, build, linter, dependency install or sync, `docker`, or `devcontainer` command, in this session or in any pass or validator it dispatches. CI runs those; a review reads the diff and the head commit. A pass or validator never reads CI results either: it states the Trigger, Path, and Outcome from the code alone. This skill's own `agent-code/` scripts are the only programs it runs. Read and search only with the Read tool, `grep`, `rg`, `find`, `head`, `tail`, `cat`, `git`, and `gh`. Write a file only with the Write tool: never with `sed`, a heredoc, or a redirect into a file. Never write a shell loop.
+- **Shell commands stay inside the checkout**, in this session and in every pass and validator; say so in each dispatch prompt. Read a file outside it only with the Read tool: this skill's references, the shared rules, and a saved tool result. Except to run this skill's own `agent-code/` scripts, never name a path outside the checkout in a shell command. Never `cd` out of the checkout, and never use `git -C`. Never use `awk` or `gh api`. A command with one refused part is refused whole: keep every part of a chain within these rules.
 - **CI results: one look, from this session, never a wait.** Only this session, while publishing the review in Step 7, may read CI results — one `gh pr checks`, plus `gh run view --log-failed` for a check that has already failed — to cite a finished check beside a finding. A check still running is left out. Never wait for one: no `--watch`, `gh run watch`, `sleep`, or polling loop.

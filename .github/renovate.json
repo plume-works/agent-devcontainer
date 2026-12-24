@@ -48,6 +48,11 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "git-refs releases carry no timestamp, so a release-age wait would keep the update pending.",
+      "matchDatasources": ["git-refs"],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "The base image publishes only `edge`, so Renovate moves its digest. A bump edits the image Dockerfile, which rebuilds and accepts the image from the new base before it can merge. That is what makes automerge safe here.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/plume-works/devcontainer-base"],
@@ -81,14 +86,23 @@
       ]
     },
     {
-      "description": "npm packages the local pre-commit hooks run through `bunx --package <name>@<version>` or `bunx <name>@<version>`.",
+      "description": "npm packages the local pre-commit hooks run through `bunx --package <name>@<version>`.",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.pre-commit-config\\.yaml$/"],
       "matchStrings": [
-        "bunx --package (?<depName>renovate)@(?<currentValue>[0-9][^\\s]*)",
-        "bunx (?<depName>prettier)@(?<currentValue>[0-9][^\\s]*)"
+        "bunx --package (?<depName>renovate)@(?<currentValue>[0-9][^\\s]*)"
       ],
       "datasourceTemplate": "npm"
+    },
+    {
+      "description": "The commit of plume-works/quill-gha whose review workflow ai-responder.yml calls.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/ai-responder\\.yml$/"],
+      "matchStrings": [
+        "uses: plume-works/quill-gha/\\S+@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "https://github.com/plume-works/quill-gha",
+      "datasourceTemplate": "git-refs"
     }
   ]
 }

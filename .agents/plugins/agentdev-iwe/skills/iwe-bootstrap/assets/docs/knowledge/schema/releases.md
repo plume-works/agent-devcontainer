@@ -4,7 +4,6 @@ A release page says what one cut version changed. Only the release cut writes
 it, and nothing edits it after the cut.
 
 - Path: `data/releases/<version>.md`. The version is a semantic version.
-- Hub: `data/releases.md`.
 
 ``` yaml
 ---

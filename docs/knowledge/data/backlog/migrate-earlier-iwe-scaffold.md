@@ -18,15 +18,29 @@ plans, bugs, tasks, and features listed in their hubs. The current scaffold and
 the workflow rulebooks write the new layout, so once such a consumer updates the
 catalog its graph is checked against rules it does not meet.
 
-The work: give that consumer a migration path —
+A consumer that already has the single-home layout can still have hubs. It needs
+only the steps about hubs and about the `rev` of the hooks.
+
+The work: give each consumer a migration path —
 
 - copy the new `.iwe/` bindings and schemas: `finding`, `guide`, the archive
   globs, and no `okf-log`;
-- add the findings and guides hubs;
+- remove the hubs (`data/plans.md`, `data/bugs.md`, …) with `iwe delete`, their
+  `[schemas.hub]` binding, `.iwe/schemas/hub.yaml`,
+  `docs/knowledge/schema/hubs.md`, and the `hub-order` hook entry, and list only
+  the trackers in `data/index.md`;
+- move the `rev` of the published hooks and the catalog in one change, because
+  each `ship-records` accepts only the Ship reviews that its own catalog writes
+  or an earlier one wrote;
 - fold each architecture note into the owning spec's `## Rationale`, a finding,
   or a guide;
 - move each closed document to `data/archive/<release>/<folder>/` by the release
   that took it, and drop `released`;
 - replace each release-page link with its text, and delete `data/log.md`.
+
+Before a hub is removed, its sections are compared with the `stage` and
+`priority` of each member, and a mismatch is settled in the frontmatter. The
+order of a list that is deliberate, and not the order of filing, is recorded as
+`rank`.
 
 The plan decides the form of the migration.

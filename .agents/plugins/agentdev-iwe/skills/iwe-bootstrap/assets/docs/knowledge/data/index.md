@@ -7,30 +7,7 @@ okf_version: '0.2'
 - [Product](product.md) - What the product is, who it is for, and the decisions
   every plan and ADR derives from.
 
-# Work
-
-- [Plans](plans.md) - The active plans, which `docs/knowledge/schema/plans.md`
-  defines.
-- [Backlog](backlog.md) - The open backlog tasks, which
-  `docs/knowledge/schema/backlog-tasks.md` defines.
-- [Someday](someday.md) - The someday ideas, which
-  `docs/knowledge/schema/someday-ideas.md` defines.
-
-# Delivery
-
-- [Bugs](bugs.md) - The open bugs, which `docs/knowledge/schema/bugs.md`
-  defines.
-- [Releases](releases.md) - The release pages, which
-  `docs/knowledge/schema/releases.md` defines.
-
 # Reference
 
-- [ADRs](adr.md) - The live ADRs, which `docs/knowledge/schema/adrs.md` defines.
-- [As built](as-built.md) - The as-built records, which
-  `docs/knowledge/schema/as-built.md` defines.
-- [Findings](findings.md) - The findings, which
-  `docs/knowledge/schema/findings.md` defines.
-- [Guides](guides.md) - The guides, which `docs/knowledge/schema/guides.md`
-  defines.
 - [Glossary](glossary.md) - The shared language of the project - the terms
   specific to it, each with one name.
