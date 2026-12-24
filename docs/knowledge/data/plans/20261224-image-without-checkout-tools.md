@@ -135,7 +135,7 @@ image must supply it.
 - [x] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
   so one pull request moves every uv pin.
 - [x] `/home/dev/.local/bin` is the first entry of the image's `PATH`.
-- [ ] The direct-consumer fixture gets this repository's `mise.toml`,
+- [x] The direct-consumer fixture gets this repository's `mise.toml`,
   `mise.lock`, `mise.dev.toml`, `mise.dev.lock`, and `scripts/install-toolchain`
   when `Consumer` creates its workspace, because the create phase of the fixture
   needs uv and pre-commit.

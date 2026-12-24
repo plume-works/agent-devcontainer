@@ -26,6 +26,13 @@ CLI = shlex.split(
     os.environ.get('AGENTDEV_DEVCONTAINER_CLI', 'bunx --bun @devcontainers/cli@0.80.2')
 )
 LABEL = 'agentdev.test=devcontainer-fixture'
+TOOLCHAIN = (
+    'mise.toml',
+    'mise.lock',
+    'mise.dev.toml',
+    'mise.dev.lock',
+    'scripts/install-toolchain',
+)
 
 pytestmark = pytest.mark.skipif(
     not IMAGE
@@ -42,6 +49,10 @@ class Consumer:
         self.id = uuid4().hex[:8]
         self.workspace = TMP_ROOT / f'dc-{fixture}-{self.id}'
         shutil.copytree(FIXTURES / f'devcontainer-{fixture}', self.workspace, symlinks=True)
+        # The create phase installs uv and pre-commit from the checkout: see ADR-0126.
+        (self.workspace / 'scripts').mkdir(exist_ok=True)
+        for name in TOOLCHAIN:
+            shutil.copy(REPO_ROOT / name, self.workspace / name)
         for command in (['init', '-q', '-b', 'main'], ['add', '-A']):
             subprocess.run(['git', *command], cwd=self.workspace, check=True)
         subprocess.run(
