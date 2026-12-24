@@ -139,7 +139,7 @@ image must supply it.
   `mise.lock`, `mise.dev.toml`, `mise.dev.lock`, and `scripts/install-toolchain`
   when `Consumer` creates its workspace, because the create phase of the fixture
   needs uv and pre-commit.
-- [ ] The two image tests that `## Acceptance` names exist.
+- [x] The two image tests that `## Acceptance` names exist.
 - [x] In `ci.yml`, the paths filter still lists `mise*.toml` and `mise*.lock`,
   under the comment for the devcontainer suite and its environment.
 - [x] The comment in `mise.dev.toml` names the Dev Container and CI jobs, not
