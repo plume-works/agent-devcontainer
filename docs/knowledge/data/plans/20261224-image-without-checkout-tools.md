@@ -86,7 +86,8 @@ image has them, so the nested engine keeps its limits throughout.
 **Files:** Modify: `py_packages/agentdev_runtime/agentdev_runtime/git.py`,
 `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py`,
 `py_packages/agentdev_runtime/agentdev_runtime/cli.py`,
-`scripts/tests/test_agentdev_devcontainer_lifecycle.py`; Delete:
+`scripts/tests/test_agentdev_devcontainer_lifecycle.py`,
+`scripts/tests/test_agent_runtime_state.py`; Delete:
 `scripts/tests/test_setup_gh_credential_helper.py`
 
 - [ ] `git.credential_helper`, its `git credential-helper` subcommand, its call
@@ -155,7 +156,8 @@ image must supply it.
 - [ ] The `dev-container-ci` job of `ci.yml` does not check for the image's
   copy.
 - [ ] The comments in `ci.yml` and `.pre-commit-config.yaml` do not say that the
-  image carries `validate_agent_files`.
+  image carries `validate_agent_files`, and the one that points at ADR-0056
+  points at ADR-0126.
 
 ### Task 7: Drop the apt packages and the locale setup
 
@@ -287,12 +289,12 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
 
 ## Verification
 
-- `uv run pytest py_packages/agentdev_runtime scripts/tests/test_agentdev_devcontainer_lifecycle.py scripts/tests/test_install_toolchain.py scripts/tests/test_cloud_startup.py scripts/tests/test_renovate_post_upgrade.py`
+- `uv run pytest py_packages/agentdev_runtime scripts/tests/test_agentdev_devcontainer_lifecycle.py scripts/tests/test_agent_runtime_state.py scripts/tests/test_install_toolchain.py scripts/tests/test_cloud_startup.py scripts/tests/test_renovate_post_upgrade.py`
 - `mise -E dev exec --locked -- hadolint docker/devcontainer/agentdev-devcontainer.Dockerfile`
 - `mise -E dev exec --locked -- actionlint .github/workflows/ci.yml .github/workflows/primary-checks.yml .github/workflows/renovate.yml .github/workflows/validate-renovate-config.yml`
 - `git grep -nE "apt-get|install-toolchain|MISE_|VALIDATE_AGENT_FILES|daemon\.json|en_US" -- docker/devcontainer/agentdev-devcontainer.Dockerfile .dockerignore`
   prints nothing.
-- `git grep -nE "ADR-0111|ADR-0036" -- README.md mise.toml mise.dev.toml scripts/install-toolchain scripts/renovate-post-upgrade.py .claude/startup.py .github/renovate.json .github/workflows/ci.yml .github/workflows/primary-checks.yml .github/workflows/renovate.yml .github/workflows/validate-renovate-config.yml docker/devcontainer/agentdev-devcontainer.Dockerfile .pre-commit-config.yaml`
+- `git grep -nE "ADR-0111|ADR-0036|ADR-0056" -- README.md mise.toml mise.dev.toml scripts/install-toolchain scripts/renovate-post-upgrade.py .claude/startup.py .github/renovate.json .github/workflows/ci.yml .github/workflows/primary-checks.yml .github/workflows/renovate.yml .github/workflows/validate-renovate-config.yml docker/devcontainer/agentdev-devcontainer.Dockerfile .pre-commit-config.yaml`
   prints nothing.
 - The image tests need the built image and a Docker daemon that runs privileged
   containers. The `devcontainer-acceptance` job of `ci.yml` runs them on the
@@ -329,8 +331,12 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
 - `.github/renovate.json#packageRules` › "astral-sh/uv" — the uv group.
 - `scripts/tests/test_agentdev_devcontainer_image.py@Consumer` — creates the
   fixture workspace.
-- `.github/workflows/ci.yml#jobs.candidate-pre-commit`
-- `.github/workflows/ci.yml#jobs.dev-container-ci`
-- `.github/workflows/primary-checks.yml#jobs.pre-commit`
-- `.github/workflows/renovate.yml#jobs.renovate`
-- `.github/workflows/validate-renovate-config.yml#jobs.validate`
+- `.github/workflows/ci.yml#jobs.candidate-pre-commit` — gains the toolchain
+  install.
+- `.github/workflows/ci.yml#jobs.dev-container-ci` — loses the check for the
+  image's `validate_agent_files`.
+- `.github/workflows/primary-checks.yml#jobs.pre-commit` — gains the toolchain
+  install.
+- `.github/workflows/renovate.yml#jobs.renovate` — gains the toolchain install.
+- `.github/workflows/validate-renovate-config.yml#jobs.validate` — gains the
+  toolchain install.
