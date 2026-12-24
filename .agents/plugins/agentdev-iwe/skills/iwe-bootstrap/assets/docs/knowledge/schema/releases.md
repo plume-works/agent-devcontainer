@@ -5,7 +5,7 @@ it, and nothing edits it after the cut.
 
 - Path: `data/releases/<version>.md`. The version is a semantic version.
 
-``` yaml
+```yaml
 ---
 type: release # required
 version: 0.1.0 # required

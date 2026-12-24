@@ -5,7 +5,7 @@ plan or a quick fix. A task that one session cannot complete becomes a plan.
 
 - Path: `data/backlog/<slug>.md`.
 
-``` yaml
+```yaml
 ---
 type: task # required
 stage: pending # required: see the table

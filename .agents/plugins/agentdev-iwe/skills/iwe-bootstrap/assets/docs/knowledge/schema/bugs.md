@@ -6,7 +6,7 @@ holds the report and the investigation.
 
 - Path: `data/bugs/<slug>.md`.
 
-``` yaml
+```yaml
 ---
 type: bug # required
 stage: pending # required: see the table
