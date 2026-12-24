@@ -72,7 +72,7 @@ image has them, so the nested engine keeps its limits throughout.
   `MISE_ENV=dev` and the directory `.local/bin` of the home, before `uv sync`.
 - [x] When the script exits with a status other than 0, `project.sync` raises a
   `ProjectError` that names the toolchain install, and does not run `uv sync`.
-- [ ] When the checkout has no `scripts/install-toolchain`, `project.sync`
+- [x] When the checkout has no `scripts/install-toolchain`, `project.sync`
   raises the same error and does not run `uv sync`.
 - [ ] `agentdev-runtime project sync` prints a `ProjectError` on stderr and
   exits 1, as the lifecycle commands already do.
