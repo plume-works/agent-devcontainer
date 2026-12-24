@@ -62,7 +62,7 @@ jobs:
     # The same digest as devcontainer-compose-pins.yml, so the hooks run the tools the
     # image installs.
     container:
-      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:e369639237bb542a048ca25d96d13e002a5b5d51c4d344a58307a12222f0f270
+      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:a65bda9a8654ba3f165053d87e25f2be6f55ecafa2ca0f7787491704b2eca909
     timeout-minutes: 30
     env:
       # checkout trusts the workspace only within its own step; the container user
