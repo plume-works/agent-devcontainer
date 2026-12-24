@@ -48,7 +48,7 @@ jobs:
     # The same digest as devcontainer-compose-pins.yml, so a digest bump runs this
     # required check inside the new image.
     container:
-      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:e369639237bb542a048ca25d96d13e002a5b5d51c4d344a58307a12222f0f270
+      image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:a65bda9a8654ba3f165053d87e25f2be6f55ecafa2ca0f7787491704b2eca909
     timeout-minutes: 15
     steps:
       - name: Checkout repository
