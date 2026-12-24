@@ -100,7 +100,7 @@ image has them, so the nested engine keeps its limits throughout.
 `.github/workflows/validate-renovate-config.yml`,
 `scripts/renovate-post-upgrade.py`
 
-- [ ] The jobs `candidate-pre-commit` of `ci.yml` and `pre-commit` of
+- [x] The jobs `candidate-pre-commit` of `ci.yml` and `pre-commit` of
   `primary-checks.yml` run `scripts/install-toolchain /usr/local/bin` with
   `MISE_ENV=dev` after the checkout and before `uv sync`.
 - [ ] The jobs `renovate` of `renovate.yml` and `validate` of

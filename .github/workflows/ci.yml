@@ -291,6 +291,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install the toolchain
+        run: scripts/install-toolchain /usr/local/bin
+        env:
+          MISE_ENV: dev
+
       - name: uv sync
         run: uv sync --locked
 
