@@ -12,13 +12,15 @@ import urllib.request
 
 # Declares the iwe that the hooks and .iwe/ migrations run: see ADR-0126.
 TOOLCHAIN = 'mise.toml'
+# A second iwe workspace: iwe at the root does not follow the links into it.
+SCAFFOLD = '.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets'
 # Pins the mise release, and its digests, for hosts without mise: see ADR-0126.
 INSTALLER = 'scripts/install-toolchain'
 MISE_RELEASES = 'https://github.com/jdx/mise/releases/download'
 
 
-def run(*command: str, check: bool = True) -> int:
-    return subprocess.run(command, check=check).returncode
+def run(*command: str, check: bool = True, cwd: str | None = None) -> int:
+    return subprocess.run(command, check=check, cwd=cwd).returncode
 
 
 def mise_checksums(version: str) -> str:
@@ -83,10 +85,13 @@ def main() -> int:
     if TOOLCHAIN in changed:
         locked = ('mise', 'exec', '--locked', '--')
         run(*locked, 'iwe', 'normalize')
+        run(*locked, 'iwe', 'normalize', cwd=SCAFFOLD)
     # pre-commit through uv, not the toolchain's copy: see ADR-0050.
-    # Post-upgrade runs on the base branch; the guard is for commits.
+    # Post-upgrade runs on the base branch; the guard is for commits. iwe-normalize fails on any
+    # uncommitted change, and the bump itself is one.
+    skips = 'no-commit-to-branch,iwe-normalize'
     skip = os.environ.get('SKIP')
-    os.environ['SKIP'] = f'{skip},no-commit-to-branch' if skip else 'no-commit-to-branch'
+    os.environ['SKIP'] = f'{skip},{skips}' if skip else skips
     pre_commit = (*locked, 'uv', 'run', '--frozen', 'pre-commit', 'run', '--files')
     if run(*pre_commit, *changed_files(), check=False):
         run(*pre_commit, *changed_files())

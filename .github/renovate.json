@@ -15,6 +15,7 @@
       "mise*.lock",
       "scripts/install-toolchain",
       ".agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/.iwe/**",
+      ".agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/docs/knowledge/**",
       "docs/knowledge/**",
       ".devcontainer/**",
       "devcontainer-compose-pins.yml",

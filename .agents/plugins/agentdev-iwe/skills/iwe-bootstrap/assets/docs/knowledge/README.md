@@ -30,7 +30,7 @@ own file, so parallel pull requests rarely conflict in the graph.
 2. **Install [IWE](https://iwe.md)** — the CLI that gives the graph its queries,
    renames, and validation:
 
-   ``` bash
+   ```bash
    brew install iwe-org/iwe/iwe
    ```
 
@@ -61,7 +61,7 @@ picks up exactly where this one stopped.
 
 Ask questions against the graph instead of re-reading the codebase:
 
-``` bash
+```bash
 iwe find --filter '{type: plan, stage: done}' -f keys               # what shipped
 iwe find --filter '{rank: {$exists: true}}' --sort rank:1 -f keys    # the build order
 iwe find --references data/adr/0001-timer-counts-wall-clock-time -f keys  # what cites this ADR

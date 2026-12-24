@@ -28,7 +28,7 @@ A statement that fails a test has a different home:
 | It is intended, and nobody confirmed it         | The backlog task that confirms   |
 | It tells what changed, or what was tried        | Nowhere: git history records it  |
 
-``` yaml
+```yaml
 ---
 type: as-built # required
 description: One sentence that names the system and its role. # required

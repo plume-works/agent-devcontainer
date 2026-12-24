@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -14,9 +15,15 @@ from scratch import TMP_ROOT
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = 'scripts/renovate-post-upgrade.py'
-TOOLCHAIN = 'mise.toml'
+_spec = importlib.util.spec_from_file_location('renovate_post_upgrade', REPO_ROOT / SCRIPT)
+assert _spec is not None and _spec.loader is not None
+post_upgrade = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(post_upgrade)
+TOOLCHAIN = post_upgrade.TOOLCHAIN
+SCAFFOLD = post_upgrade.SCAFFOLD
+INSTALLER = post_upgrade.INSTALLER
 IWE_CONFIG = '.iwe/config.toml'
-INSTALLER = 'scripts/install-toolchain'
+SCAFFOLD_CONFIG = f'{SCAFFOLD}/{IWE_CONFIG}'
 OLD_X64, OLD_ARM64, NEW_X64, NEW_ARM64 = ('a' * 64, 'b' * 64, 'c' * 64, 'd' * 64)
 
 
@@ -69,6 +76,7 @@ def repo() -> Iterator[Path]:
     root = TMP_ROOT / f'post-upgrade-{uuid4().hex}'
     (root / 'scripts').mkdir(parents=True)
     (root / '.iwe').mkdir()
+    (root / SCAFFOLD / '.iwe').mkdir(parents=True)
     (root / 'bin').mkdir()
     shutil.copy(REPO_ROOT / SCRIPT, root / SCRIPT)
     for name, body in (('uv', UV_STUB), ('mise', MISE_STUB)):
@@ -76,7 +84,7 @@ def repo() -> Iterator[Path]:
         (root / 'bin' / name).chmod(0o755)
     (root / '.gitignore').write_text('bin/\nstub.log*\n.tmp/\nrelease/\n')
     (root / INSTALLER).write_text(installer('1.0.0'))
-    for path in ('pins.yml', 'gone.yml', IWE_CONFIG):
+    for path in ('pins.yml', 'gone.yml', IWE_CONFIG, SCAFFOLD_CONFIG):
         (root / path).write_text('original\n')
     (root / TOOLCHAIN).write_text('original\n')
     try:
@@ -168,14 +176,14 @@ def test_pre_commit_trusts_the_clone_without_a_toolchain_change(repo: Path) -> N
     assert (repo / 'stub.log.trusted').read_text().splitlines() == [str(repo), str(repo)]
 
 
-def test_pre_commit_skips_the_default_branch_guard_on_every_pass(repo: Path) -> None:
-    """Both passes run on the base branch, so both skip no-commit-to-branch."""
+def test_pre_commit_skips_the_commit_time_hooks_on_every_pass(repo: Path) -> None:
+    """Both passes see an uncommitted bump on the base branch, so both skip its guards."""
     (repo / 'pins.yml').write_text('bumped\n')
 
     code, _ = run(repo, STUB_PRECOMMIT_REWRITE=str(repo / 'pins.yml'))
 
     assert code == 0
-    assert pre_commit_skips(repo) == ['no-commit-to-branch', 'no-commit-to-branch']
+    assert pre_commit_skips(repo) == ['no-commit-to-branch,iwe-normalize'] * 2
 
 
 def test_pre_commit_skip_keeps_the_callers_value(repo: Path) -> None:
@@ -185,7 +193,7 @@ def test_pre_commit_skip_keeps_the_callers_value(repo: Path) -> None:
     code, _ = run(repo, SKIP='fixture-hook')
 
     assert code == 0
-    assert pre_commit_skips(repo) == ['fixture-hook,no-commit-to-branch']
+    assert pre_commit_skips(repo) == ['fixture-hook,no-commit-to-branch,iwe-normalize']
 
 
 def test_toolchain_bump_runs_the_bumped_iwe_before_pre_commit(repo: Path) -> None:
@@ -195,12 +203,25 @@ def test_toolchain_bump_runs_the_bumped_iwe_before_pre_commit(repo: Path) -> Non
     code, calls = run(repo)
 
     assert code == 0
-    pre_commit = f'uv run --frozen pre-commit run --files {IWE_CONFIG} {TOOLCHAIN}'
+    pre_commit = (
+        f'uv run --frozen pre-commit run --files {SCAFFOLD_CONFIG} {IWE_CONFIG} {TOOLCHAIN}'
+    )
     assert calls == [
+        f'mise exec --locked -- iwe normalize | trusted={repo}',
         f'mise exec --locked -- iwe normalize | trusted={repo}',
         f'mise exec --locked -- {pre_commit} | trusted={repo}',
         pre_commit,
     ]
+
+
+def test_toolchain_bump_migrates_the_scaffold_workspace(repo: Path) -> None:
+    """The locked iwe normalizes the scaffold as its own workspace."""
+    (repo / TOOLCHAIN).write_text('bumped\n')
+
+    code, _ = run(repo)
+
+    assert code == 0
+    assert (repo / SCAFFOLD_CONFIG).read_text() == 'migrated\n'
 
 
 def test_toolchain_bump_runs_both_pre_commit_passes_under_the_bumped_iwe(repo: Path) -> None:
@@ -210,12 +231,14 @@ def test_toolchain_bump_runs_both_pre_commit_passes_under_the_bumped_iwe(repo: P
     code, calls = run(repo, STUB_PRECOMMIT_REWRITE=str(repo / 'pins.yml'))
 
     assert code == 0
+    pre_commit = (
+        f'uv run --frozen pre-commit run --files {SCAFFOLD_CONFIG} {IWE_CONFIG} {TOOLCHAIN}'
+    )
     assert [call for call in calls if call.startswith('mise')] == [
         f'mise exec --locked -- iwe normalize | trusted={repo}',
-        f'mise exec --locked -- uv run --frozen pre-commit run --files {IWE_CONFIG} {TOOLCHAIN}'
-        f' | trusted={repo}',
-        f'mise exec --locked -- uv run --frozen pre-commit run --files {IWE_CONFIG} {TOOLCHAIN}'
-        f' pins.yml | trusted={repo}',
+        f'mise exec --locked -- iwe normalize | trusted={repo}',
+        f'mise exec --locked -- {pre_commit} | trusted={repo}',
+        f'mise exec --locked -- {pre_commit} pins.yml | trusted={repo}',
     ]
 
 

@@ -142,7 +142,7 @@ know:
 
 ## iwe CLI cheatsheet
 
-``` bash
+```bash
 iwe retrieve -k data/adr/0001-timer-counts-wall-clock-time       # read a doc
 iwe find --fuzzy timer -f keys                                   # fuzzy title+key match
 iwe find --lexical "session log storage" -f keys                 # full-text ranking

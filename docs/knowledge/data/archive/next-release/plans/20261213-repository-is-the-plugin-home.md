@@ -179,7 +179,7 @@ A helper that loses its last caller goes with that caller.
 
 - [x] `## What is it` has this body, word for word:
 
-  ``` markdown
+  ```markdown
   The home of the `agentdev` and `agentdev-iwe` plugins for Claude Code and
   OpenCode, and of the IWE knowledge base that records how they are built and
   why. The repository also builds the `agentdev-devcontainer` image on
@@ -190,7 +190,7 @@ A helper that loses its last caller goes with that caller.
 
 - [x] `## Users` has this body, word for word:
 
-  ``` markdown
+  ```markdown
   Two audiences:
 
   - **This repository's maintainers** — build and evolve the `agentdev` and
@@ -208,7 +208,7 @@ A helper that loses its last caller goes with that caller.
 
 - [x] `## Platforms` has this body:
 
-  ``` markdown
+  ```markdown
   - **Distribution**: the plugins, through this repository's Claude Code plugin
     marketplace (`.claude-plugin/marketplace.json`) and the pre-commit hooks of
     `.pre-commit-hooks.yaml`. `agentdev-lib` is published to PyPI.
@@ -232,7 +232,7 @@ A helper that loses its last caller goes with that caller.
   entries for `.agents/plugins/agentdev/`, the mise files, `.devcontainer/`, and
   `py_packages/agentdev_runtime/`:
 
-  ``` markdown
+  ```markdown
     - `.agents/plugins/agentdev/` and `.agents/plugins/agentdev-iwe/` — the
       canonical source of the two plugins for Claude Code and OpenCode (agents,
       skills, `bin/` scripts). `.claude-plugin/marketplace.json` publishes them,
@@ -256,7 +256,7 @@ A helper that loses its last caller goes with that caller.
 
 The maintainer approved this outline, word for word:
 
-``` markdown
+```markdown
 - Intro + "What you get" + Coder paragraph: rewrite around the plugins and the knowledge base.
 - Quick start ("Use the image", "Derive a custom image"): drop.
 - Services and troubleshooting: trim — drop agentdev-xpra and firewall mentions; keep units, health commands, volumes table.
@@ -274,7 +274,7 @@ quill-as-a-service](../../../plans/20261122-switch-agentdev-review-to-quill.md).
 
 - [x] `README.md` starts with this text, before `## The plugin catalog`:
 
-  ``` markdown
+  ```markdown
   # agent-devcontainer
 
   The home of the `agentdev` and `agentdev-iwe` plugins for Claude Code and
@@ -409,7 +409,7 @@ None.
 
 ## Verification
 
-``` bash
+```bash
 uv run pytest py_packages/agentdev_runtime scripts/tests/test_agentdev_devcontainer_lifecycle.py \
   scripts/tests/test_environment_health.py scripts/tests/test_agent_runtime_state.py \
   scripts/tests/test_devcontainer_init.py
