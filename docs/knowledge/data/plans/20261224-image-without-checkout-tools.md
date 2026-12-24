@@ -194,7 +194,7 @@ plume-works/images#277.
 `scripts/install-toolchain`, `scripts/renovate-post-upgrade.py`,
 `.claude/startup.py`, `.github/renovate.json`
 
-- [ ] `README.md` and `product.md` say that the checkout installs its tools and
+- [x] `README.md` and `product.md` say that the checkout installs its tools and
   that `agentdev-runtime` is the one program of this repository in the image.
 - [ ] Each comment or description in these files that points at ADR-0111 points
   at ADR-0126.
