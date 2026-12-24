@@ -154,7 +154,7 @@ image must supply it.
 - [x] The Dockerfile has no `validate_agent_files` install, no
   `VALIDATE_AGENT_FILES_VERSION`, and no label for it, and `.dockerignore` does
   not let the package into the build context.
-- [ ] The `dev-container-ci` job of `ci.yml` does not check for the image's
+- [x] The `dev-container-ci` job of `ci.yml` does not check for the image's
   copy.
 - [ ] The comments in `ci.yml` and `.pre-commit-config.yaml` do not say that the
   image carries `validate_agent_files`, and the one that points at ADR-0056
