@@ -35,7 +35,7 @@ review posted with that token counts toward a repository ruleset.
 A repository opts in with `.agentdev.toml` at its root
 ([ADR-0120](../../../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
 
-``` toml
+```toml
 [pr-review.review-app]
 op-vault-id = ""
 op-item-id = ""

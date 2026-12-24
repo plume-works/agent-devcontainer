@@ -69,7 +69,7 @@ the worktree stays clean for the baseline check, and delete it afterwards. Its
 body tells the process to treat its prompt as the user's first message and to
 follow the skill that message invokes.
 
-``` bash
+```bash
 claude -p --verbose --output-format stream-json \
   --plugin-dir <catalog plugin directory in the fixture checkout> \
   --agent <runner> \
@@ -121,7 +121,7 @@ marker; `outer` lists its tools, dispatches `inner`, and replies
 dispatches `outer-explicit` to reach depth 3, and `outer-noagent` is the control
 with `tools: Read`.
 
-``` markdown
+```markdown
 ---
 name: inner
 description: Reports the inner marker. Dispatched only by the spike prompts.
@@ -131,7 +131,7 @@ tools: Read
 Reply with exactly INNER-MARKER-7310 and nothing else. Use no tools.
 ```
 
-``` markdown
+```markdown
 ---
 name: outer-explicit
 description: Dispatches the inner agent and relays its answer. Dispatched only by the spike prompts.
@@ -153,7 +153,7 @@ transcript's `.meta.json`, which records `spawnDepth` and `parentAgentId`, or
 `opencode session export <id>` of the `outer` session showing a `task` call
 whose input names `inner`.
 
-``` bash
+```bash
 claude -p 'Use the Agent tool with subagent_type "outer-explicit" and prompt "Give your marker." Relay its final answer verbatim and nothing else.' \
   --model haiku --allowedTools "Agent,Read" --output-format stream-json --verbose </dev/null
 opencode run -m openai/gpt-6.1-sol --format json \

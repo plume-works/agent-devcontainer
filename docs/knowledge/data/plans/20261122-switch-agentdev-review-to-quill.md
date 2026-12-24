@@ -210,7 +210,7 @@ moves the workflow whose caller Task 1 deletes.
 
 ## Verification
 
-``` bash
+```bash
 uv run pytest .agents/plugins/agentdev/tests/test_request_review.py scripts/tests
 uv run validate_agent_files --recommend . --require-marketplace claude
 test ! -e .github/workflows/ai-responder.yml

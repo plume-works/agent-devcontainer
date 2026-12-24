@@ -256,7 +256,7 @@ to 11.
 ### Task 13: Copy this repository's settings to plume-works/quill-gha
 
 **Closed by:** the session implementing this plan, through `gh api`, after Task
-12\.
+12.
 
 - [x] The merge options match this repository: squash only, title and body from
   the pull request, auto-merge allowed, branches deleted on merge, update branch
@@ -317,7 +317,7 @@ step that echoes a fixed line. The pull request is closed unmerged.
 `ai-responder.yml` keeps `on:` and has one job, `review`, that uses
 `plume-works/quill-gha/.github/workflows/ai-review.yml@<sha> # main` and passes
 the three secrets by name. The `<sha>` is a commit that holds the change of Task
-23\. A regex manager in `.github/renovate.json` moves that pin through the
+23. A regex manager in `.github/renovate.json` moves that pin through the
 `git-refs` datasource, and a package rule sets `minimumReleaseAge: null` for the
 `git-refs` datasource.
 
@@ -430,7 +430,7 @@ plume-works/quill-gha](../../../adr/0123-ai-review-workflow-lives-in-quill-gha.m
 
 ## Verification
 
-``` bash
+```bash
 uv run pytest .agents/plugins/agentdev/tests/test_request_review.py scripts/tests
 uv run validate_agent_files --recommend . --require-marketplace claude
 test ! -e .github/actions/run-claude-responder
