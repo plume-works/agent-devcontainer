@@ -68,7 +68,7 @@ image has them, so the nested engine keeps its limits throughout.
 `py_packages/agentdev_runtime/README.md`, `scripts/install-toolchain`,
 `scripts/tests/test_install_toolchain.py`
 
-- [ ] `project.sync` runs the checkout's `scripts/install-toolchain` with
+- [x] `project.sync` runs the checkout's `scripts/install-toolchain` with
   `MISE_ENV=dev` and the directory `.local/bin` of the home, before `uv sync`.
 - [ ] When the script exits with a status other than 0, `project.sync` raises a
   `ProjectError` that names the toolchain install, and does not run `uv sync`.

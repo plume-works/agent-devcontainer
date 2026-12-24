@@ -1,7 +1,7 @@
 """
-The checkout's own environment: its uv environment link, the uv sync, and the pre-commit hooks.
+The checkout's own environment: its tools, uv environment link, uv sync, and pre-commit hooks.
 
-See ADR-0081.
+See ADR-0081 and ADR-0126.
 """
 
 from __future__ import annotations
@@ -21,9 +21,23 @@ PREFIX = 'agentdev-runtime project'
 HOOK_TYPES = ('pre-commit', 'commit-msg', 'pre-push', 'pre-merge-commit', 'post-checkout')
 
 
+class ProjectError(Exception):
+    """The project's dependencies or hooks could not be prepared."""
+
+
+def install_toolchain(settings: env.Settings, workspace: Path) -> None:
+    """Install the tools the checkout declares and link them into the home's ``.local/bin``."""
+    command = [str(workspace / 'scripts/install-toolchain'), f'{settings.home}/.local/bin']
+    try:
+        subprocess.run(command, cwd=workspace, env={**os.environ, 'MISE_ENV': 'dev'}, check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ProjectError(f'the toolchain install failed: {error}') from error
+
+
 def sync(settings: env.Settings) -> int:
-    """Link the checkout's ``.venv``, then sync the project into it."""
+    """Install the checkout's tools, link its ``.venv``, then sync the project into it."""
     workspace = Path(settings.get('DEV_WORKSPACE_FOLDER'))
+    install_toolchain(settings, workspace)
     venv = workspace / '.venv'
     if not venv.is_symlink() and (venv / 'pyvenv.cfg').is_file():
         shutil.rmtree(venv)
@@ -165,10 +179,6 @@ def hooks(settings: env.Settings) -> int:
     return 0
 
 
-class ProjectError(Exception):
-    """The project's dependencies or hooks could not be prepared."""
-
-
 def prepare(settings: env.Settings) -> None:
     """Sync the project and register its hooks, each only when the checkout declares it."""
     workspace = Path(settings.get('DEV_WORKSPACE_FOLDER'))
@@ -187,7 +197,11 @@ def prepare(settings: env.Settings) -> None:
 def main(argv: list[str]) -> int:
     settings = env.Settings()
     if argv == ['sync']:
-        return sync(settings)
+        try:
+            return sync(settings)
+        except ProjectError as error:
+            print(f'{PREFIX}: {error}', file=sys.stderr)
+            return 1
     if argv == ['hooks']:
         return hooks(settings)
     if argv[:1] == ['link-venv'] and len(argv) <= 2:

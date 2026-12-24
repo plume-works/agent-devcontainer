@@ -70,7 +70,7 @@ PASSTHROUGH: dict[str, tuple[Passthrough, str]] = {
         _lifecycle,
         'the Dev Container create, start, and attach phases',
     ),
-    'project': (_project, "the checkout's uv environment link, uv sync, and pre-commit hooks"),
+    'project': (_project, "the checkout's tools, uv environment, and pre-commit hooks"),
     'worktree': (_worktree, "Claude Code's WorktreeCreate and WorktreeRemove hooks"),
     'git': (_git, 'git trust and HTTPS credentials for the checkout'),
     'bootstrap': (_bootstrap, 'the root bootstrap systemd runs before the Docker engine'),
