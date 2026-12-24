@@ -151,7 +151,7 @@ image must supply it.
 `.dockerignore`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`,
 `py_packages/validate_agent_files/pyproject.toml`
 
-- [ ] The Dockerfile has no `validate_agent_files` install, no
+- [x] The Dockerfile has no `validate_agent_files` install, no
   `VALIDATE_AGENT_FILES_VERSION`, and no label for it, and `.dockerignore` does
   not let the package into the build context.
 - [ ] The `dev-container-ci` job of `ci.yml` does not check for the image's

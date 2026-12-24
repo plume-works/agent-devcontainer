@@ -21,20 +21,13 @@ RUN apt-get update --error-on=any \
  && rm -rf /var/lib/apt/lists/*
 ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
 
-# uv tools on the system interpreter, outside every home; the bind mounts are writable because
-# setuptools writes its egg-info beside the source.
-# A pin the build verifies: bump it with py_packages/validate_agent_files/pyproject.toml.
-ARG VALIDATE_AGENT_FILES_VERSION=1.0.1
+# On the system interpreter, outside every home; the bind mount is writable because setuptools
+# writes its egg-info beside the source.
 RUN --mount=type=bind,from=uv,source=/uv,target=/tmp/uv \
-    --mount=type=bind,source=py_packages/validate_agent_files,target=/tmp/validate-agent-files,rw \
     --mount=type=bind,source=py_packages/agentdev_runtime,target=/tmp/agentdev-runtime,rw \
     export UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin UV_NO_CACHE=1 \
       UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
- && /tmp/uv tool install --reinstall --python /usr/bin/python3 /tmp/validate-agent-files \
  && /tmp/uv tool install --reinstall --python /usr/bin/python3 /tmp/agentdev-runtime \
- && [ "$(/opt/uv-tools/validate-agent-files/bin/python -c \
-      'import importlib.metadata as m; print(m.version("validate_agent_files"))')" \
-      = "$VALIDATE_AGENT_FILES_VERSION" ] \
  && chmod -R u=rwX,go=rX /opt/uv-tools
 
 # COPY --chmod gives the parent directories it creates the file's mode, which no account
@@ -90,7 +83,6 @@ LABEL devcontainer.metadata='[{ \
 }]'
 LABEL org.opencontainers.image.title="agentdev-devcontainer"
 LABEL org.opencontainers.image.description="Dev Container for agent-driven development on plume-works/devcontainer-base: stable lifecycle commands."
-LABEL org.opencontainers.image.version.validate-agent-files="$VALIDATE_AGENT_FILES_VERSION"
 
 HEALTHCHECK --interval=15s --timeout=10s --start-period=5m --retries=3 \
   CMD ["/usr/local/bin/agentdev-runtime", "health", "ready"]
