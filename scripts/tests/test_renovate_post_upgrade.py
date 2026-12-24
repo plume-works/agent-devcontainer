@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -14,11 +15,15 @@ from scratch import TMP_ROOT
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = 'scripts/renovate-post-upgrade.py'
-TOOLCHAIN = 'mise.toml'
+_spec = importlib.util.spec_from_file_location('renovate_post_upgrade', REPO_ROOT / SCRIPT)
+assert _spec is not None and _spec.loader is not None
+post_upgrade = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(post_upgrade)
+TOOLCHAIN = post_upgrade.TOOLCHAIN
+SCAFFOLD = post_upgrade.SCAFFOLD
+INSTALLER = post_upgrade.INSTALLER
 IWE_CONFIG = '.iwe/config.toml'
-SCAFFOLD = '.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets'
 SCAFFOLD_CONFIG = f'{SCAFFOLD}/{IWE_CONFIG}'
-INSTALLER = 'scripts/install-toolchain'
 OLD_X64, OLD_ARM64, NEW_X64, NEW_ARM64 = ('a' * 64, 'b' * 64, 'c' * 64, 'd' * 64)
 
 
