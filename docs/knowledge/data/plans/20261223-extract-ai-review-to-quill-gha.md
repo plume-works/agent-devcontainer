@@ -366,7 +366,7 @@ prefixed check.
 
 - [x] Renovate opens a pull request that moves `AGENTDEV_COMMIT` in
   `plume-works/quill-gha`.
-- [ ] Renovate opens a pull request that moves this repository's
+- [x] Renovate opens a pull request that moves this repository's
   `plume-works/quill-gha` pin.
 
 ### Task 23: Pass the three review secrets by name in plume-works/quill-gha
