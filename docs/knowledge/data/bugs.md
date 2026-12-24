@@ -12,9 +12,6 @@ skill](bugs/git-commit-detached-head-names-no-skill.md)
 [Bug: a git-new-branch hint puts the remote name into a command line without
 quotes](bugs/git-new-branch-hint-unquoted-remote.md)
 
-[Bug: Nothing runs `zsh -n` on the macOS bootstrap that shellcheck
-skips](bugs/macos-bootstrap-not-syntax-checked.md)
-
 [Bug: Renovate's post-upgrade file filters do not include the runtime package's
 lock file](bugs/renovate-file-filters-omit-runtime-lock.md)
 

@@ -239,3 +239,6 @@ all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
 
 [The AI review workflow lives in
 plume-works/quill-gha](adr/0123-ai-review-workflow-lives-in-quill-gha.md)
+
+[The catalog is not provisioned natively on
+macOS](adr/0124-no-native-macos-provisioning.md)

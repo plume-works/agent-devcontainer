@@ -42,8 +42,7 @@ repository can delete the publisher source without inheriting its maintenance ru
   `#!/usr/bin/env -S uv run --quiet --script` shebang in its plugin's uv project, whose
   `pyproject.toml` pins `agentdev-lib`. Shared helpers come from the `agentdev_lib`
   package (`py_packages/agentdev_lib/`), never from another plugin's files; the
-  `skill-scripts` skill holds the output contract. The one exception is
-  `bin/macos-bootstrap.zsh`, which provisions `uv` and so runs before it exists.
+  `skill-scripts` skill holds the output contract.
 - Never write a repository-relative catalog path inside the plugin. A skill references its
   own bundled code as `agent-code/<file>`, relative to the skill directory, and reaches a
   sibling skill by its namespaced invocation. `${CLAUDE_SKILL_DIR}` appears only in
