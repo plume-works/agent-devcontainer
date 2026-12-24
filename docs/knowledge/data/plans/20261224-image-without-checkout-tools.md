@@ -130,7 +130,7 @@ image must supply it.
 - [x] The Dockerfile has no `install-toolchain` step and no
   `MISE_SHARED_INSTALL_DIRS`, and `.dockerignore` lets no `mise*` file and no
   `scripts/install-toolchain` into the build context.
-- [ ] The `agentdev-runtime` install step mounts uv from a build stage on
+- [x] The `agentdev-runtime` install step mounts uv from a build stage on
   `ghcr.io/astral-sh/uv`, pinned by tag and digest, at a path outside `PATH`.
 - [ ] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
   so one pull request moves every uv pin.
