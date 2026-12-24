@@ -1,0 +1,47 @@
+# The hooks that this repository publishes for other repositories: see ADR-0115.
+- id: completion-evidence
+  name: completion-evidence
+  description: A commit that ticks a plan task has a completion evidence block.
+  entry: .agents/plugins/agentdev-iwe/bin/completion-evidence check-message
+  language: script
+  always_run: true
+  stages: [commit-msg]
+
+- id: ship-records
+  name: ship-records
+  description: Ship records are well formed and each work item and ADR is on the side of the archive its stage needs.
+  entry: .agents/plugins/agentdev-iwe/bin/ship-records
+  language: script
+  files: '^docs/knowledge/data/(adr|archive|backlog|bugs|plans|releases)/.*\.md$'
+
+- id: hub-order
+  name: hub-order
+  description: Every hub of the knowledge graph lists its members sorted by key.
+  entry: .agents/plugins/agentdev-iwe/bin/hub-order
+  language: script
+  files: '^(\.iwe/config\.toml|docs/knowledge/data/[^/]+\.md)$'
+  pass_filenames: false
+
+- id: banned-frontmatter-keys
+  name: banned-frontmatter-keys
+  description: No knowledge graph document sets `status`, `generated`, or `verified`.
+  entry: .agents/plugins/agentdev-iwe/bin/banned-frontmatter-keys
+  language: script
+  files: '^docs/knowledge/data/.*\.md$'
+
+- id: check-anchors
+  name: check-anchors
+  description: No knowledge graph document records a line number, and every code anchor that must resolve does.
+  entry: .agents/plugins/agentdev-iwe/bin/check-anchors
+  language: script
+  always_run: true
+  pass_filenames: false
+
+- id: shared-ranks
+  name: shared-ranks
+  description: Warns about work items of the knowledge graph that share a rank; never fails.
+  entry: .agents/plugins/agentdev-iwe/bin/shared-ranks
+  language: script
+  files: '^docs/knowledge/data/.*\.md$'
+  pass_filenames: false
+  verbose: true

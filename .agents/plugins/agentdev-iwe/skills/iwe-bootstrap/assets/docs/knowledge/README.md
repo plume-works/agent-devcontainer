@@ -76,6 +76,7 @@ data/
 ├── plans.md           plans/
 ├── bugs.md            bugs/
 ├── adr.md             adr/
+├── as-built.md        as-built/
 ├── findings.md        findings/
 ├── guides.md          guides/
 ├── releases.md        releases/

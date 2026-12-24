@@ -1,0 +1,40 @@
+#!/usr/bin/env -S uv run --quiet --script
+
+"""
+Warn about work items of the knowledge graph that share a `rank`.
+
+Runs from the repository root and prints one line per `rank` that more than one document under
+`docs/knowledge/data/` sets, naming their keys. Equal ranks are valid, so it always exits 0.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from pathlib import Path
+import re
+
+WORKSPACE = Path('docs/knowledge')
+FRONTMATTER = re.compile(r'\A---\n(.*?)\n---\n', re.S)
+RANK = re.compile(r'^rank:\s*(\d+)\s*(?:#.*)?$', re.M)
+
+
+def shared_ranks() -> dict[int, list[str]]:
+    """Map each rank that more than one document sets to the sorted keys of those documents."""
+    keys: dict[int, list[str]] = defaultdict(list)
+    for path in sorted((WORKSPACE / 'data').rglob('*.md')):
+        frontmatter = FRONTMATTER.match(path.read_text(encoding='utf-8'))
+        rank = RANK.search(frontmatter.group(1)) if frontmatter else None
+        if rank:
+            keys[int(rank.group(1))].append(path.relative_to(WORKSPACE).with_suffix('').as_posix())
+    return {rank: found for rank, found in sorted(keys.items()) if len(found) > 1}
+
+
+def main() -> int:
+    """Print each shared rank with its keys."""
+    for rank, keys in shared_ranks().items():
+        print(f'rank {rank} is shared by {", ".join(keys)}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

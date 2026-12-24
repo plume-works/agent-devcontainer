@@ -18,6 +18,7 @@ dev = [
   "agentdev_runtime",
   "validate_agent_files",
   "json5>=0.17.3",
+  "pyjwt[crypto]>=2.10.1",
 ]
 
 [tool.uv]
@@ -36,7 +37,6 @@ validate_agent_files = { path = "py_packages/validate_agent_files", editable = t
 testpaths = [
   ".agents/plugins/agentdev/tests",
   ".agents/plugins/agentdev-iwe/tests",
-  "docs/knowledge/tests",
   "py_packages",
   "scripts/tests",
 ]

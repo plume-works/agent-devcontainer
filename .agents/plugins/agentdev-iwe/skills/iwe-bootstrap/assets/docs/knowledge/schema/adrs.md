@@ -20,7 +20,8 @@ alternative gets no ADR.
 
 These decisions qualify:
 
-- the shape of the architecture;
+- the choice of a shape for the system: the ADR holds the choice, and an
+  as-built record (`schema/as-built.md`) describes the system that results;
 - an integration pattern between parts of the system;
 - a technology choice that carries lock-in: not every library, only one that
   would be expensive to swap out;

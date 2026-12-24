@@ -82,7 +82,7 @@ from the user.
 Environment
 
 **Root bootstrap**: The root step that systemd runs at each container start,
-before the Dev Container engine: storage, the extra CA, and the firewall.
+before the Dev Container engine: storage and the extra CA.
 
 **Create phase**: The lifecycle phase that runs one time for each container.
 
@@ -107,9 +107,6 @@ that can share one auth volume. *Avoid*: Identity cohort
 **Dev Container engine**: The container engine that runs in the Dev Container.
 *Avoid*: Nested engine, inner Docker, Docker-in-Docker
 
-**Allowlist**: The set of destinations that the firewall of a container permits
-for outgoing traffic. *Avoid*: Whitelist
-
 **Agent policy**: The harness settings that the runtime enforces at each start,
 whatever the user changed.
 
@@ -127,7 +124,7 @@ access to the repositories of the session.
 ### Knowledge workflow
 
 **Knowledge base**: The memory of the project that its repository holds as
-documents. *Avoid*: Wiki, docs
+documents. *Avoid*: Wiki, docs, project state
 
 **Graph**: The documents of the knowledge base and the links between them.
 

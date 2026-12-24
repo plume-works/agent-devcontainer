@@ -30,7 +30,7 @@ class CatalogError(Exception):
 
 
 def complete(root: Path) -> bool:
-    """Return whether ``root`` ships both clients' manifests, so it can replace the staged one."""
+    """Return whether ``root`` ships both clients' manifests, so it can be installed."""
     return (root / CLAUDE_MANIFEST).is_file() and (root / OPENCODE_BRIDGE).is_dir()
 
 
@@ -83,8 +83,8 @@ def claude(root: str, scope: str = 'local') -> None:
         if isinstance(entry, dict)
         and (entry.get('path') == root or entry.get('installLocation') == root)
     }
-    # A declaration left in either the image's user scope or a checkout's local scope
-    # shadows the other, so both removals sweep every scope.
+    # A declaration left in the user scope or a checkout's local scope shadows the
+    # other, so both removals sweep every scope.
     for registered in sorted({name, *stale}):
         for plugin in plugins:
             for uninstall_scope in CLAUDE_SCOPES:
@@ -134,8 +134,11 @@ def opencode(settings: env.Settings, root: str) -> None:
     print(f'Registered the OpenCode bridge {bridge} in {config}.')
 
 
-def install_enabled(project: str) -> None:
+def install_enabled(settings: env.Settings, project: str) -> None:
     """Install at user scope each plugin that the project enables from another marketplace."""
+    if settings.raw('AGENTDEV_SKIP_ENABLED_PLUGINS'):
+        print('AGENTDEV_SKIP_ENABLED_PLUGINS is set; skipping the plugins the project enables.')
+        return
     path = Path(project) / '.claude' / 'settings.json'
     if not path.is_file():
         return

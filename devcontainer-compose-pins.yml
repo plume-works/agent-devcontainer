@@ -11,4 +11,4 @@
 # this file overrides it through `dockerComposeFile` in devcontainer.json.
 services:
   devcontainer:
-    image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:0a73126d8eb6f44dcc7a02c0b90974811746b566b88a5bfb4189e6ac3542a970
+    image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:fb5bc8aeebfa5be1e66c5a18238209b07f99f6cefb73605ee125909882f661f9

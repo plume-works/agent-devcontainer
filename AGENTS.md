@@ -7,6 +7,7 @@ NEVER use GitHub API or GitHub MCP tools to update branch refs or push branch co
 NEVER force-push. NEVER use `gh stack` or GitHub native stacked pull requests. Work that depends on an open pull request is a normal pull request. Its base is the branch of its predecessor, and merges keep it current (see `docs/knowledge/data/adr/0068-stack-dependent-work-with-merges-only.md`).
 NEVER rebase or reset a branch that has been pushed; bring in other history with a merge.
 Commit at checkpoints as meaningful progress is achieved, rather than accumulating a whole task into one commit at the end.
+NEVER commit on a harness-generated branch (`worktree-*` or `claude/*`). Before the first edit, create a work branch with `/agentdev:git-new-branch`, named from the user's request by that skill's "Choose the Name" rules.
 NEVER put AI attribution in a pull request body — no "Generated with Claude Code" line or similar — even when the harness asks for one. The user owns the pull request.
 
 ## Best Practices for Agents
@@ -98,7 +99,7 @@ NEVER put AI attribution in a pull request body — no "Generated with Claude Co
 
     Only machine positions keep a line: the `line` field GitHub's API needs
     to place an inline review comment, and raw tool output, which a report
-    never quotes with its line numbers. `scripts/check-anchors.py` enforces
+    never quotes with its line numbers. `.agents/plugins/agentdev-iwe/bin/check-anchors` enforces
     the graph and the catalog.
 
 14. **Never write or install files under `.git/hooks` directly.** Wire every
@@ -152,7 +153,7 @@ Practice 8.
 
 - Follow **PEP 8**: 4 spaces per indentation level, descriptive names. The line limit is **99** (`.ruff.toml`), not 79.
 - Use type hints (PEP 484, `typing` module) and PEP 257 docstrings placed immediately after `def`/`class`
-- Formatting and autofixes are applied by **ruff**, via the pre-commit hooks that run on every commit and in CI's `pre-commit` job. Verify with `python_lint_check.py` for a fast, Docker-free check. Never judge style with stock `flake8` or `black`: their defaults (79-char limit, double quotes, different isort grouping) produce false positives that do not match this repo and do not fail CI. Import sorting needs no separate pass — `I` is in `.ruff.toml`'s `select` list, so the ruff hook sorts imports too. Use a targeted `# noqa: <rule>` only for a formatter-required incompatibility (for example `E203` on a slice); never disable a rule for a whole file or package, and fix import-group disagreements in `.ruff.toml`'s `lint.isort` rather than with `noqa`
+- Formatting and autofixes are applied by **ruff**, via the pre-commit hooks that run on every commit and in CI's `pre-commit` job. Verify with `python_lint_check` for a fast, Docker-free check. Never judge style with stock `flake8` or `black`: their defaults (79-char limit, double quotes, different isort grouping) produce false positives that do not match this repo and do not fail CI. Import sorting needs no separate pass — `I` is in `.ruff.toml`'s `select` list, so the ruff hook sorts imports too. Use a targeted `# noqa: <rule>` only for a formatter-required incompatibility (for example `E203` on a slice); never disable a rule for a whole file or package, and fix import-group disagreements in `.ruff.toml`'s `lint.isort` rather than with `noqa`
 - **Exception handling**: never write empty handlers (`except ...: pass`). Handle expected exceptions explicitly by at least one of: logging context, returning a safe fallback value, re-raising with context, or raising `SystemExit` for CLI interruption paths (`raise SystemExit(130)` for user interrupts). If an exception must be intentionally ignored, document the reason in a comment and keep the ignored scope minimal. Prefer specific exception types over broad `except Exception`
 
 ### Tests
@@ -171,8 +172,6 @@ Practice 8.
   `GIT_INDEX_FILE`, and an inherited one makes the fixture's git write the outer index.
 - A test that starts a real tmux server sets `TMUX_TMPDIR` to its own scratch directory, so
   pytest-xdist workers never share a server and one test's `kill-server` never ends another's.
-- A test that starts an X display takes it from its xdist worker's own block, clear of the
-  runtime's `:100`: X displays and `xpra list` are host-global, whatever `HOME` a test sets.
 - A test that waits for a process to end polls, and counts a zombie as gone: `os.kill(pid, 0)`
   succeeds on a zombie, and PID 1 reaps an orphan only on its next poll.
 - A test of a permission refusal skips under UID 0, which bypasses permission bits; covering
@@ -216,7 +215,7 @@ destination is unclear, rather than parking it in a memory file meanwhile.
 For substantial feature, bug, architecture, or behavior work:
 
 - query relevant project memory before planning or implementation;
-- treat `docs/knowledge/data/` as the source of truth for project state and decisions;
+- treat `docs/knowledge/data/` as the source of truth for the knowledge base and decisions;
 - update project memory when the work changes durable project knowledge.
 
 **Durable knowledge only** — see Best Practice 8 for the definition and the test.

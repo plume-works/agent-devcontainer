@@ -42,18 +42,11 @@ jobs:
     outputs:
       pass: ${{ steps.filter.outputs.pass }}
     steps:
-      # nx-set-shas needs the history to find the base commit.
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          filter: tree:0
-          persist-credentials: false
-
       - name: Filters
-        uses: $/.github/actions/paths-filter
+        uses: anton-matosov/actions/paths-filter@v1.0.1
         id: filter
         with:
+          force: ${{ inputs.force_run }}
           filters: |
             # The image build context: the .dockerignore allow-list and what it lets through.
             - .dockerignore
@@ -62,6 +55,8 @@ jobs:
             - .agents/plugins/**
             - .agents/opencode-bridge/**
             - .devcontainer/**
+            - mise*.toml
+            - mise*.lock
             # Both packages are built into the image, and the suite tests all of py_packages.
             - py_packages/**
             # The devcontainer suite and its environment.
@@ -72,10 +67,8 @@ jobs:
             - .claude/*.py
             - .github/workflows/ci.yml
             - .github/actions/docker/**
-            - .github/actions/ai-review-status/**
             - .github/actions/setup-python-venv/**
             - .github/actions/log-debug-stats/**
-            - .github/actions/paths-filter/**
 
       - name: Log debug stats
         if: ${{ always() }}
@@ -87,7 +80,7 @@ jobs:
     name: Development image
     timeout-minutes: 45
     needs: paths-filter
-    if: needs.paths-filter.outputs.pass == 'true' || inputs.force_run
+    if: needs.paths-filter.outputs.pass == 'true'
     permissions:
       packages: write
     strategy:
@@ -234,18 +227,7 @@ jobs:
             gitleaks version
             actionlint --version | head -n 1
             if command -v go; then echo 'unexpected Go toolchain on PATH' >&2; exit 1; fi
-            command -v xpra
-            command -v iptables ipset
             command -v ssh ssh-keygen
-
-            # The image must carry a launchable browser; this command cannot
-            # download one when PLAYWRIGHT_BROWSERS_PATH is already populated.
-            playwright --version
-            mkdir -p .tmp
-            playwright screenshot --browser chromium \
-              'data:text/html,<title>playwright-smoke</title>' \
-              .tmp/playwright-smoke.png
-            test -s .tmp/playwright-smoke.png
 
             # The bundled validator must be the image's copy, not the project
             # environment's editable install. Nothing activates an environment,
@@ -257,10 +239,10 @@ jobs:
             uv sync --locked --all-groups --all-extras
             # The runtime tests mostly wait on subprocess deadlines, so workers beyond the core count pay.
             uv run pytest -n 8 py_packages .agents/plugins/agentdev/tests .agents/plugins/agentdev-iwe/tests scripts/tests
-            bun test ./.github/actions/ai-review-status
 
             # The tests that the runtime account skips run as root.
             # They must not leave a root-owned file.
+            mkdir -p .tmp
             touch .tmp/root-tests.stamp
             scripts/run-root-tests -n 8 scripts/tests
             left="$(find . /tmp/agentdev-tests -newer .tmp/root-tests.stamp -user root -print 2>/dev/null | head -n 5)"
@@ -318,7 +300,10 @@ jobs:
       - name: pre-commit run
         env:
           SKIP: no-commit-to-branch
-        run: uv run pre-commit run --all-files --show-diff-on-failure
+        # The hooks run their tools through `mise exec`, which reads only trusted config: ADR-0114.
+        run: |
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+          uv run pre-commit run --all-files --show-diff-on-failure
 
   devcontainer-acceptance:
     name: Dev Container runtime acceptance
@@ -351,7 +336,7 @@ jobs:
           AGENTDEV_DEVCONTAINER_TEST_IMAGE: ${{ needs.merge-dev-image.outputs.devcontainer_image_pinned }}
         run: docker pull "$AGENTDEV_DEVCONTAINER_TEST_IMAGE"
 
-      # Direct and derived consumers, then this repository's own clone and worktree,
+      # A direct consumer, then this repository's own clone and worktree,
       # through create, attach, stop/start, and rebuild.
       - name: Run Dev Container fixtures on the native architecture
         env:
@@ -400,6 +385,51 @@ jobs:
         with:
           github-token: ${{ github.token }}
 
+  # A release tag with no image input change reuses the tested main image; see ADR-0118.
+  promote-release-image:
+    name: Promote tested image to the release
+    runs-on: ${{ vars.AMD_ONLY == '1' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    permissions:
+      contents: read
+      packages: write
+    needs: paths-filter
+    if: needs.paths-filter.outputs.pass != 'true' && startsWith(github.ref, 'refs/tags/v')
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.REGISTRY_USERNAME }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Find the tested image
+        id: tested
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
+        run: |
+          echo "digest=$(.github/actions/docker/promote/tested-ancestor-digest.py "${IMAGE}")" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Promote agentdev devcontainer image
+        uses: $/.github/actions/docker/promote
+        with:
+          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.DEVCONTAINER_IMAGE_NAME }}
+          digest: ${{ steps.tested.outputs.digest }}
+          registry: ${{ env.REGISTRY }}
+          registry-username: ${{ env.REGISTRY_USERNAME }}
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log debug stats
+        if: ${{ always() }}
+        uses: $/.github/actions/log-debug-stats
+        with:
+          github-token: ${{ github.token }}
+
   finished:
     name: CI finished
     needs:
@@ -411,21 +441,13 @@ jobs:
         candidate-pre-commit,
         devcontainer-acceptance,
         promote-dev-image,
+        promote-release-image,
       ]
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 10
     if: always()
     steps:
-      - name: Execution was not needed!
-        if: needs.paths-filter.outputs.pass != 'true' && !inputs.force_run
-        run: exit 0
-      - name: All jobs succeeded!
-        if: ${{ success() }}
-        run: exit 0
-      - name: Some jobs have failed!
-        if: ${{ contains(needs.*.result, 'failure') }}
-        run: exit 1
-      - name: Some jobs have been cancelled!
-        if: ${{ cancelled() || contains(needs.*.result, 'cancelled') }}
-        run: exit 1
+      - uses: anton-matosov/actions/ci-finished@v1.0.1
+        with:
+          needs: ${{ toJSON(needs) }}

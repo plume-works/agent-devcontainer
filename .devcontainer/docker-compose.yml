@@ -4,13 +4,11 @@ services:
     # use. The digest pin lives in ../devcontainer-compose-pins.yml, which devcontainer.json layers on
     # top of this file; pass `-f devcontainer-compose-pins.yml` too when invoking compose directly.
     image: ghcr.io/plume-works/agentdev-devcontainer:edge
-    # devcontainer-init.sh writes this value.
-    hostname: ${CONTAINER_HOSTNAME:-agentdev}
     # No `init` or `command`: the image's systemd is PID 1, runs the services, and reaps
     # every orphan.
 
-    # Nested Docker and the host GPU for Xpra/VirtualGL need privileged mode, which grants
-    # elevated host access: use it only in trusted environments.
+    # Nested Docker needs privileged mode, which grants elevated host access: use it only in
+    # trusted environments.
     privileged: true
 
     environment:

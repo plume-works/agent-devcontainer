@@ -3,14 +3,21 @@
 You are operating a **dev workspace**: a markdown knowledge graph that is a
 software project's memory and system of record. The division of labor:
 
-- **Code** lives in the project's own repository. Writing it is your normal work
-  — this workspace doesn't change how you code.
-- **Project state** lives here, in `data/` — what the product is, the decisions
-  and their reasons (ADRs), what was measured (findings), how to do recurring
-  jobs (guides), what's proposed, planned, broken, and released, and the
-  finished work in the archive. Every working session must leave a record in the
-  graph; this is your memory across sessions. Never keep project state only in
-  conversation.
+- **Code** lives in the rest of the repository. Writing it is your normal work —
+  this workspace doesn't change how you code.
+
+- **Knowledge base** lives here, in `docs/knowledge/data/`:
+
+  - what the product is;
+  - the decisions and their reasons (ADRs);
+  - what each running system is now (as-built records);
+  - what was measured (findings);
+  - how to do recurring jobs (guides);
+  - what's proposed, planned, broken, and released;
+  - the finished work, in the archive.
+
+  When work settles durable knowledge, record it in the graph; a session that
+  settles none records nothing. Never keep it only in conversation.
 
 ## Start of every session
 
@@ -30,8 +37,9 @@ software project's memory and system of record. The division of labor:
    backlog head).
 2. **Consult** before you act: the related ADRs in `data/adr/` (the decisions in
    force and the alternatives they rejected), any `data/findings/` doc on the
-   area, and the bug doc the work belongs to. If a plan exists, execute the
-   plan; if the work deserves one, write it first (plan skill).
+   area, the `data/as-built/` record of each running system the work changes,
+   and the bug doc the work belongs to. If a plan exists, execute the plan; if
+   the work deserves one, write it first (plan skill).
 3. **Execute** — implement in the codebase, following the plan's tasks (the
    implement skill keeps checkboxes, anchors, and deviations honest while you
    do).
@@ -40,8 +48,8 @@ software project's memory and system of record. The division of labor:
    `schema/` for that type gives its path, frontmatter, body, and stages.
    - Work starts → `/agentdev-iwe:iwe-plan`.
    - A bug or an actionable task → `/agentdev-iwe:iwe-capture`.
-   - An idea, a finding, or a guide → write the document and add its link to its
-     hub.
+   - An idea, a finding, a guide, or an as-built record → write the document and
+     add its link to its hub.
    - Work ships, or a plan is abandoned → `/agentdev-iwe:iwe-ship`. It runs
      `/agentdev-iwe:iwe-verify` first.
    - A release cut → the release mode of `/agentdev-iwe:iwe-ship`.
@@ -91,8 +99,8 @@ software project's memory and system of record. The division of labor:
   file.
 - **Example docs**: files suffixed `.example.md` demonstrate each directory's
   document shape (a fictional product; schema-validated so they can't rot).
-  Ignore them when reporting real project state; the setup skill deletes them at
-  the end of onboarding.
+  Ignore them when reporting on the real knowledge base; the setup skill deletes
+  them at the end of onboarding.
 
 ## Where narrative is the format
 

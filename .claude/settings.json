@@ -1,42 +1,62 @@
 {
-  "model": "opus",
-  "cleanupPeriodDays": 14,
-  "env": {
-    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
-    "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": "1"
-  },
   "attribution": {
     "commit": "- agent commit -",
     "pr": "",
     "sessionUrl": false
   },
-  "disableArtifact": true,
-  "disableClaudeAiConnectors": true,
   "autoMemoryEnabled": false,
-  "includeGitInstructions": false,
+  "cleanupPeriodDays": 14,
+  "disableArtifact": true,
   "disableBundledSkills": true,
+  "disableClaudeAiConnectors": true,
   "disableWorkflows": true,
+  "enabledPlugins": {
+    "agentdev-iwe@agent-devcontainer": true,
+    "agentdev@agent-devcontainer": true,
+    "context7@claude-plugins-official": true
+  },
+  "env": {
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT": "1"
+  },
+  "extraKnownMarketplaces": {
+    "agent-devcontainer": {
+      "source": {
+        "path": ".",
+        "source": "directory"
+      }
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/startup.py resume",
+            "timeout": 600,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "includeGitInstructions": false,
+  "model": "opus",
   "permissions": {
-    "defaultMode": "auto",
-    "deny": [
-      "EnterPlanMode",
-      "ExitPlanMode",
-      "DesignSync",
-      "NotebookEdit",
-      "ReportFindings",
-      "AskUserQuestion",
-
-      "RemoteTrigger",
-      "ScheduleWakeup",
-      "CronCreate",
-      "CronDelete",
-      "CronList"
+    "additionalDirectories": [
+      "/tmp",
+      "/workspaces",
+      "/__w"
     ],
     "allow": [
       "Agent",
       "ToolSearch",
       "Skill",
       "WebSearch",
+      "ScheduleWakeup",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
       "Read(//workspaces/**)",
       "Read(//root/**)",
       "Edit(//workspaces/**)",
@@ -65,31 +85,20 @@
       "Bash(python3 -m py_compile *)",
       "Bash(python3 -c *)",
       "Bash(python3 -m pytest *)",
-      "Bash(python_lint_check.py *)",
+      "Bash(python_lint_check *)",
       "Bash(pre-commit run *)",
       "mcp__github__*"
     ],
-    "additionalDirectories": [
-      "/tmp",
-      "/workspaces",
-      "/__w"
+    "defaultMode": "auto",
+    "deny": [
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "DesignSync",
+      "NotebookEdit",
+      "ReportFindings",
+      "AskUserQuestion",
+      "RemoteTrigger"
     ]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/startup.py resume",
-            "timeout": 600
-          }
-        ]
-      }
-    ]
-  },
-  "enabledPlugins": {
-    "context7@claude-plugins-official": true
   },
   "worktree": {
     "baseRef": "fresh"

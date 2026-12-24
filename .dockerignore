@@ -3,20 +3,11 @@
 # another path adds it here.
 *
 !docker/devcontainer
-!scripts/fetch-pinned-tool.py
-!.claude-plugin
-!.agents/plugins
-.agents/plugins/*/tests
-# The image build syncs each plugin's environment itself.
-.agents/plugins/*/.venv
-.agents/plugins/*/uv.lock
-!.agents/opencode-bridge
-.agents/opencode-bridge/tests
-!py_packages/agentdev_lib
-py_packages/agentdev_lib/tests
+!scripts/install-toolchain
+!mise*.toml
+!mise*.lock
 !py_packages/validate_agent_files
 !py_packages/agentdev_runtime
-!.devcontainer/firewall-allowlist.txt
 **/__pycache__
 **/*.pyc
 **/.pytest_cache

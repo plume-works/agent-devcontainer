@@ -5,7 +5,7 @@ stage: pending
 priority: medium
 description: Give the responder workflow's inline github-script logic executable regression coverage, which no test harness in this repository currently reaches.
 sources:
-- resource: .github/workflows/ai-responder.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
 - resource: .agents/plugins/agentdev/tests/
 - resource: https://github.com/plume-works/agent-devcontainer/pull/163
 rank: 1500
@@ -13,43 +13,37 @@ rank: 1500
 
 # Test the responder workflow's inline JavaScript
 
-`.github/workflows/ai-responder.yml` carries decision logic in
-`actions/github-script` blocks: which events want a review, the
-`[ci:skip-ai-review]` and `[ci:review-effort=…]` body markers, the effort tier's
-comment-over-marker precedence, the prompt the responder receives, and the
-bridge's review-versus-task classification. None of it is reachable by a test
-today.
+[`.github/workflows/ai-review.yml`](https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml)
+in `plume-works/quill-gha` carries logic in `actions/github-script` blocks that
+no test reaches: the checkout ref and the label state, the authorization of the
+triggering actor, the prompt that the review receives, and the calls that
+approve or dismiss a trusted-bot approval. The decisions that these blocks take
+from `review-gate.js` have tests in `review-gate.test.js`.
 
-Both pytest suites in `testpaths` test *scripts* — Python and bash under
-`.agents/plugins/agentdev/`. No harness in this repository loads a workflow
-file, extracts a `script:` block, or runs it against a synthetic
-`context`/`payload`, so a regression in any of the logic above surfaces only as
-a wrong review on a real pull request.
+No harness loads a workflow file, extracts a `script:` block, or runs it against
+a synthetic `context`, so a regression in the inline logic surfaces only as a
+wrong review on a real pull request.
 
 ## What to do
 
 Decide the boundary first, because it determines whether this is a test task or
 a refactor:
 
-- **Extract, then test.** Move each `script:` body into a `.mjs` module the
-  workflow loads, and test the modules directly with `bun test`. Costs a layer
-  of indirection in the workflow and a decision about how a composite action
-  ships JavaScript; buys ordinary unit tests.
+- **Extract, then test.** Move each `script:` body into a module beside
+  `review-gate.js`, and test it with `bun test`. Costs a layer of indirection in
+  the workflow; buys ordinary unit tests.
 - **Test in place.** Parse the workflow YAML, pull the `script:` string, and
   evaluate it against a stubbed `context`, `core`, and `github`. No production
   change, but the harness owns a copy of the action's contract and drifts when
   that contract moves.
 
-Whichever is chosen, the cases worth covering are: a comment tier outranking a
-body marker, a body marker with no comment, an unresolved tier emitting the
-empty value, an unrecognized label falling through, and the responder model each
-tier produces.
+Whichever is chosen, the cases worth covering are: a fork head that sets no
+checkout ref, an actor without write access, a failed permission lookup, a
+trusted-bot pull request with a foreign push whose earlier approval is
+dismissed, and a second run that finds its own approval.
 
 ## Why it is not urgent
 
-The logic is small, and its current behavior was already verified — see PR
-review effort tiers's Task 1 and 2 evidence for the marker/comment-regex and
-`claude_args`-branch checks. What is missing is the *regression* half: nothing
-re-runs those checks when someone edits the workflow next. The risk is therefore
-drift over time rather than a defect now, and it grows with each further change
-to the responder rather than sitting still.
+The logic is small, and real reviews exercise it. What is missing is the
+regression half: nothing re-runs a check of it when someone edits the workflow
+next.

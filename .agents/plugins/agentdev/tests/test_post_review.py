@@ -15,7 +15,7 @@ from typing import Any
 from git_fixtures import outcome
 import pytest
 
-SCRIPT_PATH = 'skills/pr-review/agent-code/post-review.py'
+SCRIPT_PATH = 'skills/pr-review/agent-code/post-review'
 TOOLS = ('python3', 'uv')
 HEAD_SHA = 'c' * 40
 REVIEW = {'id': 501, 'state': 'COMMENTED', 'html_url': 'https://github.com/octo/repo/pull/7#r501'}
@@ -176,6 +176,8 @@ def test_gh_call_failures(
           '--comments-file', 'absent.json'], make_fixture(), 'Body file not found: absent.json.'),
         (['--pr', '7', '--event', 'COMMENT', '--summary-file', 'summary.md', '--bogus'],
          make_fixture(), 'Unknown argument: --bogus'),
+        (['--pr', '7', '--event', 'COMMENT', '--summary-file', 'summary.md', '--repo', 'foo'],
+         make_fixture(), 'Invalid --repo: foo (expected owner/name)'),
         (['--pr', '7', '--event', 'COMMENT', '--summary-file', 'summary.md'], None,
          'gh CLI not found on PATH.'),
         (['--pr', '7', '--event', 'COMMENT', '--summary-file', 'summary.md'],

@@ -11,11 +11,8 @@ Install both.
 
 ## Installing in Claude Code
 
-Inside the `agentdev-devcontainer` image, both plugins are installed at user
-scope when the container is created.
-
-Everywhere else, add the marketplace to your repository's `.claude/settings.json`
-and enable both plugins:
+Add the marketplace to your repository's `.claude/settings.json` and enable both
+plugins:
 
 ```json
 {
@@ -44,3 +41,86 @@ and enable both plugins:
 
 Run `/agentdev-iwe:iwe-bootstrap` in a repository with no `docs/knowledge/` yet,
 then `/agentdev-iwe:iwe-setup`.
+
+## Checking completion evidence
+
+The workflow needs a completion evidence block in the message of each commit
+that ticks a plan task. The `completion-evidence` hook refuses a commit that
+ticks a plan task with no block, or that ticks more than one. It is published as
+a [pre-commit](https://pre-commit.com/) hook. Add it to the
+`.pre-commit-config.yaml` of your repository, with a commit of `main` as `rev`:
+
+```yaml
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/plume-works/agent-devcontainer
+    rev: <commit of main>
+    hooks:
+      - id: completion-evidence
+```
+
+Then run `pre-commit install`. The hook runs at the `commit-msg` stage, which
+`pre-commit install` installs only when `default_install_hook_types` lists it.
+The hook needs `uv` on `PATH`.
+
+## Checking the knowledge graph
+
+More hooks enforce rules that the schema documents of the knowledge base
+state. Add them under the same `repo` and `rev` as `completion-evidence`:
+
+```yaml
+repos:
+  - repo: https://github.com/plume-works/agent-devcontainer
+    rev: <commit of main>
+    hooks:
+      - id: completion-evidence
+      - id: ship-records
+      - id: hub-order
+      - id: banned-frontmatter-keys
+      - id: check-anchors
+      - id: shared-ranks
+```
+
+- `ship-records` checks the Ship review of a plan, the `## Fix` section of a
+  done bug, the links of a release page, and that each work item and ADR is
+  inside or outside `docs/knowledge/data/archive/` as its stage needs.
+- `hub-order` checks that each hub that `[schemas.hub]` binds in
+  `.iwe/config.toml` lists its members sorted by key, and that the binding names
+  every `type: hub` document.
+- `banned-frontmatter-keys` checks that no document under
+  `docs/knowledge/data/` sets `status`, `generated`, or `verified`.
+- `check-anchors` checks that no document under `docs/knowledge/data/` records
+  a line number, and that each code anchor resolves in a guide, an as-built
+  document, an open bug or task, and the `## Key references` of an active plan.
+  It does not read `data/archive/`: archived records are neither re-verified
+  nor maintained.
+  It runs on every commit, because a rename in any file can break an anchor.
+  A back-ticked `name@ref` span that is not an anchor, such as an e-mail
+  address or an SSH destination, goes in `docs/knowledge/check-anchors-ignore.yml`.
+  This YAML file maps a file path, relative to the repository root, to the list
+  of spans to skip in that file. Write each span without its back-ticks:
+
+  ```yaml
+  docs/knowledge/data/as-built/hypervisor.md:
+    - root@pam
+    - user@192.0.2.10
+  ```
+
+  A listed span is skipped only in its own file. The hook reports an entry that
+  skips no unresolved anchor. A line-number reference is never skipped.
+
+- `shared-ranks` prints the work items that share a `rank`. Equal ranks are
+  valid, so it never fails.
+
+A commit runs each hook on the documents it changes. To check the whole graph
+in CI, run each hook over every file:
+
+```sh
+pre-commit run ship-records --all-files
+pre-commit run hub-order --all-files
+pre-commit run banned-frontmatter-keys --all-files
+pre-commit run check-anchors --all-files
+pre-commit run shared-ranks --all-files
+```
+
+These hooks also need `uv` on `PATH`.

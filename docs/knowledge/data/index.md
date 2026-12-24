@@ -26,6 +26,8 @@ okf_version: '0.2'
 # Reference
 
 - [ADRs](adr.md) - The live ADRs, which `docs/knowledge/schema/adrs.md` defines.
+- [As built](as-built.md) - The as-built records, which
+  `docs/knowledge/schema/as-built.md` defines.
 - [Findings](findings.md) - The findings, which
   `docs/knowledge/schema/findings.md` defines.
 - [Guides](guides.md) - The guides, which `docs/knowledge/schema/guides.md`

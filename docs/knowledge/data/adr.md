@@ -56,9 +56,6 @@ promised](adr/0019-verify-checks-only-the-plan-contract.md)
 [Skills keep their bare names, and commands have a
 namespace](adr/0020-bare-skill-names-namespaced-commands.md)
 
-[Configuration is documented variables, never shell
-code](adr/0021-configuration-is-documented-variables.md)
-
 [Extra CA trust goes through the system
 store](adr/0024-extra-ca-through-system-store.md)
 
@@ -70,9 +67,6 @@ bridge](adr/0029-opencode-reads-catalog-through-bridge.md)
 
 [PID 1 runs the create phase, and the image label declares the lifecycle
 commands](adr/0031-pid1-runs-the-create-phase.md)
-
-[The wheel RECORD is the integrity record of the
-runtime](adr/0032-runtime-integrity-from-wheel-record.md)
 
 [On OpenCode v2, hooks apply the tool limits of a catalog
 agent](adr/0035-v2-tool-limits-in-hooks.md)
@@ -161,9 +155,6 @@ UID/GID pair](adr/0070-claude-credentials-shared-other-state-per-instance.md)
 [A cloud session works on its host, not in a Dev
 Container](adr/0071-cloud-sessions-work-on-the-host.md)
 
-[Only the gh wrapper of the image authenticates
-gh](adr/0074-image-gh-wrapper-is-the-only-gh-shim.md)
-
 [OpenCode runs with full access, merged into its configuration at each
 start](adr/0076-opencode-full-access-merged-at-each-start.md)
 
@@ -173,9 +164,6 @@ volume](adr/0081-venv-link-to-the-home-volume.md)
 [Each tool reads only its own key in
 `.agent.metadata.json`](adr/0082-agent-metadata-key-per-tool.md)
 
-[Committed text names places by anchors, not by line
-numbers](adr/0083-anchors-not-line-numbers.md)
-
 [Claude Code and OpenCode are the only
 harnesses](adr/0084-claude-code-and-opencode-only.md)
 
@@ -184,9 +172,6 @@ ignores](adr/0085-git-is-the-ignore-authority.md)
 
 [Both harnesses permit a subagent depth of 5 in the
 containers](adr/0091-subagent-nesting-depth-five.md)
-
-[The commit that ticks a plan task contains its
-evidence](adr/0093-completion-evidence-in-the-commit-message.md)
 
 [Code first, git history second, documents
 last](adr/0094-code-then-git-history-then-documents.md)
@@ -202,9 +187,6 @@ wait](adr/0098-renovate-keeps-pins-current-after-a-wait.md)
 [The review responder workflow runs only on pull request and review
 events](adr/0099-responder-runs-on-pull-request-and-review-events.md)
 
-[The CI review runs the catalog of its image, not of the
-checkout](adr/0100-ci-review-runs-the-image-catalog.md)
-
 [The AI review of this repository runs in
 quill-as-a-service](adr/0101-ai-review-runs-in-quill-as-a-service.md)
 
@@ -217,7 +199,49 @@ package](adr/0105-catalog-scripts-run-through-uv-with-a-published-package.md)
 [The catalog has no template consumption
 skill](adr/0106-no-template-consumption-skill.md)
 
-[agentdev-devcontainer is one Dockerfile on plume-works/devcontainer-base, with
-systemd as PID 1](adr/0107-devcontainer-image-on-plume-devcontainer-base.md)
-
 [Shared rules live at the plugin root](adr/0108-shared-rules-at-plugin-root.md)
+
+[Catalog scripts have no file
+extension](adr/0109-catalog-scripts-have-no-extension.md)
+
+[An AI review run keeps every transcript and a report built from
+them](adr/0110-review-run-report-built-from-transcripts.md)
+
+[The toolchain is declared once, in mise files, and installed by one
+script](adr/0111-toolchain-declared-once-in-mise.md)
+
+[A running system has an as-built
+record](adr/0112-a-running-system-has-an-as-built-record.md)
+
+[The commit-msg hook alone checks completion
+evidence](adr/0113-commit-msg-hook-alone-checks-completion-evidence.md)
+
+[Pre-commit hooks run their mise tools through mise
+exec](adr/0114-hooks-run-mise-tools-through-mise-exec.md)
+
+[The plugin publishes the completion evidence hook as a pre-commit
+hook](adr/0115-plugin-publishes-the-completion-evidence-hook.md)
+
+[The agentdev-devcontainer image serves only this
+repository](adr/0116-image-serves-only-this-repository.md)
+
+[The CI review installs the catalog of the default
+branch](adr/0117-ci-review-installs-the-catalog-of-the-default-branch.md)
+
+[A release without a build reuses the tested main
+image](adr/0118-a-release-without-a-build-reuses-the-tested-main-image.md)
+
+[Committed text outside the archive names places by anchors, not by line
+numbers](adr/0119-anchors-not-line-numbers-outside-the-archive.md)
+
+[Repository settings of the catalog live in
+`.agentdev.toml`](adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)
+
+[`post-review` posts as the configured review app, or not at
+all](adr/0121-post-review-posts-as-the-configured-review-app-or-not-at-all.md)
+
+[The CI review's managed settings are its only rule
+source](adr/0122-ci-review-managed-settings-are-the-only-rule-source.md)
+
+[The AI review workflow lives in
+plume-works/quill-gha](adr/0123-ai-review-workflow-lives-in-quill-gha.md)

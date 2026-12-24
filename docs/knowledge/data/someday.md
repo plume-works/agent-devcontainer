@@ -15,9 +15,6 @@ ship](someday/archive-adrs-when-their-plans-ship.md)
 [Narrow the devcontainer's forwarded agent
 exposure](someday/devcontainer-forwarded-agent-exposure.md)
 
-[Deduplicate Docker storage at the host
-filesystem](someday/host-filesystem-dedup.md)
-
 [Replace actionlint and zizmor with jactionlint](someday/jactionlint.md)
 
 [Validate correctness candidates on the large

@@ -96,30 +96,22 @@ def test_the_extra_ca_file_is_written_empty_when_the_host_names_no_ca(checkout: 
     assert extra_ca.read_text() == ''
 
 
-def test_the_named_ca_bundle_wins_over_the_node_one(checkout: Path) -> None:
+def test_the_named_ca_bundle_is_copied(checkout: Path) -> None:
     named = checkout.parent / 'named.pem'
     named.write_text('named CA\n')
-    node = checkout.parent / 'node.pem'
-    node.write_text('node CA\n')
 
-    result = run_init(checkout, AGENTDEV_EXTRA_CA_CERTS=str(named), NODE_EXTRA_CA_CERTS=str(node))
+    result = run_init(checkout, AGENTDEV_EXTRA_CA_CERTS=str(named))
 
     assert result.returncode == 0, result.stderr
     assert (checkout / '.devcontainer/.extra-ca.crt').read_text() == 'named CA\n'
 
 
-def test_the_node_ca_bundle_is_the_fallback(checkout: Path) -> None:
+def test_the_node_ca_bundle_is_never_trusted(checkout: Path) -> None:
+    """A host's NODE_EXTRA_CA_CERTS is for its own Node, not a CA the container should trust."""
     node = checkout.parent / 'node.pem'
     node.write_text('node CA\n')
 
     result = run_init(checkout, NODE_EXTRA_CA_CERTS=str(node))
-
-    assert result.returncode == 0, result.stderr
-    assert (checkout / '.devcontainer/.extra-ca.crt').read_text() == 'node CA\n'
-
-
-def test_an_unreadable_node_ca_bundle_is_skipped(checkout: Path) -> None:
-    result = run_init(checkout, NODE_EXTRA_CA_CERTS=str(checkout.parent / 'missing.pem'))
 
     assert result.returncode == 0, result.stderr
     assert (checkout / '.devcontainer/.extra-ca.crt').read_text() == ''
@@ -132,3 +124,14 @@ def test_an_unreadable_named_ca_bundle_stops_the_init(checkout: Path) -> None:
 
     assert result.returncode == 1
     assert f'AGENTDEV_EXTRA_CA_CERTS={missing} is not readable' in result.stderr
+
+
+@pytest.mark.parametrize('extra', [{}, {'CODER_WORKSPACE_NAME': 'a-workspace'}])
+def test_the_init_script_writes_no_container_hostname(
+    checkout: Path, extra: dict[str, str]
+) -> None:
+    result = run_init(checkout, **extra)
+
+    assert result.returncode == 0, result.stderr
+    env = (checkout / '.devcontainer/.env').read_text().splitlines()
+    assert not any(line.startswith('CONTAINER_HOSTNAME=') for line in env)

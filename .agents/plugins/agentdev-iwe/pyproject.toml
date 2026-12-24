@@ -3,7 +3,7 @@ name = "agentdev-iwe"
 version = "0.0.0"
 description = "The scripts of the agentdev-iwe plugin, run through `uv run`."
 requires-python = ">=3.12"
-dependencies = ["agentdev-lib==1.0"]
+dependencies = ["agentdev-lib==1.0", "json5>=0.17.3", "pyyaml>=6.0.4"]
 
 [tool.uv]
 package = false

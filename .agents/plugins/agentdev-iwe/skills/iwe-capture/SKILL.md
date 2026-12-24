@@ -76,7 +76,7 @@ caller adds — usually the priority. Then:
 
 ## Boundaries
 
-- `/agentdev-iwe:iwe-explore` writes someday ideas, findings, and guides. `/agentdev-iwe:iwe-plan` writes plans.
+- `/agentdev-iwe:iwe-explore` writes someday ideas, findings, guides, and as-built records. `/agentdev-iwe:iwe-plan` writes plans.
 - Capture is model-invocable so the `iwe-implementer` rulebook can file a
   defect or deferred task mid-run without stopping for the user. A refusal returns to
   that caller, which keeps the item in its handoff report.
