@@ -72,7 +72,7 @@ PASSTHROUGH: dict[str, tuple[Passthrough, str]] = {
     ),
     'project': (_project, "the checkout's tools, uv environment, and pre-commit hooks"),
     'worktree': (_worktree, "Claude Code's WorktreeCreate and WorktreeRemove hooks"),
-    'git': (_git, 'git trust and HTTPS credentials for the checkout'),
+    'git': (_git, 'git trust for the checkout'),
     'bootstrap': (_bootstrap, 'the root bootstrap systemd runs before the Docker engine'),
     'catalog': (_catalog, 'register a catalog root with Claude Code and OpenCode'),
     'health': (_health, 'readiness and the status of the systemd units'),

@@ -136,7 +136,6 @@ def ready(settings: env.Settings, wait: bool) -> None:
     if wait:
         wait_ready(settings)
     git.safe_directory(settings)
-    check(git.credential_helper(settings), 'the git credential helper setup')
     with agent_state.config_lock(settings):
         agent_state.apply_agent_policy()
 

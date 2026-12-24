@@ -90,7 +90,7 @@ image has them, so the nested engine keeps its limits throughout.
 `scripts/tests/test_agent_runtime_state.py`; Delete:
 `scripts/tests/test_setup_gh_credential_helper.py`
 
-- [ ] `git.credential_helper`, its `git credential-helper` subcommand, its call
+- [x] `git.credential_helper`, its `git credential-helper` subcommand, its call
   in `lifecycle.ready`, and its tests are gone.
 
 ### Task 3: Install the tools in the CI jobs that run in the image

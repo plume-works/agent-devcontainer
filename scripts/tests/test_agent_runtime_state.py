@@ -15,9 +15,7 @@ from agentdev_runtime.settings import Settings
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-GH_HELPER = [sys.executable, '-m', 'agentdev_runtime', 'git', 'credential-helper']
 STATE = [sys.executable, '-m', 'agentdev_runtime', 'state']
-TOKEN = 'ghs_injectedTokenValue0123456789'
 
 
 def runtime_env(root: Path, **extra: str) -> dict[str, str]:
@@ -160,67 +158,10 @@ def test_a_catalog_is_complete_only_with_every_client_manifest(tmp_path: Path, m
 
 def test_the_phases_keep_their_call_order():
     ready = inspect.getsource(lifecycle.ready)
-    assert ready.index('credential_helper') < ready.index('apply_agent_policy')
+    assert ready.index('safe_directory') < ready.index('apply_agent_policy')
     created = inspect.getsource(lifecycle.created)
     assert created.index('agent_state.create') < created.index('project.prepare')
     assert created.index('project.prepare') < created.index('catalog.install')
-
-
-def fake_gh(directory: Path) -> None:
-    """Write a gh that authenticates from an injected token, like the real CLI."""
-    (directory / 'gh').write_text(
-        '#!/bin/sh\n'
-        'token="${GH_TOKEN:-$GITHUB_TOKEN}"\n'
-        'case "$1 $2" in\n'
-        '  "auth status") [ -n "$token" ] || [ "$GH_TEST_AUTHENTICATED" = 1 ]; exit ;;\n'
-        '  "auth setup-git") git config --global '
-        "credential.https://github.com.helper '!gh auth git-credential' ;;\n"
-        '  "auth git-credential")\n'
-        '    cat >/dev/null\n'
-        '    printf "protocol=https\\nhost=github.com\\nusername=x-access-token\\n"\n'
-        '    printf "password=%s\\n" "$token" ;;\n'
-        'esac\n'
-    )
-    (directory / 'gh').chmod(0o755)
-
-
-def gh_env(tmp_path: Path, **extra: str) -> dict[str, str]:
-    bin_dir = tmp_path / 'bin'
-    bin_dir.mkdir(exist_ok=True)
-    fake_gh(bin_dir)
-    (tmp_path / 'gitconfig').touch()
-    return {
-        'PATH': f'{bin_dir}:/usr/bin:/bin',
-        'HOME': str(tmp_path / 'home'),
-        'GIT_CONFIG_GLOBAL': str(tmp_path / 'gitconfig'),
-        'GIT_CONFIG_NOSYSTEM': '1',
-        'GIT_TERMINAL_PROMPT': '0',
-        **extra,
-    }
-
-
-def test_injected_token_authenticates_https_before_any_checkout_exists(tmp_path: Path):
-    (tmp_path / 'home').mkdir()
-    not_yet_cloned = tmp_path / 'empty'
-    not_yet_cloned.mkdir()
-    env = gh_env(tmp_path, GITHUB_TOKEN=TOKEN)
-
-    setup = subprocess.run(GH_HELPER, env=env, cwd=not_yet_cloned, capture_output=True, text=True)
-    assert setup.returncode == 0, setup.stderr
-
-    filled = subprocess.run(
-        ['git', 'credential', 'fill'],
-        input='protocol=https\nhost=github.com\n\n',
-        env=env,
-        cwd=not_yet_cloned,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert f'password={TOKEN}' in filled.stdout.splitlines()
-    assert TOKEN not in setup.stdout + setup.stderr
-    persisted = [p for p in tmp_path.rglob('*') if p.is_file() and TOKEN in p.read_text()]
-    assert persisted == []
 
 
 HOLD_LOCK = """
