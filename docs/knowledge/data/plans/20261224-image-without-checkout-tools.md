@@ -142,7 +142,7 @@ image must supply it.
 - [ ] The two image tests that `## Acceptance` names exist.
 - [x] In `ci.yml`, the paths filter still lists `mise*.toml` and `mise*.lock`,
   under the comment for the devcontainer suite and its environment.
-- [ ] The comment in `mise.dev.toml` names the Dev Container and CI jobs, not
+- [x] The comment in `mise.dev.toml` names the Dev Container and CI jobs, not
   the image.
 
 ### Task 6: Take validate_agent_files out of the image
