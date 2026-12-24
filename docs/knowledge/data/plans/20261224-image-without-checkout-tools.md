@@ -204,8 +204,8 @@ plume-works/images#277.
 the `agentdev-devcontainer` digest moves to an image built from Task 9.
 
 - [ ] The log of that run shows `scripts/renovate-post-upgrade.py` finishing
-  without an error, because only that script uses uv and iwe. The status of the
-  run is not the check while [the Bun version
+  without an error, which needs uv and iwe on the job's `PATH`. The status of
+  the run is not the check while [the Bun version
   bug](../bugs/renovate-run-fails-on-bun-node-version.md) is open.
 
 ## Acceptance
