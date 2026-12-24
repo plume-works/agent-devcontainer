@@ -2,7 +2,7 @@
 # checksums mise.lock records: see ADR-0111. mise.dev.toml adds this repository's hook tools.
 [tools]
 uv = "0.13.9"
-bun = "1.4.5"
+bun = "1.5.0"
 jq = "1.8.1"
 gh = "2.105.0"
 shellcheck = "0.11.0"
