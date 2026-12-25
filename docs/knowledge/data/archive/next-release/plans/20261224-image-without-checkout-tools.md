@@ -362,6 +362,5 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
   `release` lists no bug
 - [x] Every bug in `release` has a `## Fix` that links this plan — not
   applicable: `release` lists no bug
-- [x] The plan and every bug that it completed are in the archive, and no hub
-  links them — correct:
+- [x] The plan and every bug that it completed are in the archive — correct:
   `data/archive/next-release/plans/20261224-image-without-checkout-tools`
