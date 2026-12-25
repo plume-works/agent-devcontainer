@@ -186,7 +186,7 @@ plume-works/images#277.
 **Files:** Delete: `docker/devcontainer/daemon.json`; Modify:
 `docker/devcontainer/agentdev-devcontainer.Dockerfile`
 
-- [ ] The Dockerfile neither copies `daemon.json` nor creates `/etc/docker`.
+- [x] The Dockerfile neither copies `daemon.json` nor creates `/etc/docker`.
 
 ### Task 10: Describe the image as it is
 

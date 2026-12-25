@@ -19,8 +19,7 @@ RUN --mount=type=bind,from=uv,source=/uv,target=/tmp/uv \
 
 # COPY --chmod gives the parent directories it creates the file's mode, which no account
 # but root could then traverse, so every target directory exists first.
-RUN install -d -m 0755 /etc/docker /etc/fish/conf.d /etc/systemd/system/docker.service.d
-COPY --chmod=0644 docker/devcontainer/daemon.json /etc/docker/daemon.json
+RUN install -d -m 0755 /etc/fish/conf.d /etc/systemd/system/docker.service.d
 COPY --chmod=0644 docker/devcontainer/agentdev.fish /etc/fish/conf.d/agentdev.fish
 COPY --chmod=0644 docker/devcontainer/xdg-runtime.sh /etc/profile.d/agentdev-xdg-runtime.sh
 # Ubuntu's skeleton .bashrc would shorten the system-wide history settings again.
