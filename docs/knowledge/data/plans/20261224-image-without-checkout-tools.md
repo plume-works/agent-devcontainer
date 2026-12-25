@@ -118,7 +118,7 @@ plume-works/images#240. The image has no uv and no Bun after Task 5 only when
 the base image has none. Task 7 stops installing `openssh-client`, so the base
 image must supply it.
 
-- [ ] `docker run --rm --entrypoint bash <pinned base image> -c 'command -v ssh ssh-keygen'`
+- [x] `docker run --rm --entrypoint bash <pinned base image> -c 'command -v ssh ssh-keygen'`
   prints both paths.
 
 ### Task 5: Build the image without the mise tools
