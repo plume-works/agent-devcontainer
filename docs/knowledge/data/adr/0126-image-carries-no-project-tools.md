@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: proposed
+stage: accepted
 supersedes:
 - adr/0111-toolchain-declared-once-in-mise
 - adr/0036-validator-built-from-build-context
