@@ -341,3 +341,27 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
 - `.github/workflows/renovate.yml#jobs.renovate` — gains the toolchain install.
 - `.github/workflows/validate-renovate-config.yml#jobs.validate` — gains the
   toolchain install.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-25.
+
+- [x] Verify found no CRITICAL problem — correct: **Ready to ship**:
+  `data/plans/20261224-image-without-checkout-tools` (zero CRITICAL), at commit
+  `de1c56ca521776c1224aec05683e7c9e29953d9f`
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  `data/adr/0126-image-carries-no-project-tools`
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — correct:
+  `data/archive/next-release/adr/0111-toolchain-declared-once-in-mise`,
+  `data/archive/next-release/adr/0036-validator-built-from-build-context`,
+  `data/archive/next-release/adr/0056-validate-agent-files-ships-on-its-own`
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-25
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive, and no hub
+  links them — correct:
+  `data/archive/next-release/plans/20261224-image-without-checkout-tools`
