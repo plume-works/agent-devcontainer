@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: superseded
 ---
 
 # The toolchain is declared once, in mise files, and installed by one script

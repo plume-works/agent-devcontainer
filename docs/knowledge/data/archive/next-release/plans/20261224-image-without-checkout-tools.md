@@ -10,6 +10,8 @@ sources:
 - resource: https://github.com/plume-works/images/pull/240
 - resource: https://github.com/plume-works/images/pull/277
 - resource: https://github.com/plume-works/agent-devcontainer/issues/1061
+stage: done
+completed: 2026-12-25
 ---
 
 # Remove from the image what the checkout and the base image supply
@@ -17,11 +19,11 @@ sources:
 ## Context
 
 The `agentdev-devcontainer` image serves only this repository
-([ADR-0116](../adr/0116-image-serves-only-this-repository.md)), yet it carries a
-second copy of what the checkout declares and packages that its base image
-supplies or that nothing here uses. From plume-works/images#240 on, the base
-image carries no uv and no Bun: a repository installs its own tools from its
-`mise.toml`.
+([ADR-0116](../../../adr/0116-image-serves-only-this-repository.md)), yet it
+carries a second copy of what the checkout declares and packages that its base
+image supplies or that nothing here uses. From plume-works/images#240 on, the
+base image carries no uv and no Bun: a repository installs its own tools from
+its `mise.toml`.
 
 The maintainer decided that the image carries no mise tool, no apt package of
 its own, no `validate_agent_files`, no Docker daemon configuration, and no
@@ -204,10 +206,10 @@ plume-works/images#277.
 **Closed by:** the first `Renovate` run on `main` that updates a branch after
 the `agentdev-devcontainer` digest moves to an image built from Task 9.
 
-- [ ] The log of that run shows `scripts/renovate-post-upgrade.py` finishing
+- [x] The log of that run shows `scripts/renovate-post-upgrade.py` finishing
   without an error, which needs uv and mise on the job's `PATH`. The status of
   the run is not the check while [the Bun version
-  bug](../bugs/renovate-run-fails-on-bun-node-version.md) is open.
+  bug](../../../bugs/renovate-run-fails-on-bun-node-version.md) is open.
 
 ## Acceptance
 
@@ -286,7 +288,7 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
 
 ## ADRs
 
-- [ADR-0126](../adr/0126-image-carries-no-project-tools.md)
+- [ADR-0126](../../../adr/0126-image-carries-no-project-tools.md)
 
 ## Verification
 
@@ -308,7 +310,7 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
 - Running `agentdev-runtime` from the checkout.
 - Caching the tools between CI jobs.
 - Pinning the `pyyaml` range of `agentdev-runtime`: [its own
-  bug](../bugs/runtime-dependencies-not-pinned.md) covers it.
+  bug](../../../bugs/runtime-dependencies-not-pinned.md) covers it.
 - The Docker volumes, privileged mode, and the `docker.service` drop-in, which
   stay as they are.
 
@@ -339,3 +341,26 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
 - `.github/workflows/renovate.yml#jobs.renovate` — gains the toolchain install.
 - `.github/workflows/validate-renovate-config.yml#jobs.validate` — gains the
   toolchain install.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-25.
+
+- [x] Verify found no CRITICAL problem — correct: **Ready to ship**:
+  `data/plans/20261224-image-without-checkout-tools` (zero CRITICAL), at commit
+  `de1c56ca521776c1224aec05683e7c9e29953d9f`
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  `data/adr/0126-image-carries-no-project-tools`
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — correct:
+  `data/archive/next-release/adr/0111-toolchain-declared-once-in-mise`,
+  `data/archive/next-release/adr/0036-validator-built-from-build-context`,
+  `data/archive/next-release/adr/0056-validate-agent-files-ships-on-its-own`
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-25
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive — correct:
+  `data/archive/next-release/plans/20261224-image-without-checkout-tools`
