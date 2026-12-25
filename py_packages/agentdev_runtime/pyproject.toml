@@ -25,3 +25,9 @@ exclude = ["tests*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv]
+# Renovate's default wait (.github/renovate.json), for every package in uv.lock; the longer x.y.0 wait does
+# not apply here. This also holds security fixes: to take one sooner, add exclude-newer-package =
+# { <name> = false }, and remove it once the release is 3 days old. See ADR-0098.
+exclude-newer = "3 days"
