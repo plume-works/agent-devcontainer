@@ -177,7 +177,7 @@ image must supply it.
 `docker/devcontainer/agentdev-devcontainer.Dockerfile` to a build that has
 plume-works/images#277.
 
-- [ ] `docker run --rm --entrypoint cat <pinned base image> /etc/docker/daemon.json`
+- [x] `docker run --rm --entrypoint cat <pinned base image> /etc/docker/daemon.json`
   prints the `log-opts` and `builder.gc` values of
   `docker/devcontainer/daemon.json`.
 
