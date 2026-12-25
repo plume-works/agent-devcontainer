@@ -36,8 +36,11 @@
   },
   "packageRules": [
     {
-      "description": "An x.y.0 release waits 10 days instead of 3 (ADR-0098). The pattern also matches a `v` prefix and a range such as `>=1.2.0`.",
-      "matchNewValue": "/(^|[^0-9.])\\d+\\.\\d+\\.0($|[^0-9.])/",
+      "description": "An x.y.0 release waits 10 days instead of 3 (ADR-0098). Renovate knows only `version` when it picks a release, and only `newVersion` when it sets the branch's stability check, so `matchNewValue` would let the release through. The pattern also matches a `v` prefix.",
+      "matchJsonata": [
+        "$contains(version, /(^|[^0-9.])\\d+\\.\\d+\\.0($|[^0-9.])/)",
+        "$contains(newVersion, /(^|[^0-9.])\\d+\\.\\d+\\.0($|[^0-9.])/)"
+      ],
       "minimumReleaseAge": "10 days"
     },
     {
