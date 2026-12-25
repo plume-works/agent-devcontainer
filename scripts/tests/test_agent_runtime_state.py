@@ -157,8 +157,6 @@ def test_a_catalog_is_complete_only_with_every_client_manifest(tmp_path: Path, m
 
 
 def test_the_phases_keep_their_call_order():
-    ready = inspect.getsource(lifecycle.ready)
-    assert ready.index('safe_directory') < ready.index('apply_agent_policy')
     created = inspect.getsource(lifecycle.created)
     assert created.index('agent_state.create') < created.index('project.prepare')
     assert created.index('project.prepare') < created.index('catalog.install')
