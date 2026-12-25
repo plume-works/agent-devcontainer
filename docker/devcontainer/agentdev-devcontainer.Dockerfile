@@ -5,7 +5,7 @@ FROM docker.io/astral/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0
 # The base supplies systemd as PID 1, the Docker engine under systemd, the `dev` account, and
 # the agent CLIs; see ADR-0126. Renovate moves the digest through a pull request that builds
 # and tests this image.
-FROM ghcr.io/plume-works/devcontainer-base:edge@sha256:4d9046848fb31cea4304ef1b2581bdd84f6111a5f7ea26c57f8d801ffaa67a0d
+FROM ghcr.io/plume-works/devcontainer-base:edge@sha256:2e0ba427221fc537e7ace5bd08131604f22b1f64bb01fbc0b8e47e1d4530cc4a
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
