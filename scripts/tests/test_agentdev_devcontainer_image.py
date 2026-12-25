@@ -26,6 +26,13 @@ CLI = shlex.split(
     os.environ.get('AGENTDEV_DEVCONTAINER_CLI', 'bunx --bun @devcontainers/cli@0.80.2')
 )
 LABEL = 'agentdev.test=devcontainer-fixture'
+TOOLCHAIN = (
+    'mise.toml',
+    'mise.lock',
+    'mise.dev.toml',
+    'mise.dev.lock',
+    'scripts/install-toolchain',
+)
 
 pytestmark = pytest.mark.skipif(
     not IMAGE
@@ -42,6 +49,10 @@ class Consumer:
         self.id = uuid4().hex[:8]
         self.workspace = TMP_ROOT / f'dc-{fixture}-{self.id}'
         shutil.copytree(FIXTURES / f'devcontainer-{fixture}', self.workspace, symlinks=True)
+        # The create phase installs uv and pre-commit from the checkout: see ADR-0126.
+        (self.workspace / 'scripts').mkdir(exist_ok=True)
+        for name in TOOLCHAIN:
+            shutil.copy(REPO_ROOT / name, self.workspace / name)
         for command in (['init', '-q', '-b', 'main'], ['add', '-A']):
             subprocess.run(['git', *command], cwd=self.workspace, check=True)
         subprocess.run(
@@ -187,6 +198,35 @@ def test_the_image_stages_no_catalog(consumer):
     assert_ready(box)
     box.exec('test ! -e /opt/agentdev')
     box.exec('test -z "${AGENTDEV_CATALOG_DIR+set}" && test -z "${UV_FIND_LINKS+set}"')
+
+
+def run_in_image(script: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ['docker', 'run', '--rm', '--label', LABEL, '--entrypoint', 'sh', IMAGE, '-c', script],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+
+def test_the_image_carries_no_tool_the_checkout_declares():
+    tools = 'uv bun pre-commit shellcheck iwe hadolint validate_agent_files agentdev-runtime'
+    found = run_in_image(f'for tool in {tools}; do command -v "$tool" || true; done')
+    assert found.stdout.splitlines() == ['/usr/local/bin/agentdev-runtime']
+
+
+def test_the_image_locale_is_utf8():
+    result = run_in_image('locale')
+    assert {'LANG=C.UTF-8', 'LC_ALL=C.UTF-8'} <= set(result.stdout.splitlines())
+    assert result.stderr == ''
+
+
+def test_the_checkout_tools_win_from_any_directory(consumer):
+    box = consumer('direct')
+    box.up()
+    for tool in ('uv', 'gh'):
+        path = box.exec(f'cd /tmp && {tool} --version >&2 && readlink -f "$(command -v {tool})"')
+        assert path.stdout.startswith('/home/dev/.local/share/mise/installs/'), path.stdout
 
 
 def test_the_image_gives_the_dev_account_its_home_and_a_home_volume():

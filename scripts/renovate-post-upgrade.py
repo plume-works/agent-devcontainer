@@ -10,11 +10,11 @@ import subprocess
 import sys
 import urllib.request
 
-# Declares the iwe that the hooks and .iwe/ migrations run: see ADR-0111.
+# Declares the iwe that the hooks and .iwe/ migrations run: see ADR-0126.
 TOOLCHAIN = 'mise.toml'
 # A second iwe workspace: iwe at the root does not follow the links into it.
 SCAFFOLD = '.agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets'
-# Pins the mise release, and its digests, for hosts without mise: see ADR-0111.
+# Pins the mise release, and its digests, for hosts without mise: see ADR-0126.
 INSTALLER = 'scripts/install-toolchain'
 MISE_RELEASES = 'https://github.com/jdx/mise/releases/download'
 
@@ -80,13 +80,13 @@ def main() -> int:
         refresh_mise_digests()
     # Every hook runs its tool through `mise exec`, which reads only trusted config: ADR-0114.
     os.environ['MISE_TRUSTED_CONFIG_PATHS'] = root
-    # The image carries the old iwe; the bumped one migrates .iwe/ and runs the hooks' `iwe`.
+    # The job installed the old iwe; the bumped one migrates .iwe/ and runs the hooks' `iwe`.
     locked: tuple[str, ...] = ()
     if TOOLCHAIN in changed:
         locked = ('mise', 'exec', '--locked', '--')
         run(*locked, 'iwe', 'normalize')
         run(*locked, 'iwe', 'normalize', cwd=SCAFFOLD)
-    # pre-commit through uv, not the image's copy: see ADR-0050.
+    # pre-commit through uv, not the toolchain's copy: see ADR-0050.
     # Post-upgrade runs on the base branch; the guard is for commits. iwe-normalize fails on any
     # uncommitted change, and the bump itself is one.
     skips = 'no-commit-to-branch,iwe-normalize'

@@ -26,7 +26,6 @@ def record(text, code=0):
     return code
 
 git.safe_directory = lambda settings: record('agentdev-runtime git safe-directory')
-git.credential_helper = lambda settings: record('agentdev-runtime git credential-helper')
 agent_state.create = lambda settings: record('agentdev-runtime state create')
 agent_state.apply_agent_policy = lambda: record('agentdev-runtime state agent-policy')
 def prepare(settings):
@@ -55,7 +54,6 @@ sys.exit(lifecycle.main(sys.argv[1:]))
 """
 START_STEPS = [
     'agentdev-runtime git safe-directory',
-    'agentdev-runtime git credential-helper',
     'agentdev-runtime state agent-policy',
 ]
 

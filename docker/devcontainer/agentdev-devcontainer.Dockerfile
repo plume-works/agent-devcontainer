@@ -1,57 +1,26 @@
+# Only the agentdev-runtime install step mounts this uv; the image carries none: see ADR-0126.
+# From Docker Hub, because Renovate's release-age wait needs its push dates: see ADR-0098.
+FROM docker.io/astral/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
+
 # The base supplies systemd as PID 1, the Docker engine under systemd, the `dev` account, and
-# the shared toolchain and agent CLIs; see ADR-0107. Renovate moves the digest through a pull
-# request that builds and tests this image.
+# the agent CLIs; see ADR-0126. Renovate moves the digest through a pull request that builds
+# and tests this image.
 FROM ghcr.io/plume-works/devcontainer-base:edge@sha256:af5067fd5220f7e93f9834198318e50a97413b7c0d46f2e9ce21405aa05ccba3
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-# From the base image's dated Ubuntu archive snapshot; fuse-overlayfs serves the nested engine.
-RUN apt-get update --error-on=any \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      bash-completion dirmngr ffmpeg fuse-overlayfs locales \
-      lsb-release openssh-client python3-argcomplete python3-pip \
-      python3-setuptools python3-venv tzdata unzip wget xz-utils \
- && locale-gen en_US.UTF-8 \
- && update-locale LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
- && ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime \
- && echo Etc/UTC > /etc/timezone \
- && rm -rf /var/lib/apt/lists/*
-ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
-
-# The toolchain mise.toml and mise.dev.toml declare, linked into /usr/local/bin, at their
-# lockfiles' checksums: see ADR-0111.
-RUN --mount=type=bind,source=scripts/install-toolchain,target=/tmp/toolchain/scripts/install-toolchain \
-    --mount=type=bind,source=mise.toml,target=/tmp/toolchain/mise.toml \
-    --mount=type=bind,source=mise.lock,target=/tmp/toolchain/mise.lock \
-    --mount=type=bind,source=mise.dev.toml,target=/tmp/toolchain/mise.dev.toml \
-    --mount=type=bind,source=mise.dev.lock,target=/tmp/toolchain/mise.dev.lock \
-    export MISE_DATA_DIR=/opt/mise MISE_CACHE_DIR=/tmp/mise-cache \
- && MISE_ENV=dev /tmp/toolchain/scripts/install-toolchain /usr/local/bin \
- && rm -rf /tmp/mise-cache \
- && chmod -R a+rX /opt/mise
-# The hooks' `mise exec` resolves the tools this image installed, read-only, and installs
-# a version the image lacks under the user's own data dir: see ADR-0114.
-ENV MISE_SHARED_INSTALL_DIRS=/opt/mise/installs
-
-# uv tools on the system interpreter, outside every home; the bind mounts are writable because
-# setuptools writes its egg-info beside the source.
-# A pin the build verifies: bump it with py_packages/validate_agent_files/pyproject.toml.
-ARG VALIDATE_AGENT_FILES_VERSION=1.0.1
-RUN --mount=type=bind,source=py_packages/validate_agent_files,target=/tmp/validate-agent-files,rw \
+# On the system interpreter, outside every home; the bind mount is writable because setuptools
+# writes its egg-info beside the source.
+RUN --mount=type=bind,from=uv,source=/uv,target=/tmp/uv \
     --mount=type=bind,source=py_packages/agentdev_runtime,target=/tmp/agentdev-runtime,rw \
     export UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin UV_NO_CACHE=1 \
       UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
- && uv tool install --reinstall --python /usr/bin/python3 /tmp/validate-agent-files \
- && uv tool install --reinstall --python /usr/bin/python3 /tmp/agentdev-runtime \
- && [ "$(/opt/uv-tools/validate-agent-files/bin/python -c \
-      'import importlib.metadata as m; print(m.version("validate_agent_files"))')" \
-      = "$VALIDATE_AGENT_FILES_VERSION" ] \
+ && /tmp/uv tool install --reinstall --python /usr/bin/python3 /tmp/agentdev-runtime \
  && chmod -R u=rwX,go=rX /opt/uv-tools
 
 # COPY --chmod gives the parent directories it creates the file's mode, which no account
 # but root could then traverse, so every target directory exists first.
-RUN install -d -m 0755 /etc/docker /etc/fish/conf.d /etc/systemd/system/docker.service.d
-COPY --chmod=0644 docker/devcontainer/daemon.json /etc/docker/daemon.json
+RUN install -d -m 0755 /etc/fish/conf.d /etc/systemd/system/docker.service.d
 COPY --chmod=0644 docker/devcontainer/agentdev.fish /etc/fish/conf.d/agentdev.fish
 COPY --chmod=0644 docker/devcontainer/xdg-runtime.sh /etc/profile.d/agentdev-xdg-runtime.sh
 # Ubuntu's skeleton .bashrc would shorten the system-wide history settings again.
@@ -71,13 +40,15 @@ RUN systemctl enable agentdev-bootstrap.service agentdev-created.service
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
     NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
     AGENTDEV_USER=dev \
     AGENTDEV_HOME=/home/dev \
     AGENTDEV_AGENTS_AUTH_DIR=/var/lib/agentdev/auth \
     CLAUDE_SECURESTORAGE_CONFIG_DIR=/var/lib/agentdev/auth/claude \
     AGENTDEV_VENV_ROOT=/home/dev/.local/share/uv/venvs \
     DOCKER_HOST=unix:///var/run/docker.sock \
-    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/dev/.local/bin
+    PATH=/home/dev/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 WORKDIR /workspaces/project
 
@@ -101,7 +72,6 @@ LABEL devcontainer.metadata='[{ \
 }]'
 LABEL org.opencontainers.image.title="agentdev-devcontainer"
 LABEL org.opencontainers.image.description="Dev Container for agent-driven development on plume-works/devcontainer-base: stable lifecycle commands."
-LABEL org.opencontainers.image.version.validate-agent-files="$VALIDATE_AGENT_FILES_VERSION"
 
 HEALTHCHECK --interval=15s --timeout=10s --start-period=5m --retries=3 \
   CMD ["/usr/local/bin/agentdev-runtime", "health", "ready"]

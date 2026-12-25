@@ -41,7 +41,9 @@ come first.
   It is pinned by tag *and* digest (`devcontainer-compose-pins.yml`) and kept
   current by Renovate. Its base, `ghcr.io/plume-works/devcontainer-base`, is
   pinned by tag and digest in
-  `docker/devcontainer/agentdev-devcontainer.Dockerfile`.
+  `docker/devcontainer/agentdev-devcontainer.Dockerfile`. `agentdev-runtime` is
+  the one program of this repository in the image; the checkout installs its own
+  tools.
 - **Host requirement of the Dev Container**: a Docker daemon that can run a
   privileged container: the image runs systemd as PID 1 and its own nested
   Docker engine.
@@ -73,8 +75,9 @@ come first.
   - `docker/devcontainer/` — the image build: its Dockerfile and the systemd
     units under `systemd/`.
   - `mise.toml`, `mise.dev.toml` and their lockfiles — the checksum-pinned
-    release tools that `scripts/install-toolchain` installs in the image and on
-    a cloud session's host.
+    release tools that `scripts/install-toolchain` installs in the Dev
+    Container, in a CI job that runs in the image, and on a cloud session's
+    host.
   - `.devcontainer/` — the devcontainer descriptor this repository develops in.
   - `py_packages/agentdev_runtime/` — the `agentdev-runtime` CLI the image
     installs as a uv tool: the root bootstrap, the health probes, and the

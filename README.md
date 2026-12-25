@@ -16,7 +16,10 @@ why.
 
 The repository also builds the `agentdev-devcontainer` image. Its only
 consumer is this repository's own Dev Container and CI. It is not a product
-for other projects.
+for other projects. `agentdev-runtime` is the one program of this repository in
+the image. The checkout installs its own tools, such as uv and Bun, with
+`scripts/install-toolchain`: in the Dev Container when it is created and at each
+editor attachment, and in each CI job that runs in the image.
 
 ## Install the plugins
 

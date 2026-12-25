@@ -55,11 +55,11 @@ jobs:
             - .agents/plugins/**
             - .agents/opencode-bridge/**
             - .devcontainer/**
-            - mise*.toml
-            - mise*.lock
-            # Both packages are built into the image, and the suite tests all of py_packages.
+            # The image installs agentdev_runtime, and the suite tests all of py_packages.
             - py_packages/**
             # The devcontainer suite and its environment.
+            - mise*.toml
+            - mise*.lock
             - scripts/**
             - pyproject.toml
             - uv.lock
@@ -229,12 +229,6 @@ jobs:
             if command -v go; then echo 'unexpected Go toolchain on PATH' >&2; exit 1; fi
             command -v ssh ssh-keygen
 
-            # The bundled validator must be the image's copy, not the project
-            # environment's editable install. Nothing activates an environment,
-            # so the project environment can no longer mask the image's copy.
-            test "$(command -v validate_agent_files)" = /usr/local/bin/validate_agent_files
-            validate_agent_files --help > /dev/null
-
             # The repo's own checks
             uv sync --locked --all-groups --all-extras
             # The runtime tests mostly wait on subprocess deadlines, so workers beyond the core count pay.
@@ -266,7 +260,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
 
-  # Every hook on every file with the tools the rebuilt image provisions, so a bump that
+  # Every hook on every file in the rebuilt image with the checkout's tools, so a bump that
   # breaks a hook fails before promotion. See ADR-0064.
   candidate-pre-commit:
     name: pre-commit on the candidate image
@@ -290,6 +284,11 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
+      - name: Install the toolchain
+        run: scripts/install-toolchain /usr/local/bin
+        env:
+          MISE_ENV: dev
 
       - name: uv sync
         run: uv sync --locked

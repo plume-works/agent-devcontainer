@@ -62,13 +62,13 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "The toolchain mise.toml and mise.dev.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. See ADR-0111.",
+      "description": "The toolchain mise.toml and mise.dev.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. See ADR-0126.",
       "matchManagers": ["mise"],
       "groupName": "toolchain"
     },
     {
-      "description": "uv is pinned in mise.toml and in the setup-python-venv action input CI runs on. Grouping each keeps its pins in one pull request.",
-      "matchDepNames": ["astral-sh/uv", "uv"],
+      "description": "uv is pinned in mise.toml, in the setup-python-venv action input CI runs on, and in the image Dockerfile's build stage. Grouping them keeps the pins in one pull request. The image comes from Docker Hub, whose push dates the release-age wait needs.",
+      "matchDepNames": ["astral-sh/uv", "uv", "docker.io/astral/uv"],
       "groupName": "uv"
     },
     {

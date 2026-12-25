@@ -59,8 +59,8 @@ jobs:
     permissions:
       actions: read
       contents: read
-    # The same digest as devcontainer-compose-pins.yml, so the hooks run the tools the
-    # image installs.
+    # The same digest as devcontainer-compose-pins.yml, so the hooks run in the Dev
+    # Container's image, with the tools the checkout declares.
     container:
       image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:c51c3d61dac19286cc11a7e754b9e75b3a0c20467a3b14ea1c299d5208b92d85
     timeout-minutes: 30
@@ -82,6 +82,11 @@ jobs:
         run: scripts/pre-commit-ci-range.py
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Install the toolchain
+        run: scripts/install-toolchain /usr/local/bin
+        env:
+          MISE_ENV: dev
 
       - name: uv sync
         run: uv sync --locked

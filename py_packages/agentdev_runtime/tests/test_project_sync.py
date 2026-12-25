@@ -1,4 +1,4 @@
-"""`project sync` in a Dev Container links the checkout's `.venv` before `uv sync`."""
+"""`project sync` installs the toolchain and links the checkout's `.venv` before `uv sync`."""
 
 import os
 from pathlib import Path
@@ -9,16 +9,27 @@ from agentdev_runtime.settings import Settings
 import pytest
 
 
+def write_installer(workspace: Path, body: str) -> None:
+    script = workspace / 'scripts/install-toolchain'
+    script.parent.mkdir(exist_ok=True)
+    script.write_text(f'#!/bin/sh\n{body}\n')
+    script.chmod(0o755)
+
+
 @pytest.fixture
 def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Make a Git checkout, on a PATH whose `uv` records how it was called."""
+    """Make a Git checkout whose toolchain install and `uv` record how they were called."""
     workspace = tmp_path / 'checkout'
     workspace.mkdir()
+    write_installer(workspace, f'echo "toolchain $MISE_ENV $*" >> "{tmp_path}/order.log"')
     subprocess.run(['git', 'init', '-q', str(workspace)], check=True)
     bin_dir = tmp_path / 'bin'
     bin_dir.mkdir()
     uv = bin_dir / 'uv'
-    uv.write_text(f'#!/bin/sh\necho "$(readlink .venv) $*" >> "{tmp_path}/uv.log"\n')
+    uv.write_text(
+        f'#!/bin/sh\necho "$(readlink .venv) $*" >> "{tmp_path}/uv.log"\n'
+        f'echo "uv $*" >> "{tmp_path}/order.log"\n'
+    )
     uv.chmod(0o755)
     monkeypatch.setenv('PATH', f'{bin_dir}:{os.environ["PATH"]}')
     return workspace
@@ -44,6 +55,34 @@ def test_sync_runs_in_the_linked_environment(checkout: Path) -> None:
     assert project.sync(settings_for(checkout)) == 0
     target = checkout.parent / 'uv' / 'venvs' / 'checkout'
     assert uv_calls(checkout) == [f'{target} sync --all-groups --all-extras']
+
+
+def test_sync_installs_the_toolchain_before_uv_runs(checkout: Path) -> None:
+    settings = settings_for(checkout)
+    assert project.sync(settings) == 0
+    assert (checkout.parent / 'order.log').read_text().splitlines() == [
+        f'toolchain dev {settings.home}/.local/bin',
+        'uv sync --all-groups --all-extras',
+    ]
+
+
+@pytest.mark.parametrize('installer', ['fails', 'missing'])
+def test_a_failed_toolchain_install_stops_the_sync(
+    checkout: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    installer: str,
+) -> None:
+    if installer == 'fails':
+        write_installer(checkout, 'exit 3')
+    else:
+        (checkout / 'scripts/install-toolchain').unlink()
+    settings = settings_for(checkout)
+    for name in ('AGENTDEV_VENV_ROOT', 'DEV_WORKSPACE_FOLDER'):
+        monkeypatch.setenv(name, settings.get(name))
+    assert project.main(['sync']) == 1
+    assert 'toolchain install failed' in capsys.readouterr().err
+    assert not (checkout.parent / 'uv.log').exists()
 
 
 def test_a_real_uv_environment_is_replaced_by_the_link(checkout: Path) -> None:

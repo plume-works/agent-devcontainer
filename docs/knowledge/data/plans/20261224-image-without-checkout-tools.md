@@ -48,7 +48,7 @@ image that still carries the tools, so Tasks 1 to 3 do not wait for a new
 digest.
 
 The image build still needs uv, to install `agentdev-runtime`. It mounts the
-pinned `ghcr.io/astral-sh/uv` image for that one step, so no uv stays in the
+pinned `docker.io/astral/uv` image for that one step, so no uv stays in the
 image.
 
 The locale becomes `C.UTF-8`, which Ubuntu carries without the `locales`
@@ -68,17 +68,17 @@ image has them, so the nested engine keeps its limits throughout.
 `py_packages/agentdev_runtime/README.md`, `scripts/install-toolchain`,
 `scripts/tests/test_install_toolchain.py`
 
-- [ ] `project.sync` runs the checkout's `scripts/install-toolchain` with
+- [x] `project.sync` runs the checkout's `scripts/install-toolchain` with
   `MISE_ENV=dev` and the directory `.local/bin` of the home, before `uv sync`.
-- [ ] When the script exits with a status other than 0, `project.sync` raises a
+- [x] When the script exits with a status other than 0, `project.sync` raises a
   `ProjectError` that names the toolchain install, and does not run `uv sync`.
-- [ ] When the checkout has no `scripts/install-toolchain`, `project.sync`
+- [x] When the checkout has no `scripts/install-toolchain`, `project.sync`
   raises the same error and does not run `uv sync`.
-- [ ] `agentdev-runtime project sync` prints a `ProjectError` on stderr and
+- [x] `agentdev-runtime project sync` prints a `ProjectError` on stderr and
   exits 1, as the lifecycle commands already do.
-- [ ] `scripts/install-toolchain` does not touch a link that already points at
+- [x] `scripts/install-toolchain` does not touch a link that already points at
   the installed binary.
-- [ ] `py_packages/agentdev_runtime/README.md` says that `project sync` installs
+- [x] `py_packages/agentdev_runtime/README.md` says that `project sync` installs
   the checkout's tools.
 
 ### Task 2: Leave the git credential helper to the base image
@@ -90,7 +90,7 @@ image has them, so the nested engine keeps its limits throughout.
 `scripts/tests/test_agent_runtime_state.py`; Delete:
 `scripts/tests/test_setup_gh_credential_helper.py`
 
-- [ ] `git.credential_helper`, its `git credential-helper` subcommand, its call
+- [x] `git.credential_helper`, its `git credential-helper` subcommand, its call
   in `lifecycle.ready`, and its tests are gone.
 
 ### Task 3: Install the tools in the CI jobs that run in the image
@@ -100,13 +100,13 @@ image has them, so the nested engine keeps its limits throughout.
 `.github/workflows/validate-renovate-config.yml`,
 `scripts/renovate-post-upgrade.py`
 
-- [ ] The jobs `candidate-pre-commit` of `ci.yml` and `pre-commit` of
+- [x] The jobs `candidate-pre-commit` of `ci.yml` and `pre-commit` of
   `primary-checks.yml` run `scripts/install-toolchain /usr/local/bin` with
   `MISE_ENV=dev` after the checkout and before `uv sync`.
-- [ ] The jobs `renovate` of `renovate.yml` and `validate` of
+- [x] The jobs `renovate` of `renovate.yml` and `validate` of
   `validate-renovate-config.yml` run `scripts/install-toolchain /usr/local/bin`
   after the checkout and before the first step that uses `bunx`.
-- [ ] The comments in these workflows and in `scripts/renovate-post-upgrade.py`
+- [x] The comments in these workflows and in `scripts/renovate-post-upgrade.py`
   that say the image supplies the tools say that the checkout does.
 
 ### Task 4: The pinned base image carries the SSH client
@@ -118,7 +118,7 @@ plume-works/images#240. The image has no uv and no Bun after Task 5 only when
 the base image has none. Task 7 stops installing `openssh-client`, so the base
 image must supply it.
 
-- [ ] `docker run --rm --entrypoint sh <pinned base image> -c 'command -v ssh ssh-keygen'`
+- [x] `docker run --rm --entrypoint bash <pinned base image> -c 'command -v ssh ssh-keygen'`
   prints both paths.
 
 ### Task 5: Build the image without the mise tools
@@ -127,35 +127,36 @@ image must supply it.
 `.dockerignore`, `.github/workflows/ci.yml`, `.github/renovate.json`,
 `mise.dev.toml`, `scripts/tests/test_agentdev_devcontainer_image.py`
 
-- [ ] The Dockerfile has no `install-toolchain` step and no
+- [x] The Dockerfile has no `install-toolchain` step and no
   `MISE_SHARED_INSTALL_DIRS`, and `.dockerignore` lets no `mise*` file and no
   `scripts/install-toolchain` into the build context.
-- [ ] The `agentdev-runtime` install step mounts uv from a build stage on
-  `ghcr.io/astral-sh/uv`, pinned by tag and digest, at a path outside `PATH`.
-- [ ] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
+- [x] The `agentdev-runtime` install step mounts uv from a build stage on
+  `docker.io/astral/uv`, pinned by tag and digest, at a path outside `PATH`.
+- [x] The `uv` group in `.github/renovate.json` matches `docker.io/astral/uv`,
   so one pull request moves every uv pin.
-- [ ] `/home/dev/.local/bin` is the first entry of the image's `PATH`.
-- [ ] The direct-consumer fixture gets this repository's `mise.toml`,
+- [x] `/home/dev/.local/bin` is the first entry of the image's `PATH`.
+- [x] The direct-consumer fixture gets this repository's `mise.toml`,
   `mise.lock`, `mise.dev.toml`, `mise.dev.lock`, and `scripts/install-toolchain`
   when `Consumer` creates its workspace, because the create phase of the fixture
   needs uv and pre-commit.
-- [ ] The two image tests that `## Acceptance` names exist.
-- [ ] In `ci.yml`, the paths filter still lists `mise*.toml` and `mise*.lock`,
+- [x] The two image tests that `## Acceptance` names exist.
+- [x] In `ci.yml`, the paths filter still lists `mise*.toml` and `mise*.lock`,
   under the comment for the devcontainer suite and its environment.
-- [ ] The comment in `mise.dev.toml` names the Dev Container and CI jobs, not
+- [x] The comment in `mise.dev.toml` names the Dev Container and CI jobs, not
   the image.
 
 ### Task 6: Take validate_agent_files out of the image
 
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
-`.dockerignore`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`
+`.dockerignore`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`,
+`py_packages/validate_agent_files/pyproject.toml`
 
-- [ ] The Dockerfile has no `validate_agent_files` install, no
+- [x] The Dockerfile has no `validate_agent_files` install, no
   `VALIDATE_AGENT_FILES_VERSION`, and no label for it, and `.dockerignore` does
   not let the package into the build context.
-- [ ] The `dev-container-ci` job of `ci.yml` does not check for the image's
+- [x] The `dev-container-ci` job of `ci.yml` does not check for the image's
   copy.
-- [ ] The comments in `ci.yml` and `.pre-commit-config.yaml` do not say that the
+- [x] The comments in `ci.yml` and `.pre-commit-config.yaml` do not say that the
   image carries `validate_agent_files`, and the one that points at ADR-0056
   points at ADR-0126.
 
@@ -164,10 +165,10 @@ image must supply it.
 **Files:** Modify: `docker/devcontainer/agentdev-devcontainer.Dockerfile`,
 `scripts/tests/test_agentdev_devcontainer_image.py`
 
-- [ ] The Dockerfile has no `apt-get` step, no locale generation, and no
+- [x] The Dockerfile has no `apt-get` step, no locale generation, and no
   timezone setup. It sets `LANG` and `LC_ALL` to `C.UTF-8` and does not set
   `LANGUAGE`.
-- [ ] The locale test that `## Acceptance` names exists.
+- [x] The locale test that `## Acceptance` names exists.
 
 ### Task 8: The pinned base image limits container logs and build cache
 
@@ -176,7 +177,7 @@ image must supply it.
 `docker/devcontainer/agentdev-devcontainer.Dockerfile` to a build that has
 plume-works/images#277.
 
-- [ ] `docker run --rm --entrypoint cat <pinned base image> /etc/docker/daemon.json`
+- [x] `docker run --rm --entrypoint cat <pinned base image> /etc/docker/daemon.json`
   prints the `log-opts` and `builder.gc` values of
   `docker/devcontainer/daemon.json`.
 
@@ -185,7 +186,7 @@ plume-works/images#277.
 **Files:** Delete: `docker/devcontainer/daemon.json`; Modify:
 `docker/devcontainer/agentdev-devcontainer.Dockerfile`
 
-- [ ] The Dockerfile neither copies `daemon.json` nor creates `/etc/docker`.
+- [x] The Dockerfile neither copies `daemon.json` nor creates `/etc/docker`.
 
 ### Task 10: Describe the image as it is
 
@@ -193,9 +194,9 @@ plume-works/images#277.
 `scripts/install-toolchain`, `scripts/renovate-post-upgrade.py`,
 `.claude/startup.py`, `.github/renovate.json`
 
-- [ ] `README.md` and `product.md` say that the checkout installs its tools and
+- [x] `README.md` and `product.md` say that the checkout installs its tools and
   that `agentdev-runtime` is the one program of this repository in the image.
-- [ ] Each comment or description in these files that points at ADR-0111 points
+- [x] Each comment or description in these files that points at ADR-0111 points
   at ADR-0126.
 
 ### Task 11: Renovate works in the published image
@@ -204,7 +205,7 @@ plume-works/images#277.
 the `agentdev-devcontainer` digest moves to an image built from Task 9.
 
 - [ ] The log of that run shows `scripts/renovate-post-upgrade.py` finishing
-  without an error, which needs uv and iwe on the job's `PATH`. The status of
+  without an error, which needs uv and mise on the job's `PATH`. The status of
   the run is not the check while [the Bun version
   bug](../bugs/renovate-run-fails-on-bun-node-version.md) is open.
 
@@ -321,10 +322,8 @@ the `agentdev-devcontainer` digest moves to an image built from Task 9.
   then registers the hooks, which need `pre-commit` from the toolchain.
 - `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@created` — the
   create phase.
-- `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@ready` — calls the
-  credential helper setup.
-- `py_packages/agentdev_runtime/agentdev_runtime/git.py@credential_helper` —
-  goes.
+- `py_packages/agentdev_runtime/agentdev_runtime/lifecycle.py@ready` — the start
+  phase.
 - `py_packages/agentdev_runtime/agentdev_runtime/bootstrap.py@write_environment_file`
   — hands the image's `PATH` to the create phase's unit.
 - `scripts/install-toolchain@main` — installs and links the tools.

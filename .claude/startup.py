@@ -43,7 +43,7 @@ RELAY_HOST = DOCKER_BRIDGE_CIDR.split('/')[0]
 DOCKER_WAIT_SECONDS = 30
 LOOPBACK_PROXY = re.compile(r'http://127\.0\.0\.1:(\d+)/?')
 TOOL_DIR = '/usr/local/bin'
-# The catalog's tools and the hooks' tools, as the image installs them: see ADR-0111.
+# The catalog's tools and the hooks' tools, as the Dev Container installs them: see ADR-0126.
 TOOLCHAIN_ENV = 'dev'
 HOOK_TYPES = ('pre-commit', 'commit-msg', 'pre-push', 'pre-merge-commit', 'post-checkout')
 # The session's placeholder GH_TOKEN fails zizmor's online audits:
@@ -270,7 +270,7 @@ def add_session_env() -> None:
 
 
 def provision_toolchain(environ: Mapping[str, str]) -> None:
-    """Install the toolchain the checkout's mise lists declare, as the image does."""
+    """Install the toolchain the checkout's mise lists declare, as the Dev Container does."""
     log('Provisioning the project toolchain on the host')
     run(
         'bash',
