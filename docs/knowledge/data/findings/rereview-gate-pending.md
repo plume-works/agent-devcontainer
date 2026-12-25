@@ -4,6 +4,8 @@ description: How the required ai-review-present check could read pending while a
 sources:
 - resource: https://github.com/plume-works/quill-gha/blob/main/.github/workflows/ai-review.yml
 - resource: https://github.com/plume-works/quill-gha/blob/main/.github/actions/ai-review-status/action.yml
+- resource: https://github.com/plume-works/quill-gha/blob/main/.github/actions/run-claude-responder/action.yml
+- resource: https://github.com/plume-works/images/pull/281
 - resource: docs/knowledge/data/backlog/verify-assignee-review-automerge.md
 ---
 
@@ -19,17 +21,31 @@ pending while a re-review runs, and green again once the review lands?
 
 ## Measurement
 
-- **During a re-review of an unchanged head, the required check most likely
-  keeps reading the earlier pass.** The gate job's check run is created only
-  once its `needs: claude-respond` is met, so nothing new named
-  `ai-review-present` exists on the head while the review runs. The pull
-  request's status rollup listed the earlier run's passing `ai-review-present`
-  while a requested review was in progress. The check-run API exposes no
-  creation time, so the job's creation point is inferred from its start time.
-- **If so, auto-merge would not wait for a re-review.** It waits on required
-  checks, which already pass. The `BLOCKED` state then comes from something
-  else, most likely the pending `Claude PR Review Responder` check, which is not
-  required.
+- **During a re-review of an unchanged head that dismisses no approval, the
+  required check most likely keeps reading the earlier pass.** The same holds
+  before the dismissal in a re-review that dismisses one; the gate after a
+  dismissal is described below. The gate job's check run is created only once
+  its `needs: claude-respond` is met, so nothing new named `ai-review-present`
+  exists on the head while the review runs. The pull request's status rollup
+  listed the earlier run's passing `ai-review-present` while a requested review
+  was in progress. The check-run API exposes no creation time, so the job's
+  creation point is inferred from its start time.
+- **A review run dismisses the earlier approvals of `plume-works-quill[bot]`**
+  immediately before Claude starts, and keeps its change requests. On
+  `plume-works/images` pull request 281 the App dismissed its approval 52
+  seconds after the `request-ai-review` label, and approved the new head 8
+  minutes later. Until the dismissal, the earlier approval still counts.
+- **A required approval then holds the merge until the new review lands.** The
+  `main` ruleset of this repository requires one approval. A repository that
+  requires none, such as `plume-works/images`, has only the gate.
+- **The gate after a dismissal depends on the other reviews.** The dismissal
+  starts a `pull_request_review` run whose `ai-review-present` reads the
+  remaining reviews. It fails when the dismissed approval was the only accepted
+  review. It passes when an earlier change request or comment-only review
+  exists, as on pull request 281.
+- **Whether auto-merge waits is not measured.** A required approval should hold
+  it, because the dismissed approval no longer counts. Where no approval is
+  required, a gate that still passes on an earlier review does not hold it.
 - **A push gives the new head a fast pass on an existing review.** The
   `synchronize` run skips the review on a reviewed pull request, and its gate
   passes in seconds. A re-review requested after the push therefore starts after
@@ -40,7 +56,9 @@ pending while a re-review runs, and green again once the review lands?
 - **Exposure is narrow.** Only Renovate uses auto-merge, and its pull requests
   are trusted-bot pull requests whose review the gate waives. `pr-merge` never
   enables auto-merge, and stacks cannot use it. The exposed case is a person who
-  merges, or enables auto-merge, on a green gate before a re-review lands.
+  merges, or enables auto-merge, on a green gate before a re-review lands. With
+  a required approval, that is possible only until the review run dismisses the
+  earlier approval.
 
 ## Leading candidate: a separate commit status
 
