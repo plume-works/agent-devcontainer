@@ -48,7 +48,7 @@ image that still carries the tools, so Tasks 1 to 3 do not wait for a new
 digest.
 
 The image build still needs uv, to install `agentdev-runtime`. It mounts the
-pinned `ghcr.io/astral-sh/uv` image for that one step, so no uv stays in the
+pinned `docker.io/astral/uv` image for that one step, so no uv stays in the
 image.
 
 The locale becomes `C.UTF-8`, which Ubuntu carries without the `locales`
@@ -131,8 +131,8 @@ image must supply it.
   `MISE_SHARED_INSTALL_DIRS`, and `.dockerignore` lets no `mise*` file and no
   `scripts/install-toolchain` into the build context.
 - [x] The `agentdev-runtime` install step mounts uv from a build stage on
-  `ghcr.io/astral-sh/uv`, pinned by tag and digest, at a path outside `PATH`.
-- [x] The `uv` group in `.github/renovate.json` matches `ghcr.io/astral-sh/uv`,
+  `docker.io/astral/uv`, pinned by tag and digest, at a path outside `PATH`.
+- [x] The `uv` group in `.github/renovate.json` matches `docker.io/astral/uv`,
   so one pull request moves every uv pin.
 - [x] `/home/dev/.local/bin` is the first entry of the image's `PATH`.
 - [x] The direct-consumer fixture gets this repository's `mise.toml`,

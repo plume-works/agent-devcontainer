@@ -67,15 +67,9 @@
       "groupName": "toolchain"
     },
     {
-      "description": "uv is pinned in mise.toml, in the setup-python-venv action input CI runs on, and in the image Dockerfile's build stage. minimumGroupSize holds the pull request until all three pins can move in it.",
-      "matchDepNames": ["astral-sh/uv", "uv", "ghcr.io/astral-sh/uv"],
-      "groupName": "uv",
-      "minimumGroupSize": 3
-    },
-    {
-      "description": "GHCR gives no release timestamp, so a release-age wait would keep the image's uv pin pending. The other two uv pins wait, and the group moves only with them.",
-      "matchDepNames": ["ghcr.io/astral-sh/uv"],
-      "minimumReleaseAge": null
+      "description": "uv is pinned in mise.toml, in the setup-python-venv action input CI runs on, and in the image Dockerfile's build stage. Grouping them keeps the pins in one pull request. The image comes from Docker Hub, whose push dates the release-age wait needs.",
+      "matchDepNames": ["astral-sh/uv", "uv", "docker.io/astral/uv"],
+      "groupName": "uv"
     },
     {
       "matchDepNames": ["oven-sh/bun", "bun"],

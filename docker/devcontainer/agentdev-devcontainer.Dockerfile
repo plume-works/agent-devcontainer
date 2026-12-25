@@ -1,5 +1,6 @@
 # Only the agentdev-runtime install step mounts this uv; the image carries none: see ADR-0126.
-FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
+# From Docker Hub, because Renovate's release-age wait needs its push dates: see ADR-0098.
+FROM docker.io/astral/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 # The base supplies systemd as PID 1, the Docker engine under systemd, the `dev` account, and
 # the agent CLIs; see ADR-0126. Renovate moves the digest through a pull request that builds
