@@ -33,6 +33,9 @@ The last line of stdout is always `RESULT=<NAME>`; match on that name.
    agent-code/shared-knowledge-base list
    ```
 
+   When stderr names an unreadable document, tell the user its ID. When the
+   document is an ADR, also say that it can be a binding decision.
+
 2. Pick each document that applies to the decision or the question at hand. When
    none applies, say so and continue.
 3. Run `show <id>` for each document picked, and read it in full before acting:

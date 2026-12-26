@@ -140,7 +140,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
   `SCRIPT_FAILURE` and `SIGNAL_*` results. `NOT_CONFIGURED` continues without
   shared knowledge. `FETCH_FAILED` tells the user that the shared decisions
   could not be read, and never reports that none exist.
-- [ ] The skill says to tell the user the ID of each document that the script
+- [x] The skill says to tell the user the ID of each document that the script
   names as unreadable, and that an unreadable ADR can be a binding decision.
 
 ### Task 5: Document the setting
