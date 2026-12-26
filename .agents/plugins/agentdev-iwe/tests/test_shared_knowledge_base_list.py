@@ -131,3 +131,17 @@ def test_unreachable_main_repository_is_fetch_failed(
     assert outcome(completed) == (4, 'RESULT=FETCH_FAILED')
     assert sections(completed.stdout) == {}
     assert 'fatal:' in completed.stderr
+
+
+def test_main_repository_without_knowledge_base_is_a_preflight_error(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """A repository without docs/knowledge/data/ is named as the problem."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish({'README': '# Not a knowledge base\n'}, directory='.')
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (2, 'RESULT=PREFLIGHT_ERROR')
+    assert MAIN_REPOSITORY in completed.stderr
+    assert sections(completed.stdout) == {}

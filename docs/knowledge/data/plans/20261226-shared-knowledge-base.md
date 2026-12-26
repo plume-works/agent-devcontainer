@@ -103,7 +103,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
   main repository between two runs is in the second list.
 - [x] `test_list_deletes_its_clone` passes.
 - [x] `test_unreachable_main_repository_is_fetch_failed` passes.
-- [ ] `test_main_repository_without_knowledge_base_is_a_preflight_error` passes.
+- [x] `test_main_repository_without_knowledge_base_is_a_preflight_error` passes.
 
 ### Task 3: Show one shared document
 
