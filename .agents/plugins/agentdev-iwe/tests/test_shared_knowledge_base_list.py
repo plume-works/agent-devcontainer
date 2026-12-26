@@ -24,7 +24,7 @@ def test_list_groups_documents_with_decisions_first(
             'guides/cut-release': document(
                 'Cut a release', type='guide', description='The steps.'
             ),
-            'findings/slow-start': document('Slow start', type='finding'),
+            'findings/slow-start': document('Slow start', type='finding', description=''),
             'as-built/registry': document('Registry as built', type='as-built'),
             'glossary': document('Glossary', type='tracker'),
         }
@@ -153,8 +153,11 @@ def test_main_repository_without_knowledge_base_is_a_preflight_error(
         '---\nstage: accepted\n---\n\n# Caf\udce9\n',
         '---\nstage: [accepted\n---\n\n# Pin images\n',
         '---\n- accepted\n---\n\n# Pin images\n',
+        '---\n\n---\n\n# Pin images\n',
+        '---\nstage: accepted\n\n# Pin images\n',
+        '# Pin images\n',
     ],
-    ids=['not-utf-8', 'not-yaml', 'not-a-mapping'],
+    ids=['not-utf-8', 'not-yaml', 'not-a-mapping', 'empty', 'not-closed', 'no-frontmatter'],
 )
 def test_list_names_an_unreadable_document(
     plugin_root: Path, plugin_tmp_path: Path, text: str
