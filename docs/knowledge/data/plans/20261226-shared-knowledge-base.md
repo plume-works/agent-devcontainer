@@ -80,7 +80,7 @@ The fixtures build a main repository in the scratch directory and send
 `https://github.com/` to it with `url.<base>.insteadOf`, set through the
 `GIT_CONFIG_COUNT` environment variables of the script under test.
 
-- [ ] `test_unconfigured_checkout_is_reported` passes, with one case for no
+- [x] `test_unconfigured_checkout_is_reported` passes, with one case for no
   `.agentdev.toml` and one for a file without the table.
 - [ ] `test_invalid_table_is_a_preflight_error` passes, with one case for each
   of: TOML that does not parse, `shared-knowledge-base` that is not a table, a

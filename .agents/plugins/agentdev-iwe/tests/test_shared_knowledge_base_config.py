@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+
+"""Behavior tests for the .agentdev.toml table that shared-knowledge-base reads."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from iwe_git_fixtures import outcome
+import pytest
+from shared_knowledge_base_fixtures import World
+
+OTHER_TABLE = '[pr-review.review-app]\nop-vault-id = "Agents"\n'
+
+
+@pytest.mark.parametrize('config', [None, OTHER_TABLE], ids=['no-file', 'no-table'])
+def test_unconfigured_checkout_is_reported(
+    plugin_root: Path, plugin_tmp_path: Path, config: str | None
+) -> None:
+    """A checkout that did not opt in ends before any clone."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.configure(config)
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (3, 'RESULT=NOT_CONFIGURED')
+    assert 'COMMIT=' not in completed.stdout
