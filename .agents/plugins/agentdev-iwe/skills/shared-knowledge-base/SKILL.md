@@ -24,3 +24,19 @@ the git checkout. Each run reads the latest commit of the main repository.
 - `show <id>` prints the full text of one document that `list` prints.
 
 The last line of stdout is always `RESULT=<NAME>`; match on that name.
+
+## Workflow
+
+1. Run `list`:
+
+   ```bash
+   agent-code/shared-knowledge-base list
+   ```
+
+2. Pick each document that applies to the decision or the question at hand. When
+   none applies, say so and continue.
+3. Run `show <id>` for each document picked, and read it in full before acting:
+
+   ```bash
+   agent-code/shared-knowledge-base show <id>
+   ```

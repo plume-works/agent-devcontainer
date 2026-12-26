@@ -123,7 +123,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 
 - [x] The `description` says to use the skill before a design, tooling, or
   configuration decision, and the frontmatter has no `disable-model-invocation`.
-- [ ] The workflow runs `list`, then `show` for each document that applies to
+- [x] The workflow runs `list`, then `show` for each document that applies to
   the decision at hand.
 - [ ] The skill says that an accepted shared decision takes precedence over a
   decision of the repository unless the repository records an explicit
