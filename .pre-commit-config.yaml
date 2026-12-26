@@ -118,7 +118,7 @@ repos:
       # addon, which needs Node's V8 API, so Renovate uses native RegExp.
       - id: renovate-config-validator
         name: renovate-config-validator
-        entry: mise -E dev exec --locked -- env RENOVATE_X_IGNORE_RE2=true bunx --package renovate@45.47.1 renovate-config-validator --no-global --strict
+        entry: mise -E dev exec --locked -- env RENOVATE_X_IGNORE_RE2=true bunx --package renovate@45.49.4 renovate-config-validator --no-global --strict
         language: system
         files: '^\.github/renovate\.json$'
 
