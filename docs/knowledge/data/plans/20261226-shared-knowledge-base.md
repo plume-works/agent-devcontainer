@@ -265,6 +265,21 @@ of the skill.
 - **Checked at ship:**
   `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
 
+### Scenario: The agent reports a failed lookup
+
+- **WHEN** the script ends with `RESULT=FETCH_FAILED`
+- **THEN** the skill tells the agent to tell the user that the shared decisions
+  could not be read, and never to report that none exist
+- **Checked at ship:**
+  `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
+
+### Scenario: The agent continues in a repository that did not opt in
+
+- **WHEN** the script ends with `RESULT=NOT_CONFIGURED`
+- **THEN** the skill tells the agent to continue without shared knowledge
+- **Checked at ship:**
+  `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
+
 ## ADRs
 
 - [ADR-0128: Shared knowledge is read from one main repository on each
