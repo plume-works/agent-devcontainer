@@ -83,14 +83,21 @@
   ],
   "customManagers": [
     {
-      "description": "Versions in the image Dockerfile's `ARG <NAME>_VERSION=` lines and scripts/install-toolchain's `readonly <NAME>_VERSION=` constant, each under a `# renovate:` comment that may name an extractVersion.",
+      "description": "Versions in the image Dockerfile's `ARG <NAME>_VERSION=` lines, each under a `# renovate:` comment that may name an extractVersion.",
       "customType": "regex",
       "managerFilePatterns": [
-        "/^docker/devcontainer/agentdev-devcontainer\\.Dockerfile$/",
-        "/^scripts/install-toolchain$/"
+        "/^docker/devcontainer/agentdev-devcontainer\\.Dockerfile$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s*\\n(?:ARG |readonly )[A-Z0-9_]+=(?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s*\\nARG [A-Z0-9_]+=(?<currentValue>\\S+)"
+      ]
+    },
+    {
+      "description": "The mise release and its SHA-256 for each architecture in scripts/install-toolchain. The datasource finds a release by its exact tag, so the pin keeps the `v`, and reads the new digest from the release's checksum file.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/install-toolchain$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s*\\nreadonly [A-Z0-9_]+=\"(?<currentValue>\\S+) (?<currentDigest>[0-9a-f]{64})\""
       ]
     },
     {

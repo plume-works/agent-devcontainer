@@ -4,6 +4,7 @@ from collections.abc import Iterator
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from uuid import uuid4
@@ -12,7 +13,7 @@ import pytest
 from scratch import TMP_ROOT
 
 SCRIPT = Path(__file__).parents[2] / 'scripts/install-toolchain'
-DIGEST_PREFIX = 'readonly MISE_SHA256_'
+PIN = re.compile(r'^readonly MISE_(X64|ARM64)="(\S+) [0-9a-f]{64}"$', re.MULTILINE)
 
 # Logs its arguments and the settings it ran with; `bin-paths` prints $TOOL_DIRS.
 MISE_STUB = """#!/bin/sh
@@ -43,12 +44,15 @@ def checkout(scratch: Path, pins: dict[str, str]) -> Path:
     (root / 'scripts').mkdir(parents=True)
     target = root / 'scripts/install-toolchain'
     shutil.copy(SCRIPT, target)
-    lines = target.read_text().splitlines(keepends=True)
-    for index, line in enumerate(lines):
-        name = line.removeprefix(DIGEST_PREFIX).split('=', 1)[0]
-        if line.startswith(DIGEST_PREFIX) and name in pins:
-            lines[index] = f'{DIGEST_PREFIX}{name}={pins[name]}\n'
-    target.write_text(''.join(lines))
+    text = target.read_text()
+    for arch, digest in pins.items():
+        text = PIN.sub(
+            lambda pin, arch=arch, digest=digest: (
+                f'readonly MISE_{arch}="{pin[2]} {digest}"' if pin[1] == arch else pin[0]
+            ),
+            text,
+        )
+    target.write_text(text)
     return root
 
 
@@ -156,7 +160,9 @@ def release_stubs(scratch: Path, stubs: Path, release: Path, machine: str = 'x86
 
 
 def fetched(scratch: Path) -> list[str]:
-    return [url.rsplit('/', 1)[1] for url in (scratch / 'fetched').read_text().splitlines()]
+    return [
+        '/'.join(url.rsplit('/', 2)[1:]) for url in (scratch / 'fetched').read_text().splitlines()
+    ]
 
 
 @pytest.mark.parametrize('machine, arch', [('x86_64', 'x64'), ('aarch64', 'arm64')])
@@ -166,7 +172,7 @@ def test_without_mise_on_linux_it_installs_the_pinned_release(
     """The release asset for the host's architecture is installed when it matches the pin."""
     stubs, release = scratch / 'stubs', scratch / 'release'
     release_stubs(scratch, stubs, release, machine)
-    asset = f'mise-v{pinned_version()}-linux-{arch}-musl'
+    asset = f'mise-{pinned_tag(arch)}-linux-{arch}-musl'
     stub(release, asset, MISE_STUB.replace('if [ "$1"', 'if [ "$1" = never ] && [ "$1"'))
     digest = hashlib.sha256((release / asset).read_bytes()).hexdigest()
     bin_dir = scratch / 'out'
@@ -179,14 +185,14 @@ def test_without_mise_on_linux_it_installs_the_pinned_release(
     assert result.returncode == 0, result.stderr
     assert (bin_dir / 'mise').read_bytes() == (release / asset).read_bytes()
     assert (scratch / 'calls').read_text().startswith('mise install --locked')
-    assert fetched(scratch) == [asset]
+    assert fetched(scratch) == [f'{pinned_tag(arch)}/{asset}']
 
 
 def test_without_mise_on_linux_a_digest_mismatch_installs_nothing(scratch: Path) -> None:
     """An asset that differs from the pinned digest is refused, whatever the release lists."""
     stubs, release = scratch / 'stubs', scratch / 'release'
     release_stubs(scratch, stubs, release)
-    asset = f'mise-v{pinned_version()}-linux-x64-musl'
+    asset = f'mise-{pinned_tag("x64")}-linux-x64-musl'
     stub(release, asset, '#!/bin/sh\n')
     digest = hashlib.sha256((release / asset).read_bytes()).hexdigest()
     (release / 'SHASUMS256.txt').write_text(f'{digest}  ./{asset}\n')
@@ -197,14 +203,9 @@ def test_without_mise_on_linux_a_digest_mismatch_installs_nothing(scratch: Path)
     assert result.returncode == 1
     assert 'checksum mismatch' in result.stderr
     assert not (bin_dir / 'mise').exists()
-    assert fetched(scratch) == [asset]
+    assert fetched(scratch) == [f'{pinned_tag("x64")}/{asset}']
 
 
-def pinned_version() -> str:
-    """Return the script's MISE_VERSION, the contract the release asset name follows."""
-    line = next(
-        line
-        for line in SCRIPT.read_text().splitlines()
-        if line.startswith('readonly MISE_VERSION=')
-    )
-    return line.split('=', 1)[1]
+def pinned_tag(arch: str) -> str:
+    """Return the release tag the script pins for ARCH, which the asset name follows."""
+    return {pin[1]: pin[2] for pin in PIN.finditer(SCRIPT.read_text())}[arch.upper()]
