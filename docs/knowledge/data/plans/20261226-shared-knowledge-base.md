@@ -93,7 +93,7 @@ The fixtures build a main repository in the scratch directory and send
 `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/agent-code/shared-knowledge-base`;
 Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 
-- [ ] `test_list_groups_documents_with_decisions_first` passes.
+- [x] `test_list_groups_documents_with_decisions_first` passes.
 - [ ] `test_list_prints_none_for_an_empty_group` passes.
 - [ ] `test_list_leaves_out_decisions_that_are_not_accepted` passes.
 - [ ] `test_list_leaves_out_work_items` passes, with one case for each of: a

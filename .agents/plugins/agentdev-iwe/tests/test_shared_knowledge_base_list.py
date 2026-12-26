@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+
+"""Behavior tests for shared-knowledge-base list."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from iwe_git_fixtures import git, outcome
+from shared_knowledge_base_fixtures import document, MAIN_REPOSITORY, sections, World
+
+DECISION = {'adr/0001-pin-tools': document('Pin tools', type='adr', stage='accepted')}
+
+
+def test_list_groups_documents_with_decisions_first(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """Each document is one line under its group, and accepted decisions lead as binding."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish(
+        DECISION
+        | {
+            'guides/cut-release': document(
+                'Cut a release', type='guide', description='The steps.'
+            ),
+            'findings/slow-start': document('Slow start', type='finding'),
+            'as-built/registry': document('Registry as built', type='as-built'),
+            'glossary': document('Glossary', type='tracker'),
+        }
+    )
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    commit = git(world.main, 'rev-parse', 'HEAD')
+    assert completed.stdout.startswith(f'REPO={MAIN_REPOSITORY}\nCOMMIT={commit}\n')
+    assert list(sections(completed.stdout).items()) == [
+        ('Binding decisions', ['adr/0001-pin-tools — Pin tools']),
+        ('Guides', ['guides/cut-release — Cut a release: The steps.']),
+        ('Findings', ['findings/slow-start — Slow start']),
+        ('As-built records', ['as-built/registry — Registry as built']),
+        ('Glossary', ['glossary — Glossary']),
+    ]
