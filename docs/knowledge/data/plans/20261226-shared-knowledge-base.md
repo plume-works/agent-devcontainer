@@ -137,7 +137,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 
 **Files:** Modify: `.agents/plugins/agentdev-iwe/README.md`
 
-- [ ] A section `## Sharing a knowledge base between repositories` names the
+- [x] A section `## Sharing a knowledge base between repositories` names the
   skill, says that the table binds the repository to the accepted decisions of
   the main repository, and shows this block:
 

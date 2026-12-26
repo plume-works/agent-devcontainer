@@ -42,6 +42,24 @@ plugins:
 Run `/agentdev-iwe:iwe-bootstrap` in a repository with no `docs/knowledge/` yet,
 then `/agentdev-iwe:iwe-setup`.
 
+## Sharing a knowledge base between repositories
+
+One main repository can hold the decisions and knowledge that several
+repositories share. Name it in `.agentdev.toml` at the root of each repository
+that shares them:
+
+```toml
+[shared-knowledge-base]
+repo = "plume-works/agent-main"
+```
+
+`repo` is a GitHub `<owner>/<name>` whose default branch has a knowledge base
+under `docs/knowledge/`. The table binds the repository to the accepted
+decisions of the main repository: they take precedence over its own decisions,
+unless it records an explicit exception. An agent reads them with the
+`/agentdev-iwe:shared-knowledge-base` skill, which gets the latest commit on
+each lookup.
+
 ## Checking completion evidence
 
 The workflow needs a completion evidence block in the message of each commit
