@@ -128,7 +128,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 - [x] The skill says that an accepted shared decision takes precedence over a
   decision of the repository unless the repository records an explicit
   exception, and that the other groups are background.
-- [ ] The result table has each row of the table in `## Approach` and the shared
+- [x] The result table has each row of the table in `## Approach` and the shared
   `SCRIPT_FAILURE` and `SIGNAL_*` results. `NOT_CONFIGURED` continues without
   shared knowledge. `FETCH_FAILED` tells the user that the shared decisions
   could not be read, and never reports that none exist.

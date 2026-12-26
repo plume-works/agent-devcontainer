@@ -49,6 +49,18 @@ The last line of stdout is always `RESULT=<NAME>`; match on that name.
    - **Guides, findings, as-built records, and the glossary** are background.
 5. Name the ID of each shared document that shaped the answer.
 
+## Handle the Result
+
+| RESULT               | Exit                | Meaning                                                                                                        | Action                                                                                                       |
+| -------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `SUCCESS`            | `0`                 | The list or the document was printed                                                                           | Continue with the workflow.                                                                                  |
+| `NOT_CONFIGURED`     | `3`                 | The checkout has no `.agentdev.toml`, or the file has no `[shared-knowledge-base]` table                       | Continue without shared knowledge. Do not add the table unless the user asks.                                |
+| `FETCH_FAILED`       | `4`                 | The main repository could not be cloned                                                                        | Tell the user that the shared decisions could not be read, with the Git error. Never report that none exist. |
+| `DOCUMENT_NOT_FOUND` | `5`                 | `show`: `list` prints no document with this ID                                                                 | Run `list` and use an ID that it prints.                                                                     |
+| `PREFLIGHT_ERROR`    | `2`                 | Bad usage, not a git repository, an invalid file or table, or a main repository without `docs/knowledge/data/` | **STOP.** Report the error verbatim.                                                                         |
+| `SCRIPT_FAILURE`     | `1`                 | The script broke                                                                                               | **STOP.** Report the blocker verbatim; do not work around it.                                                |
+| `SIGNAL_*`           | `129`, `130`, `143` | Interrupted by HUP, INT, or TERM                                                                               | **STOP.** Rerun when the user is ready.                                                                      |
+
 ## Rules
 
 - Never edit the main repository from this skill. To record a shared decision,
