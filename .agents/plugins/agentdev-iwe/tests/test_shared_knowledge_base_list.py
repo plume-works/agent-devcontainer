@@ -52,3 +52,19 @@ def test_list_prints_none_for_an_empty_group(plugin_root: Path, plugin_tmp_path:
 
     assert groups.pop('Binding decisions') != ['none']
     assert set(map(tuple, groups.values())) == {('none',)}
+
+
+def test_list_leaves_out_decisions_that_are_not_accepted(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """Only a decision in force is binding."""
+    world = World(plugin_root, plugin_tmp_path)
+    stages = ('proposed', 'rejected', 'superseded', 'deprecated')
+    world.publish(
+        DECISION
+        | {f'adr/000{n}-{s}': document(s, type='adr', stage=s) for n, s in enumerate(stages, 2)}
+    )
+
+    groups = sections(world.run('list').stdout)
+
+    assert groups['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']
