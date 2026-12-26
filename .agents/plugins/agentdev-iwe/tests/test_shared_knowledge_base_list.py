@@ -41,3 +41,14 @@ def test_list_groups_documents_with_decisions_first(
         ('As-built records', ['as-built/registry — Registry as built']),
         ('Glossary', ['glossary — Glossary']),
     ]
+
+
+def test_list_prints_none_for_an_empty_group(plugin_root: Path, plugin_tmp_path: Path) -> None:
+    """A group without a document keeps its heading and says none."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish(DECISION)
+
+    groups = sections(world.run('list').stdout)
+
+    assert groups.pop('Binding decisions') != ['none']
+    assert set(map(tuple, groups.values())) == {('none',)}
