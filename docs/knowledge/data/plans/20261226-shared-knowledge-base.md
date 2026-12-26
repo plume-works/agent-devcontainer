@@ -96,7 +96,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 - [x] `test_list_groups_documents_with_decisions_first` passes.
 - [x] `test_list_prints_none_for_an_empty_group` passes.
 - [x] `test_list_leaves_out_decisions_that_are_not_accepted` passes.
-- [ ] `test_list_leaves_out_work_items` passes, with one case for each of: a
+- [x] `test_list_leaves_out_work_items` passes, with one case for each of: a
   plan, a bug, a backlog task, a someday idea, a release, and an archived ADR at
   `stage: accepted`.
 - [ ] `test_list_reads_the_latest_commit` passes: a decision committed to the

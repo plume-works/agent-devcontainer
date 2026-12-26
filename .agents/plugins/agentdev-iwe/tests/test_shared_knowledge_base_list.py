@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from iwe_git_fixtures import git, outcome
+import pytest
 from shared_knowledge_base_fixtures import document, MAIN_REPOSITORY, sections, World
 
 DECISION = {'adr/0001-pin-tools': document('Pin tools', type='adr', stage='accepted')}
@@ -68,3 +69,28 @@ def test_list_leaves_out_decisions_that_are_not_accepted(
     groups = sections(world.run('list').stdout)
 
     assert groups['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']
+
+
+@pytest.mark.parametrize(
+    ('key', 'fields'),
+    [
+        ('plans/20260101-work', {'type': 'plan'}),
+        ('bugs/broken', {'type': 'bug', 'stage': 'pending'}),
+        ('backlog/chore', {'type': 'task', 'stage': 'pending'}),
+        ('someday/idea', {'type': 'someday'}),
+        ('releases/1.0.0', {'type': 'release'}),
+        ('archive/next-release/adr/0002-old', {'type': 'adr', 'stage': 'accepted'}),
+    ],
+)
+def test_list_leaves_out_work_items(
+    plugin_root: Path, plugin_tmp_path: Path, key: str, fields: dict[str, str]
+) -> None:
+    """The main repository's own work and its archive are not shared knowledge."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish(DECISION | {key: document('Private work', **fields)})
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert 'adr/0001-pin-tools' in completed.stdout
+    assert 'Private work' not in completed.stdout
