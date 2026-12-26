@@ -196,6 +196,13 @@ Practice 8.
 
 **Edit `AGENTS.md`; `CLAUDE.md` only includes it (`@AGENTS.md`), so changes there cover all agents.**
 
+## Shared decisions
+
+Before a design, tooling, or configuration decision, run
+`/agentdev-iwe:shared-knowledge-base`. It reads the decisions that several repositories share. An
+accepted shared decision takes precedence over a decision of this repository, unless this
+repository records an explicit exception.
+
 ## Project memory
 
 This repository uses IWE project memory under `docs/knowledge/data/`.
