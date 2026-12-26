@@ -125,7 +125,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
   configuration decision, and the frontmatter has no `disable-model-invocation`.
 - [x] The workflow runs `list`, then `show` for each document that applies to
   the decision at hand.
-- [ ] The skill says that an accepted shared decision takes precedence over a
+- [x] The skill says that an accepted shared decision takes precedence over a
   decision of the repository unless the repository records an explicit
   exception, and that the other groups are background.
 - [ ] The result table has each row of the table in `## Approach` and the shared

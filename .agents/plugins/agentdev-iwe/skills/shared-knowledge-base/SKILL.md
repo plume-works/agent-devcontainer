@@ -40,3 +40,17 @@ The last line of stdout is always `RESULT=<NAME>`; match on that name.
    ```bash
    agent-code/shared-knowledge-base show <id>
    ```
+
+4. Apply what the documents say:
+   - **Binding decisions** take precedence over a decision of this repository,
+     unless this repository records an explicit exception. When a shared
+     decision and this repository disagree with no recorded exception, follow
+     the shared decision and tell the user about the disagreement.
+   - **Guides, findings, as-built records, and the glossary** are background.
+5. Name the ID of each shared document that shaped the answer.
+
+## Rules
+
+- Never edit the main repository from this skill. To record a shared decision,
+  follow the guide that the main repository lists for it.
+- Never copy shared documents into this repository.
