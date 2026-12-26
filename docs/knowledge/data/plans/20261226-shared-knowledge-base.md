@@ -101,7 +101,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
   `stage: accepted`.
 - [x] `test_list_reads_the_latest_commit` passes: a decision committed to the
   main repository between two runs is in the second list.
-- [ ] `test_list_deletes_its_clone` passes.
+- [x] `test_list_deletes_its_clone` passes.
 - [ ] `test_unreachable_main_repository_is_fetch_failed` passes.
 - [ ] `test_main_repository_without_knowledge_base_is_a_preflight_error` passes.
 

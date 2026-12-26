@@ -106,3 +106,14 @@ def test_list_reads_the_latest_commit(plugin_root: Path, plugin_tmp_path: Path) 
     after = sections(world.run('list').stdout)['Binding decisions']
 
     assert after == [*before, 'adr/0002-new — New rule']
+
+
+def test_list_deletes_its_clone(plugin_root: Path, plugin_tmp_path: Path) -> None:
+    """A finished run leaves no directory behind; uv keeps a lock file of its own there."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish(DECISION)
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert [path for path in world.temporary.iterdir() if path.is_dir()] == []
