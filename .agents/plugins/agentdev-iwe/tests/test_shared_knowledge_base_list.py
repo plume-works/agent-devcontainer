@@ -94,3 +94,15 @@ def test_list_leaves_out_work_items(
     assert outcome(completed) == (0, 'RESULT=SUCCESS')
     assert 'adr/0001-pin-tools' in completed.stdout
     assert 'Private work' not in completed.stdout
+
+
+def test_list_reads_the_latest_commit(plugin_root: Path, plugin_tmp_path: Path) -> None:
+    """A decision published after a lookup is in the next one."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish(DECISION)
+    before = sections(world.run('list').stdout)['Binding decisions']
+    world.publish({'adr/0002-new': document('New rule', type='adr', stage='accepted')})
+
+    after = sections(world.run('list').stdout)['Binding decisions']
+
+    assert after == [*before, 'adr/0002-new — New rule']

@@ -99,7 +99,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 - [x] `test_list_leaves_out_work_items` passes, with one case for each of: a
   plan, a bug, a backlog task, a someday idea, a release, and an archived ADR at
   `stage: accepted`.
-- [ ] `test_list_reads_the_latest_commit` passes: a decision committed to the
+- [x] `test_list_reads_the_latest_commit` passes: a decision committed to the
   main repository between two runs is in the second list.
 - [ ] `test_list_deletes_its_clone` passes.
 - [ ] `test_unreachable_main_repository_is_fetch_failed` passes.
