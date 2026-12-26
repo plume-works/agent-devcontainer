@@ -51,6 +51,10 @@ such as `guides/record-a-shared-decision`. Plans, bugs, backlog tasks, someday
 ideas, releases, the archive, and ADRs at another stage are never listed or
 shown.
 
+A document that cannot be read, that is not UTF-8 text, or whose frontmatter is
+not a YAML mapping, is unreadable. The script leaves it out, names it on stderr,
+and answers from the other documents with the result that they give.
+
 | RESULT               | Exit | Meaning                                                                                                        |
 | -------------------- | ---- | -------------------------------------------------------------------------------------------------------------- |
 | `SUCCESS`            | `0`  | The answer was printed                                                                                         |
@@ -80,9 +84,9 @@ The fixtures build a main repository in the scratch directory and send
 `https://github.com/` to it with `url.<base>.insteadOf`, set through the
 `GIT_CONFIG_COUNT` environment variables of the script under test.
 
-- [ ] `test_unconfigured_checkout_is_reported` passes, with one case for no
+- [x] `test_unconfigured_checkout_is_reported` passes, with one case for no
   `.agentdev.toml` and one for a file without the table.
-- [ ] `test_invalid_table_is_a_preflight_error` passes, with one case for each
+- [x] `test_invalid_table_is_a_preflight_error` passes, with one case for each
   of: TOML that does not parse, `shared-knowledge-base` that is not a table, a
   table without `repo`, a `repo` that is not a string, and a `repo` that is not
   `<owner>/<name>`.
@@ -93,17 +97,20 @@ The fixtures build a main repository in the scratch directory and send
 `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/agent-code/shared-knowledge-base`;
 Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 
-- [ ] `test_list_groups_documents_with_decisions_first` passes.
-- [ ] `test_list_prints_none_for_an_empty_group` passes.
-- [ ] `test_list_leaves_out_decisions_that_are_not_accepted` passes.
-- [ ] `test_list_leaves_out_work_items` passes, with one case for each of: a
+- [x] `test_list_groups_documents_with_decisions_first` passes.
+- [x] `test_list_prints_none_for_an_empty_group` passes.
+- [x] `test_list_leaves_out_decisions_that_are_not_accepted` passes.
+- [x] `test_list_leaves_out_work_items` passes, with one case for each of: a
   plan, a bug, a backlog task, a someday idea, a release, and an archived ADR at
   `stage: accepted`.
-- [ ] `test_list_reads_the_latest_commit` passes: a decision committed to the
+- [x] `test_list_reads_the_latest_commit` passes: a decision committed to the
   main repository between two runs is in the second list.
-- [ ] `test_list_deletes_its_clone` passes.
-- [ ] `test_unreachable_main_repository_is_fetch_failed` passes.
-- [ ] `test_main_repository_without_knowledge_base_is_a_preflight_error` passes.
+- [x] `test_list_deletes_its_clone` passes.
+- [x] `test_unreachable_main_repository_is_fetch_failed` passes.
+- [x] `test_main_repository_without_knowledge_base_is_a_preflight_error` passes.
+- [x] `test_list_names_an_unreadable_document` passes, with one case for each
+  of: text that is not UTF-8, frontmatter that is not YAML, and frontmatter that
+  is not a mapping.
 
 ### Task 3: Show one shared document
 
@@ -111,33 +118,36 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/agent-code/shared-knowledge-base`;
 Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 
-- [ ] `test_show_prints_the_full_document` passes.
-- [ ] `test_show_refuses_an_id_that_list_does_not_print` passes, with one case
+- [x] `test_show_prints_the_full_document` passes.
+- [x] `test_show_refuses_an_id_that_list_does_not_print` passes, with one case
   for each of: an unknown ID, an ADR at `stage: proposed`, a plan, and an ID
   that climbs out of `docs/knowledge/data/` with `..`.
+- [x] `test_show_prints_a_document_beside_an_unreadable_one` passes.
 
 ### Task 4: Write the skill
 
 **Files:** Create:
 `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
 
-- [ ] The `description` says to use the skill before a design, tooling, or
+- [x] The `description` says to use the skill before a design, tooling, or
   configuration decision, and the frontmatter has no `disable-model-invocation`.
-- [ ] The workflow runs `list`, then `show` for each document that applies to
+- [x] The workflow runs `list`, then `show` for each document that applies to
   the decision at hand.
-- [ ] The skill says that an accepted shared decision takes precedence over a
+- [x] The skill says that an accepted shared decision takes precedence over a
   decision of the repository unless the repository records an explicit
   exception, and that the other groups are background.
-- [ ] The result table has each row of the table in `## Approach` and the shared
+- [x] The result table has each row of the table in `## Approach` and the shared
   `SCRIPT_FAILURE` and `SIGNAL_*` results. `NOT_CONFIGURED` continues without
   shared knowledge. `FETCH_FAILED` tells the user that the shared decisions
   could not be read, and never reports that none exist.
+- [x] The skill says to tell the user the ID of each document that the script
+  names as unreadable, and that an unreadable ADR can be a binding decision.
 
 ### Task 5: Document the setting
 
 **Files:** Modify: `.agents/plugins/agentdev-iwe/README.md`
 
-- [ ] A section `## Sharing a knowledge base between repositories` names the
+- [x] A section `## Sharing a knowledge base between repositories` names the
   skill, says that the table binds the repository to the accepted decisions of
   the main repository, and shows this block:
 
@@ -146,7 +156,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
   repo = "plume-works/agent-main"
   ```
 
-- [ ] `## Requirements` says that `shared-knowledge-base` does not need the
+- [x] `## Requirements` says that `shared-knowledge-base` does not need the
   `iwe` CLI.
 
 ### Task 6: Observe an agent use the skill
@@ -257,6 +267,24 @@ of the skill.
 - **Test:**
   `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py@test_main_repository_without_knowledge_base_is_a_preflight_error`
 
+### Scenario: An unreadable document does not stop the lookup
+
+- **WHEN** a document of a listed group cannot be read, is not UTF-8 text, or
+  its frontmatter is not a YAML mapping
+- **THEN** `list` prints the other documents, names the ID of the unreadable one
+  on stderr, and exits 0 with `RESULT=SUCCESS`
+- **Test:**
+  `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py@test_list_names_an_unreadable_document`
+
+### Scenario: An agent reads a document beside an unreadable one
+
+- **WHEN** `show` runs with an ID that `list` prints, and another document is
+  unreadable
+- **THEN** it prints the full text of the document and exits 0 with
+  `RESULT=SUCCESS`
+- **Test:**
+  `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py@test_show_prints_a_document_beside_an_unreadable_one`
+
 ### Scenario: The agent applies a shared decision
 
 - **WHEN** an accepted shared decision and a decision of the repository disagree
@@ -277,6 +305,14 @@ of the skill.
 
 - **WHEN** the script ends with `RESULT=NOT_CONFIGURED`
 - **THEN** the skill tells the agent to continue without shared knowledge
+- **Checked at ship:**
+  `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
+
+### Scenario: The agent reports an unreadable document
+
+- **WHEN** the script names a document as unreadable
+- **THEN** the skill tells the agent to tell the user its ID, and that an
+  unreadable ADR can be a binding decision
 - **Checked at ship:**
   `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
 

@@ -1,0 +1,220 @@
+#!/usr/bin/env -S uv run --quiet --script
+
+"""
+List or show the shared knowledge of the main repository that .agentdev.toml names.
+
+Runs from any consuming repository that installs this plugin: see ADR-0128.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Iterator
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import re
+import tempfile
+import tomllib
+from typing import Any, NamedTuple
+
+from agentdev_lib import result_codes as rc
+from agentdev_lib.skill_common import (
+    help_header,
+    PREFLIGHT_ERROR,
+    print_error,
+    require_git_repo,
+    run_tool,
+    Stop,
+)
+import yaml
+
+DESCRIPTION = 'List or show the shared knowledge of the main repository that .agentdev.toml names.'
+EPILOG = """\
+Reads `repo`, a GitHub <owner>/<name>, from the [shared-knowledge-base] table of
+.agentdev.toml at the top level of the git checkout it runs in. Each run clones the
+default branch of that repository into a temporary directory and deletes the clone.
+
+Output:
+  RESULT, REPO, COMMIT
+  list:  one section for each group of documents, accepted decisions first; each
+         document is its ID, its title, and its description
+  show:  the full text of the document
+  stderr names each document left out because it is unreadable: a file that
+  cannot be read, not UTF-8 text, or frontmatter that is not a YAML mapping
+
+Results (RESULT / exit code):
+  SUCCESS              0  The answer was printed
+  NOT_CONFIGURED       3  The checkout has no .agentdev.toml, or the file has no
+                          [shared-knowledge-base] table
+  FETCH_FAILED         4  The main repository could not be cloned
+  DOCUMENT_NOT_FOUND   5  show: list prints no document with this ID
+  PREFLIGHT_ERROR      2  Usage error, not a git repository, an invalid file or table,
+                          or a main repository without docs/knowledge/data/
+  SCRIPT_FAILURE       1  Unhandled error
+  SIGNAL_HUP         129  Interrupted by HUP
+  SIGNAL_INT         130  Interrupted by INT
+  SIGNAL_TERM        143  Interrupted by TERM
+"""
+
+NOT_CONFIGURED = 3
+FETCH_FAILED = 4
+DOCUMENT_NOT_FOUND = 5
+
+CONFIG_FILE = '.agentdev.toml'
+TABLE = 'shared-knowledge-base'
+REPOSITORY = re.compile(r'[\w-]+/[\w.-]+', re.ASCII)
+DATA = Path('docs/knowledge/data')
+DECISIONS = 'adr/*.md'
+GROUPS = (
+    ('Binding decisions', DECISIONS),
+    ('Guides', 'guides/*.md'),
+    ('Findings', 'findings/*.md'),
+    ('As-built records', 'as-built/*.md'),
+    ('Glossary', 'glossary.md'),
+)
+FRONTMATTER = re.compile(r'\A---\n(.*?)\n---\n', re.S)
+TITLE = re.compile(r'^# (.+)$', re.M)
+
+
+class Document(NamedTuple):
+    """One shared document of the main repository."""
+
+    key: str
+    title: str
+    description: str
+    text: str
+
+
+def configured_repository() -> str:
+    """Return the main repository that the checkout names, or stop."""
+    path = require_git_repo() / CONFIG_FILE
+    if not path.is_file():
+        print_error(f'{path} does not exist, so no shared knowledge base is configured.')
+        raise Stop(NOT_CONFIGURED)
+    try:
+        config = tomllib.loads(path.read_text(encoding='utf-8'))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
+        print_error(f'{path} is not valid TOML: {error}')
+        raise Stop(PREFLIGHT_ERROR) from error
+    if TABLE not in config:
+        print_error(f'{path} has no [{TABLE}] table.')
+        raise Stop(NOT_CONFIGURED)
+    table = config[TABLE]
+    repository = table.get('repo') if isinstance(table, dict) else None
+    if not isinstance(repository, str) or not REPOSITORY.fullmatch(repository):
+        print_error(f'[{TABLE}] in {path} needs repo = "<owner>/<name>".')
+        raise Stop(PREFLIGHT_ERROR)
+    return repository
+
+
+@contextmanager
+def cloned(repository: str) -> Iterator[Path]:
+    """Yield a temporary clone of the default branch, and delete it afterwards."""
+    os.environ['GIT_TERMINAL_PROMPT'] = '0'
+    with tempfile.TemporaryDirectory(prefix='shared-knowledge-base-') as directory:
+        url = f'https://github.com/{repository}'
+        clone = run_tool('git', 'clone', '--quiet', '--depth', '1', url, directory)
+        if clone.returncode != 0:
+            print_error(f'Could not clone {url}: {clone.stderr.strip()}')
+            raise Stop(FETCH_FAILED)
+        yield Path(directory)
+
+
+def read_document(data: Path, path: Path) -> tuple[Document, dict[str, Any]]:
+    """Return the document at `path` and its frontmatter."""
+    text = path.read_text(encoding='utf-8')
+    match = FRONTMATTER.match(text)
+    fields = yaml.safe_load(match[1]) if match else None
+    if not match or not isinstance(fields, dict):
+        raise ValueError('it has no frontmatter that is a YAML mapping')
+    key = path.relative_to(data).with_suffix('').as_posix()
+    title = TITLE.search(text, match.end())
+    description = ' '.join(str(fields.get('description') or '').split())
+    return Document(key, title[1] if title else key, description, text), fields
+
+
+def shared_documents(clone: Path) -> dict[str, list[Document]]:
+    """Return the shared documents of each group, by its heading."""
+    data = clone / DATA
+    groups: dict[str, list[Document]] = {}
+    for heading, pattern in GROUPS:
+        documents = groups[heading] = []
+        for path in sorted(data.glob(pattern)):
+            try:
+                document, fields = read_document(data, path)
+            except (OSError, ValueError, yaml.YAMLError) as error:
+                key = path.relative_to(data).with_suffix('').as_posix()
+                print_error(f"Left out the unreadable document '{key}': {error}")
+                continue
+            if pattern != DECISIONS or fields.get('stage') == 'accepted':
+                documents.append(document)
+    return groups
+
+
+def print_list(groups: dict[str, list[Document]]) -> int:
+    """Print one line for each shared document, under the heading of its group."""
+    for heading, documents in groups.items():
+        print(f'\n== {heading} ==')
+        for document in documents:
+            suffix = f': {document.description}' if document.description else ''
+            print(f'{document.key} — {document.title}{suffix}')
+        if not documents:
+            print('none')
+    return 0
+
+
+def print_document(groups: dict[str, list[Document]], key: str) -> int:
+    """Print the full text of the shared document `key`."""
+    for documents in groups.values():
+        for document in documents:
+            if document.key == key:
+                print(f'\n{document.text.rstrip()}')
+                return 0
+    print_error(f"The shared knowledge base has no document '{key}'; run list for the IDs.")
+    return DOCUMENT_NOT_FOUND
+
+
+def parse_arguments() -> argparse.Namespace:
+    """Parse the command line."""
+    parser = argparse.ArgumentParser(
+        description=help_header(DESCRIPTION, __file__),
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('list', help='list the shared documents')
+    show = commands.add_parser('show', help='print one shared document')
+    show.add_argument('id', help='an ID that list prints')
+    return parser.parse_args()
+
+
+def main() -> int:
+    """Answer one lookup, turning a declared stop into its result code."""
+    arguments = parse_arguments()
+    try:
+        repository = configured_repository()
+        with cloned(repository) as clone:
+            if not (clone / DATA).is_dir():
+                print_error(f'{repository} has no {DATA}/, so it is not a main repository.')
+                return PREFLIGHT_ERROR
+            commit = run_tool('git', 'rev-parse', 'HEAD', cwd=clone).stdout.strip()
+            print(f'REPO={repository}\nCOMMIT={commit}')
+            groups = shared_documents(clone)
+            if arguments.command == 'list':
+                return print_list(groups)
+            return print_document(groups, arguments.id)
+    except Stop as stop:
+        return stop.code
+
+
+if __name__ == '__main__':
+    rc.RESULT_CODES.update(
+        {
+            NOT_CONFIGURED: 'NOT_CONFIGURED',
+            FETCH_FAILED: 'FETCH_FAILED',
+            DOCUMENT_NOT_FOUND: 'DOCUMENT_NOT_FOUND',
+        }
+    )
+    rc.install()
+    rc.run(main)
