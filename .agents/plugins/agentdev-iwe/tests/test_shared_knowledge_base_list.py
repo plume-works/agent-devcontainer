@@ -145,3 +145,26 @@ def test_main_repository_without_knowledge_base_is_a_preflight_error(
     assert outcome(completed) == (2, 'RESULT=PREFLIGHT_ERROR')
     assert MAIN_REPOSITORY in completed.stderr
     assert sections(completed.stdout) == {}
+
+
+@pytest.mark.parametrize(
+    'text',
+    [
+        '---\nstage: accepted\n---\n\n# Caf\udce9\n',
+        '---\nstage: [accepted\n---\n\n# Pin images\n',
+        '---\n- accepted\n---\n\n# Pin images\n',
+    ],
+    ids=['not-utf-8', 'not-yaml', 'not-a-mapping'],
+)
+def test_list_names_an_unreadable_document(
+    plugin_root: Path, plugin_tmp_path: Path, text: str
+) -> None:
+    """One damaged document is reported and does not hide the others."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.publish(DECISION | {'adr/0002-pin-images': text})
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert sections(completed.stdout)['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']
+    assert 'adr/0002-pin-images' in completed.stderr

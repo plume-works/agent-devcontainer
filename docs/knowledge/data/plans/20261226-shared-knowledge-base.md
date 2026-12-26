@@ -108,7 +108,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 - [x] `test_list_deletes_its_clone` passes.
 - [x] `test_unreachable_main_repository_is_fetch_failed` passes.
 - [x] `test_main_repository_without_knowledge_base_is_a_preflight_error` passes.
-- [ ] `test_list_names_an_unreadable_document` passes, with one case for each
+- [x] `test_list_names_an_unreadable_document` passes, with one case for each
   of: text that is not UTF-8, frontmatter that is not YAML, and frontmatter that
   is not a mapping.
 

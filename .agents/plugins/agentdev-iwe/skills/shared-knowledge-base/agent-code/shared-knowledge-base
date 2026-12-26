@@ -40,6 +40,8 @@ Output:
   list:  one section for each group of documents, accepted decisions first; each
          document is its ID, its title, and its description
   show:  the full text of the document
+  stderr names each document left out because it is unreadable: not UTF-8 text, or
+  frontmatter that is not a YAML mapping
 
 Results (RESULT / exit code):
   SUCCESS              0  The answer was printed
@@ -121,9 +123,13 @@ def cloned(repository: str) -> Iterator[Path]:
 
 def read_document(data: Path, path: Path) -> tuple[Document, dict[str, Any]]:
     """Return the document at `path` and its frontmatter."""
-    text = path.read_text()
+    text = path.read_text(encoding='utf-8')
     match = FRONTMATTER.match(text)
-    fields = (yaml.safe_load(match[1]) if match else None) or {}
+    fields = yaml.safe_load(match[1]) if match else None
+    if fields is None:
+        fields = {}
+    if not isinstance(fields, dict):
+        raise ValueError('the frontmatter is not a mapping')
     key = path.relative_to(data).with_suffix('').as_posix()
     title = TITLE.search(text)
     description = ' '.join(str(fields.get('description', '')).split())
@@ -137,7 +143,12 @@ def shared_documents(clone: Path) -> dict[str, list[Document]]:
     for heading, pattern in GROUPS:
         documents = groups[heading] = []
         for path in sorted(data.glob(pattern)):
-            document, fields = read_document(data, path)
+            try:
+                document, fields = read_document(data, path)
+            except (ValueError, yaml.YAMLError) as error:
+                key = path.relative_to(data).with_suffix('').as_posix()
+                print_error(f"Left out the unreadable document '{key}': {error}")
+                continue
             if pattern != DECISIONS or fields.get('stage') == 'accepted':
                 documents.append(document)
     return groups

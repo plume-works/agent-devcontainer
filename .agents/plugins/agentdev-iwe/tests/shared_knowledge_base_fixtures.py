@@ -51,7 +51,7 @@ class World:
         for key, text in documents.items():
             path = self.main / directory / f'{key}.md'
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
+            path.write_bytes(text.encode(errors='surrogateescape'))
         git(self.main, 'add', '.')
         git(self.main, 'commit', '-m', 'publish')
 
