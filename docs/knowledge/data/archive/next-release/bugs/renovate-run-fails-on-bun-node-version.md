@@ -1,7 +1,7 @@
 ---
 type: bug
 description: Each Renovate workflow run ends red although Renovate does its work, because Bun reports a Node.js version that the pinned Renovate release does not support.
-stage: pending
+stage: cancelled
 severity: medium
 sources:
 - resource: .github/workflows/renovate.yml
@@ -32,3 +32,8 @@ reason looks the same as a run that did its work.
 Renovate reads the Node.js version that Bun reports. Renovate logs an error when
 that version is outside its `engines.node` range, and it exits with status 1
 when a run logged an error.
+
+## Resolution
+
+Not fixed: the workflow that ran Renovate with Bun is removed, and the hosted
+app updates the pins.

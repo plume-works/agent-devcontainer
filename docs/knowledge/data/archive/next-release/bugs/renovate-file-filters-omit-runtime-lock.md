@@ -1,7 +1,7 @@
 ---
 type: bug
 description: postUpgradeTasks.fileFilters in .github/renovate.json lists the root uv.lock but not py_packages/agentdev_runtime/uv.lock, so Renovate does not keep a post-upgrade change to that file.
-stage: pending
+stage: cancelled
 severity: low
 sources:
 - resource: .github/renovate.json
@@ -29,3 +29,7 @@ post-upgrade task makes to this file is not in Renovate's commit.
 
 `.github/renovate.json#postUpgradeTasks.fileFilters` lists the root `uv.lock`
 only.
+
+## Resolution
+
+Not fixed: the post-upgrade task and its `fileFilters` are removed.

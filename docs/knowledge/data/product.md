@@ -95,7 +95,7 @@ come first.
   of `primary-checks.yml`.
 - **CI**: GitHub Actions — `ci.yml` (image build, acceptance, and publish),
   `primary-checks.yml`, `validate-agent-files.yml`,
-  `validate-knowledge-base.yml`, `validate-renovate-config.yml`, `renovate.yml`,
+  `validate-knowledge-base.yml`, `validate-renovate-config.yml`,
   `ai-responder.yml`, `delete-old-containers.yml`.
 
 ## Constraints
