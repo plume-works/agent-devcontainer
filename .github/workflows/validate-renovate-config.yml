@@ -59,8 +59,7 @@ jobs:
       - name: Install the toolchain
         run: scripts/install-toolchain /usr/local/bin
 
-      # The hook's bunx pin is the Renovate release the bot runs, and --no-global is
-      # necessary: see ADR-0052.
+      # At the release the hook pins. --no-global is necessary: see ADR-0127.
       - name: Validate .github/renovate.json
         env:
           RENOVATE_X_IGNORE_RE2: 'true'

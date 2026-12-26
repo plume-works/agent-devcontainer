@@ -2,32 +2,11 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":enablePreCommit"],
   "rebaseWhen": "auto",
-  "schedule": ["* 3-4 * * *"],
+  "schedule": ["* 0-3 * * *"],
   "minimumReleaseAge": "3 days",
   "automerge": true,
   "automergeType": "pr",
   "platformAutomerge": true,
-  "postUpgradeTasks": {
-    "commands": ["scripts/renovate-post-upgrade.py"],
-    "executionMode": "branch",
-    "fileFilters": [
-      "mise*.toml",
-      "mise*.lock",
-      "scripts/install-toolchain",
-      ".agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/.iwe/**",
-      ".agents/plugins/agentdev-iwe/skills/iwe-bootstrap/assets/docs/knowledge/**",
-      "docs/knowledge/**",
-      ".devcontainer/**",
-      "devcontainer-compose-pins.yml",
-      "docker/**",
-      ".github/actions/**",
-      ".github/workflows/**",
-      ".pre-commit-config.yaml",
-      "pyproject.toml",
-      "py_packages/*/pyproject.toml",
-      "uv.lock"
-    ]
-  },
   "lockFileMaintenance": {
     "description": "A lock file refresh has no release timestamp, so a release-age wait would keep its stability check pending. uv applies the wait to the packages instead.",
     "enabled": true,
@@ -67,8 +46,9 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "The toolchain mise.toml and mise.dev.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. See ADR-0126.",
+      "description": "The toolchain mise.toml and mise.dev.toml declare. Renovate's mise manager rewrites each lockfile's checksums with `mise lock` in the same commit, so no bump leaves a pin half-updated. That is what makes batching and automerge safe here. iwe stays out: its bump can need a commit from a person (ADR-0127), which would hold the other tools back. See ADR-0126.",
       "matchManagers": ["mise"],
+      "matchDepNames": ["!github:iwe-org/iwe"],
       "groupName": "toolchain"
     },
     {
