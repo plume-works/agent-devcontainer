@@ -43,3 +43,17 @@ def test_show_refuses_an_id_that_list_does_not_print(
 
     assert outcome(completed) == (5, 'RESULT=DOCUMENT_NOT_FOUND')
     assert '# ' not in completed.stdout
+
+
+def test_show_prints_a_document_beside_an_unreadable_one(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """A damaged document does not block the lookup of another one."""
+    world = World(plugin_root, plugin_tmp_path)
+    text = document('Pin tools', type='adr', stage='accepted')
+    world.publish({'adr/0001-pin-tools': text, 'guides/broken': '---\nstage: [\n---\n'})
+
+    completed = world.run('show', 'adr/0001-pin-tools')
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert text.rstrip() in completed.stdout
