@@ -51,9 +51,9 @@ such as `guides/record-a-shared-decision`. Plans, bugs, backlog tasks, someday
 ideas, releases, the archive, and ADRs at another stage are never listed or
 shown.
 
-A document that is not UTF-8 text, or whose frontmatter is not a YAML mapping,
-is unreadable. The script leaves it out, names it on stderr, and answers from
-the other documents with the result that they give.
+A document that cannot be read, that is not UTF-8 text, or whose frontmatter is
+not a YAML mapping, is unreadable. The script leaves it out, names it on stderr,
+and answers from the other documents with the result that they give.
 
 | RESULT               | Exit | Meaning                                                                                                        |
 | -------------------- | ---- | -------------------------------------------------------------------------------------------------------------- |
@@ -269,8 +269,8 @@ of the skill.
 
 ### Scenario: An unreadable document does not stop the lookup
 
-- **WHEN** a document of a listed group is not UTF-8 text, or its frontmatter is
-  not a YAML mapping
+- **WHEN** a document of a listed group cannot be read, is not UTF-8 text, or
+  its frontmatter is not a YAML mapping
 - **THEN** `list` prints the other documents, names the ID of the unreadable one
   on stderr, and exits 0 with `RESULT=SUCCESS`
 - **Test:**

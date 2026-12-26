@@ -8,7 +8,7 @@ from pathlib import Path
 
 from iwe_git_fixtures import git, outcome
 import pytest
-from shared_knowledge_base_fixtures import document, MAIN_REPOSITORY, sections, World
+from shared_knowledge_base_fixtures import DATA, document, MAIN_REPOSITORY, sections, World
 
 DECISION = {'adr/0001-pin-tools': document('Pin tools', type='adr', stage='accepted')}
 
@@ -182,3 +182,31 @@ def test_list_takes_the_title_from_the_body(plugin_root: Path, plugin_tmp_path: 
     groups = sections(world.run('list').stdout)
 
     assert groups['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']
+
+
+def test_list_names_a_dangling_link(plugin_root: Path, plugin_tmp_path: Path) -> None:
+    """A link without a target is reported and does not hide the others."""
+    world = World(plugin_root, plugin_tmp_path)
+    link = world.main / DATA / 'guides/old.md'
+    link.parent.mkdir(parents=True)
+    link.symlink_to('removed.md')
+    world.publish(DECISION)
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert sections(completed.stdout)['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']
+    assert 'guides/old' in completed.stderr
+
+
+def test_list_keeps_an_untitled_document_on_one_line(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """The ID stands in for a missing title, and a description never breaks the line."""
+    world = World(plugin_root, plugin_tmp_path)
+    text = '---\ndescription: |\n  first\n  second\n---\n\nNo title.\n'
+    world.publish({'guides/untitled': text})
+
+    groups = sections(world.run('list').stdout)
+
+    assert groups['Guides'] == ['guides/untitled — guides/untitled: first second']
