@@ -126,6 +126,9 @@ access to the repositories of the session.
 **Knowledge base**: The memory of the project that its repository holds as
 documents. *Avoid*: Wiki, docs, project state
 
+**Main repository**: The repository whose knowledge base holds the decisions and
+knowledge that other repositories share.
+
 **Graph**: The documents of the knowledge base and the links between them.
 
 **Scaffold**: The blank knowledge base that a consumer installs.
