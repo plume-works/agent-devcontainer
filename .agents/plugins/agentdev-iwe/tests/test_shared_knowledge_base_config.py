@@ -25,3 +25,28 @@ def test_unconfigured_checkout_is_reported(
 
     assert outcome(completed) == (3, 'RESULT=NOT_CONFIGURED')
     assert 'COMMIT=' not in completed.stdout
+
+
+@pytest.mark.parametrize(
+    'config',
+    [
+        '[shared-knowledge-base\n',
+        'shared-knowledge-base = "example/shared"\n',
+        '[shared-knowledge-base]\n',
+        '[shared-knowledge-base]\nrepo = 7\n',
+        '[shared-knowledge-base]\nrepo = "https://github.com/example/shared"\n',
+    ],
+    ids=['not-toml', 'not-a-table', 'no-repo', 'repo-not-a-string', 'repo-not-owner-name'],
+)
+def test_invalid_table_is_a_preflight_error(
+    plugin_root: Path, plugin_tmp_path: Path, config: str
+) -> None:
+    """A setting that names no repository stops the run and names the file."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.configure(config)
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (2, 'RESULT=PREFLIGHT_ERROR')
+    assert '.agentdev.toml' in completed.stderr
+    assert 'COMMIT=' not in completed.stdout

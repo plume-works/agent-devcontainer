@@ -82,7 +82,7 @@ The fixtures build a main repository in the scratch directory and send
 
 - [x] `test_unconfigured_checkout_is_reported` passes, with one case for no
   `.agentdev.toml` and one for a file without the table.
-- [ ] `test_invalid_table_is_a_preflight_error` passes, with one case for each
+- [x] `test_invalid_table_is_a_preflight_error` passes, with one case for each
   of: TOML that does not parse, `shared-knowledge-base` that is not a table, a
   table without `repo`, a `repo` that is not a string, and a `repo` that is not
   `<owner>/<name>`.
