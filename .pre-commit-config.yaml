@@ -114,7 +114,7 @@ repos:
         require_serial: true
         files: '\.(md|markdown|ya?ml|json|jsonc)$'
 
-      # Both flags, and what this pin covers: see ADR-0127. Bun cannot load Renovate's re2
+      # --no-global, and what this pin covers: see ADR-0127. Bun cannot load Renovate's re2
       # addon, which needs Node's V8 API, so Renovate uses native RegExp.
       - id: renovate-config-validator
         name: renovate-config-validator
