@@ -111,7 +111,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/agent-code/shared-knowledge-base`;
 Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 
-- [ ] `test_show_prints_the_full_document` passes.
+- [x] `test_show_prints_the_full_document` passes.
 - [ ] `test_show_refuses_an_id_that_list_does_not_print` passes, with one case
   for each of: an unknown ID, an ADR at `stage: proposed`, a plan, and an ID
   that climbs out of `docs/knowledge/data/` with `..`.
