@@ -117,3 +117,17 @@ def test_list_deletes_its_clone(plugin_root: Path, plugin_tmp_path: Path) -> Non
 
     assert outcome(completed) == (0, 'RESULT=SUCCESS')
     assert [path for path in world.temporary.iterdir() if path.is_dir()] == []
+
+
+def test_unreachable_main_repository_is_fetch_failed(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """A failed clone is not an empty knowledge base, and Git's error stays visible."""
+    world = World(plugin_root, plugin_tmp_path)
+    world.configure('[shared-knowledge-base]\nrepo = "example/missing"\n')
+
+    completed = world.run('list')
+
+    assert outcome(completed) == (4, 'RESULT=FETCH_FAILED')
+    assert sections(completed.stdout) == {}
+    assert 'fatal:' in completed.stderr
