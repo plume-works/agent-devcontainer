@@ -1,0 +1,26 @@
+---
+name: shared-knowledge-base
+description: "Read the decisions and knowledge that this repository shares with other repositories from the main repository that .agentdev.toml names. Use before a design, tooling, or configuration decision, when asked what the shared or organization-wide rules are, or when asked how to record a decision that several repositories share. Covers accepted shared ADRs, guides, findings, as-built records, and the glossary. Read-only. This repository's own knowledge base is read with iwe, not with this skill. Keywords: shared decision, shared knowledge, main repository, cross-repository ADR, organization convention."
+allowed-tools: Bash(${CLAUDE_SKILL_DIR}/agent-code/*)
+---
+
+# Read the Shared Knowledge Base
+
+A repository opts in with a `[shared-knowledge-base]` table in `.agentdev.toml`
+at its root. `repo` names the main repository on GitHub:
+
+```toml
+[shared-knowledge-base]
+repo = "<owner>/<name>"
+```
+
+## Bundled Script
+
+Use [shared-knowledge-base](agent-code/shared-knowledge-base); run it inside
+the git checkout. Each run reads the latest commit of the main repository.
+
+- `list` prints the ID, title, and description of each shared document, under
+  one heading for each group. A group without documents prints `none`.
+- `show <id>` prints the full text of one document that `list` prints.
+
+The last line of stdout is always `RESULT=<NAME>`; match on that name.

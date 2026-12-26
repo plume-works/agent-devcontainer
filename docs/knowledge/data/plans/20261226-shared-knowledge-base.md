@@ -121,7 +121,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 **Files:** Create:
 `.agents/plugins/agentdev-iwe/skills/shared-knowledge-base/SKILL.md`
 
-- [ ] The `description` says to use the skill before a design, tooling, or
+- [x] The `description` says to use the skill before a design, tooling, or
   configuration decision, and the frontmatter has no `disable-model-invocation`.
 - [ ] The workflow runs `list`, then `show` for each document that applies to
   the decision at hand.
