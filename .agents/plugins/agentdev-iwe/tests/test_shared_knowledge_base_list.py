@@ -171,3 +171,14 @@ def test_list_names_an_unreadable_document(
     assert outcome(completed) == (0, 'RESULT=SUCCESS')
     assert sections(completed.stdout)['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']
     assert 'adr/0002-pin-images' in completed.stderr
+
+
+def test_list_takes_the_title_from_the_body(plugin_root: Path, plugin_tmp_path: Path) -> None:
+    """A comment in the frontmatter is not the title of the document."""
+    world = World(plugin_root, plugin_tmp_path)
+    text = '---\n# set by ship\nstage: accepted\n---\n\n# Pin tools\n'
+    world.publish({'adr/0001-pin-tools': text})
+
+    groups = sections(world.run('list').stdout)
+
+    assert groups['Binding decisions'] == ['adr/0001-pin-tools — Pin tools']

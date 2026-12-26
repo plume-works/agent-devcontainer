@@ -126,10 +126,10 @@ def read_document(data: Path, path: Path) -> tuple[Document, dict[str, Any]]:
     text = path.read_text(encoding='utf-8')
     match = FRONTMATTER.match(text)
     fields = yaml.safe_load(match[1]) if match else None
-    if not isinstance(fields, dict):
+    if not match or not isinstance(fields, dict):
         raise ValueError('it has no frontmatter that is a YAML mapping')
     key = path.relative_to(data).with_suffix('').as_posix()
-    title = TITLE.search(text)
+    title = TITLE.search(text, match.end())
     description = ' '.join(str(fields.get('description') or '').split())
     return Document(key, title[1] if title else key, description, text), fields
 
