@@ -146,7 +146,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
   repo = "plume-works/agent-main"
   ```
 
-- [ ] `## Requirements` says that `shared-knowledge-base` does not need the
+- [x] `## Requirements` says that `shared-knowledge-base` does not need the
   `iwe` CLI.
 
 ### Task 6: Observe an agent use the skill

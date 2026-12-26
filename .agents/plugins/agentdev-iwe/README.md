@@ -35,7 +35,8 @@ plugins:
 
 - [`uv`](https://docs.astral.sh/uv/) on `PATH`: the bundled scripts run through
   `uv run` and import the `agentdev-lib` package from PyPI.
-- The `iwe` CLI on `PATH`.
+- The `iwe` CLI on `PATH`. `shared-knowledge-base` does not need the `iwe`
+  CLI.
 
 ## Starting a knowledge base
 
