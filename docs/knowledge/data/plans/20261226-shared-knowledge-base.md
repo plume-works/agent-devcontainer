@@ -112,7 +112,7 @@ Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_list.py`
 Create: `.agents/plugins/agentdev-iwe/tests/test_shared_knowledge_base_show.py`
 
 - [x] `test_show_prints_the_full_document` passes.
-- [ ] `test_show_refuses_an_id_that_list_does_not_print` passes, with one case
+- [x] `test_show_refuses_an_id_that_list_does_not_print` passes, with one case
   for each of: an unknown ID, an ADR at `stage: proposed`, a plan, and an ID
   that climbs out of `docs/knowledge/data/` with `..`.
 
