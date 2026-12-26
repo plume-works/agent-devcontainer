@@ -91,8 +91,8 @@ def configured_repository() -> str:
         print_error(f'{path} does not exist, so no shared knowledge base is configured.')
         raise Stop(NOT_CONFIGURED)
     try:
-        config = tomllib.loads(path.read_text())
-    except tomllib.TOMLDecodeError as error:
+        config = tomllib.loads(path.read_text(encoding='utf-8'))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
         print_error(f'{path} is not valid TOML: {error}')
         raise Stop(PREFLIGHT_ERROR) from error
     if TABLE not in config:

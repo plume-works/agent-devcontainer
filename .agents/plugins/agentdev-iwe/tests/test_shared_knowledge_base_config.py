@@ -31,12 +31,20 @@ def test_unconfigured_checkout_is_reported(
     'config',
     [
         '[shared-knowledge-base\n',
+        '[shared-knowledge-base]\nrepo = "\udce9/shared"\n',
         'shared-knowledge-base = "example/shared"\n',
         '[shared-knowledge-base]\n',
         '[shared-knowledge-base]\nrepo = 7\n',
         '[shared-knowledge-base]\nrepo = "https://github.com/example/shared"\n',
     ],
-    ids=['not-toml', 'not-a-table', 'no-repo', 'repo-not-a-string', 'repo-not-owner-name'],
+    ids=[
+        'not-toml',
+        'not-utf-8',
+        'not-a-table',
+        'no-repo',
+        'repo-not-a-string',
+        'repo-not-owner-name',
+    ],
 )
 def test_invalid_table_is_a_preflight_error(
     plugin_root: Path, plugin_tmp_path: Path, config: str

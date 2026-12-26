@@ -44,7 +44,7 @@ class World:
         if config is None:
             path.unlink()
         else:
-            path.write_text(config)
+            path.write_bytes(config.encode(errors='surrogateescape'))
 
     def publish(self, documents: dict[str, str], directory: str = DATA) -> None:
         """Commit `documents`, by ID, to the main repository."""
