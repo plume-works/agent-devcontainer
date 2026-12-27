@@ -362,3 +362,22 @@ of the skill.
   `pyyaml`.
 - `.agents/plugins/agentdev-iwe/README.md#requirements` — the section that Task
   5 edits.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-27.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship:
+  `data/plans/20261226-shared-knowledge-base`
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  `data/adr/0128-shared-knowledge-is-read-from-one-main-repository`
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — not applicable: the plan superseded no ADR
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-27
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive — correct:
+  `data/archive/next-release/plans/20261226-shared-knowledge-base`
