@@ -166,7 +166,7 @@ names `plume-works/agent-main`, with this version of `agentdev-iwe` enabled,
 asked how to record a decision that several repositories share, without the name
 of the skill.
 
-- [ ] The session loads `/agentdev-iwe:shared-knowledge-base`.
+- [x] The session loads `/agentdev-iwe:shared-knowledge-base`.
 - [ ] The session answers from the guide `guides/record-a-shared-decision`.
 
 ## Acceptance
