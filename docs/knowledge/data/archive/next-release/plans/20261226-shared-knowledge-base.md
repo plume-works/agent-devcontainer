@@ -3,6 +3,8 @@ type: plan
 description: Add a skill to agentdev-iwe that lists and shows the shared knowledge of the main repository that .agentdev.toml names.
 created: 2026-12-26
 release: internal
+stage: done
+completed: 2026-12-27
 ---
 
 # Read a shared knowledge base from any repository
@@ -20,7 +22,7 @@ not lead to the shared documents.
 A new skill, `/agentdev-iwe:shared-knowledge-base`, has one bundled script,
 `shared-knowledge-base`. A repository opts in with a table in `.agentdev.toml`
 at its root
-([ADR-0120](../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
+([ADR-0120](../../../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
 
 ```toml
 [shared-knowledge-base]
@@ -32,7 +34,7 @@ table from the top level of the git checkout it runs in. It clones the default
 branch of `https://github.com/<owner>/<name>` with `--depth 1` into a system
 temporary directory, with `GIT_TERMINAL_PROMPT=0`, reads `docs/knowledge/data/`
 there, prints the answer, and deletes the clone
-([ADR-0128](../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)).
+([ADR-0128](../../../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)).
 It parses the frontmatter with the plugin's `pyyaml` dependency and does not
 need the `iwe` CLI.
 
@@ -319,7 +321,7 @@ of the skill.
 ## ADRs
 
 - [ADR-0128: Shared knowledge is read from one main repository on each
-  lookup](../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)
+  lookup](../../../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)
 
 ## Verification
 
