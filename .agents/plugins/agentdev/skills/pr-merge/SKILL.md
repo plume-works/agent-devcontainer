@@ -214,7 +214,8 @@ it are filed on the head commit and listed by `gh pr checks`.
    `request-review` adds the `request-ai-review` label at most once per head
    and title and description. On `ALREADY_REQUESTED`, the label is still waiting
    for a run or a responder check already covers this head: confirm it started as that skill describes and
-   wait on the head's checks; never request again. On `ALREADY_REVIEWED`, an
+   wait on the head's checks; request again only when that
+   skill's `ALREADY_REQUESTED` row says so. On `ALREADY_REVIEWED`, an
    accepted review newer than the last title or description edit already names
    the head and the failed gate predates it; report that instead of requesting.
    On `BLOCKED`, the pull request carries `block-ai-reviews`, so no review can
