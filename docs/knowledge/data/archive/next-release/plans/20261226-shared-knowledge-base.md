@@ -3,6 +3,8 @@ type: plan
 description: Add a skill to agentdev-iwe that lists and shows the shared knowledge of the main repository that .agentdev.toml names.
 created: 2026-12-26
 release: internal
+stage: done
+completed: 2026-12-27
 ---
 
 # Read a shared knowledge base from any repository
@@ -20,7 +22,7 @@ not lead to the shared documents.
 A new skill, `/agentdev-iwe:shared-knowledge-base`, has one bundled script,
 `shared-knowledge-base`. A repository opts in with a table in `.agentdev.toml`
 at its root
-([ADR-0120](../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
+([ADR-0120](../../../adr/0120-repository-settings-of-the-catalog-live-in-agentdev-toml.md)):
 
 ```toml
 [shared-knowledge-base]
@@ -32,7 +34,7 @@ table from the top level of the git checkout it runs in. It clones the default
 branch of `https://github.com/<owner>/<name>` with `--depth 1` into a system
 temporary directory, with `GIT_TERMINAL_PROMPT=0`, reads `docs/knowledge/data/`
 there, prints the answer, and deletes the clone
-([ADR-0128](../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)).
+([ADR-0128](../../../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)).
 It parses the frontmatter with the plugin's `pyyaml` dependency and does not
 need the `iwe` CLI.
 
@@ -166,8 +168,8 @@ names `plume-works/agent-main`, with this version of `agentdev-iwe` enabled,
 asked how to record a decision that several repositories share, without the name
 of the skill.
 
-- [ ] The session loads `/agentdev-iwe:shared-knowledge-base`.
-- [ ] The session answers from the guide `guides/record-a-shared-decision`.
+- [x] The session loads `/agentdev-iwe:shared-knowledge-base`.
+- [x] The session answers from the guide `guides/record-a-shared-decision`.
 
 ## Acceptance
 
@@ -319,7 +321,7 @@ of the skill.
 ## ADRs
 
 - [ADR-0128: Shared knowledge is read from one main repository on each
-  lookup](../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)
+  lookup](../../../adr/0128-shared-knowledge-is-read-from-one-main-repository.md)
 
 ## Verification
 
@@ -360,3 +362,22 @@ of the skill.
   `pyyaml`.
 - `.agents/plugins/agentdev-iwe/README.md#requirements` — the section that Task
   5 edits.
+
+## Ship review
+
+`iwe-ship-reviewer` did this review on 2026-12-27.
+
+- [x] Verify found no CRITICAL problem — correct: Ready to ship:
+  `data/plans/20261226-shared-knowledge-base`
+- [x] Every ADR that the plan proposed is `stage: accepted` — correct:
+  `data/adr/0128-shared-knowledge-is-read-from-one-main-repository`
+- [x] Every ADR that the plan superseded is `stage: superseded` and in the
+  archive — not applicable: the plan superseded no ADR
+- [x] The plan is `stage: done` with `completed` and no `rank` — correct:
+  2026-12-27
+- [x] Every bug in `release` is `stage: done` with no `rank` — not applicable:
+  `release` lists no bug
+- [x] Every bug in `release` has a `## Fix` that links this plan — not
+  applicable: `release` lists no bug
+- [x] The plan and every bug that it completed are in the archive — correct:
+  `data/archive/next-release/plans/20261226-shared-knowledge-base`
