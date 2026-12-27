@@ -27,6 +27,9 @@ an AI review is requested or an accepted AI review exists.
 
 ## Consequences
 
+- Only an event of a person starts the requested review. A run that a bot
+  triggers has its own concurrency group, so a bot's push never cancels a review
+  or replaces one that waits.
 - `ai-review-present` passes on a trusted bot's pull request that has commits of
   a person and no AI review. The approval that the ruleset requires is what
   holds the merge.
