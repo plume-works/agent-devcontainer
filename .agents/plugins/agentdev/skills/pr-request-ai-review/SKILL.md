@@ -91,7 +91,8 @@ The shape of that run points at the cause:
 - **No run, label still on** — the label was added with a token whose events
   start no workflow, such as an Actions `GITHUB_TOKEN`.
 - **Label still on after the run** — the run did not review: the pull request
-  comes from a fork, so no preflight ran; the person whose
+  comes from a fork, or a bot opened it and a bot's token added the label, so
+  no preflight ran; the person whose
   token added the label lacks write access, so preflight failed; or the pull
   request is a draft, so the review job skipped; or it carries
   `block-ai-reviews`. The label waits for a later run that can review.

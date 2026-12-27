@@ -481,6 +481,22 @@ def test_review_on_head_before_metadata_edit_still_requests(
     assert request_calls(calls)
 
 
+def test_trusted_bot_approval_on_head_requests_review(
+    plugin_root: Path, plugin_tmp_path: Path
+) -> None:
+    """The automatic approval of a trusted bot's pull request is not an AI review."""
+    approval = review(AI_REVIEWER, HEAD_SHA) | {
+        'body': 'AI review skipped: this pull request is authored by a trusted bot.'
+    }
+
+    completed, calls = run_script(
+        plugin_root, plugin_tmp_path, make_fixture(reviews=[approval]), '--pr', PR_NUMBER
+    )
+
+    assert outcome(completed) == (0, 'RESULT=SUCCESS')
+    assert len(calls) == 1
+
+
 def test_review_on_head_after_metadata_edit_requests_nothing(
     plugin_root: Path, plugin_tmp_path: Path
 ) -> None:

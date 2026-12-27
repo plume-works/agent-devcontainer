@@ -28,6 +28,8 @@ PREFLIGHT_ERROR = 2
 
 RESPONDER = 'Claude PR Review Responder'
 AI_REVIEWER = 'plume-works-quill[bot]'
+# Starts the body of quill-gha's automatic trusted-bot approval: see ADR-0129.
+TRUSTED_BOT_APPROVAL_PREFIX = 'AI review skipped:'
 REQUEST_LABEL = 'request-ai-review'
 BLOCK_LABEL = 'block-ai-reviews'
 
@@ -218,6 +220,7 @@ def reviewed(
     return any(
         (item.get('user') or {}).get('login') == AI_REVIEWER
         and str(item.get('state') or '').upper() in ('APPROVED', 'CHANGES_REQUESTED', 'COMMENTED')
+        and not str(item.get('body') or '').startswith(TRUSTED_BOT_APPROVAL_PREFIX)
         and item.get('commit_id') == head_sha
         and after(item.get('submitted_at'), cutoff)
         and not from_stale_run(item)
