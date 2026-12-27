@@ -167,7 +167,7 @@ asked how to record a decision that several repositories share, without the name
 of the skill.
 
 - [x] The session loads `/agentdev-iwe:shared-knowledge-base`.
-- [ ] The session answers from the guide `guides/record-a-shared-decision`.
+- [x] The session answers from the guide `guides/record-a-shared-decision`.
 
 ## Acceptance
 
