@@ -94,6 +94,6 @@ mkdir -p .tmp/colcon-logs
 docker cp "${container_id}:/opt/ros/overlay_ws/log/." .tmp/colcon-logs/
 ```
 
-When stopping the environment with Compose, include both
-`.devcontainer/docker-compose.yml` and `devcontainer-compose-pins.yml`, matching
-the target's configuration and Compose project identity.
+When stopping the environment with Compose, pass `-f` for each file that
+`dockerComposeFile` in the target's `.devcontainer/devcontainer.json` lists,
+matching its configuration and Compose project identity.

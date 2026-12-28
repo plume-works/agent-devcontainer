@@ -54,7 +54,8 @@ jobs:
             - .claude-plugin/**
             - .agents/plugins/**
             - .agents/opencode-bridge/**
-            - .devcontainer/**
+            # Every file but the digest pin: a build on its update would replace the digest, forever.
+            - .devcontainer/**/!(docker-compose.pins.yml)
             # The image installs agentdev_runtime, and the suite tests all of py_packages.
             - py_packages/**
             # The devcontainer suite and its environment.
@@ -188,13 +189,13 @@ jobs:
         env:
           MERGED_IMAGE: ${{ needs.merge-dev-image.outputs.devcontainer_image_pinned }}
         run: |
-          echo "The digest pin lives in devcontainer-compose-pins.yml, which devcontainer.json layers"
+          echo "The digest pin lives in .devcontainer/docker-compose.pins.yml, which devcontainer.json layers"
           echo "over .devcontainer/docker-compose.yml; patching it here points the smoke"
           echo "test at the image built in this workflow."
           echo
           sed -i "s|image: ghcr.io/.*|image: ${MERGED_IMAGE}|" \
-            devcontainer-compose-pins.yml
-          grep -n 'image:' devcontainer-compose-pins.yml
+            .devcontainer/docker-compose.pins.yml
+          grep -n 'image:' .devcontainer/docker-compose.pins.yml
 
       # Its own step, so the pull's duration shows apart from the build and tests.
       - name: Pull the candidate image

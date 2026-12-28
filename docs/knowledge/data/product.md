@@ -38,7 +38,7 @@ come first.
   `.pre-commit-hooks.yaml`. `agentdev-lib` is published to PyPI.
 - **The image**: one multi-arch (`linux/amd64` + `linux/arm64`) image on GHCR,
   `agentdev-devcontainer`, for this repository's own Dev Container and CI jobs.
-  It is pinned by tag *and* digest (`devcontainer-compose-pins.yml`) and kept
+  It is pinned by tag *and* digest (`.devcontainer/docker-compose.pins.yml`) and kept
   current by Renovate. Its base, `ghcr.io/plume-works/devcontainer-base`, is
   pinned by tag and digest in
   `docker/devcontainer/agentdev-devcontainer.Dockerfile`. `agentdev-runtime` is
@@ -101,7 +101,7 @@ come first.
 ## Constraints
 
 - Images are pinned by tag **and** digest everywhere they're consumed
-  (`devcontainer-compose-pins.yml`, the image's `FROM`); moving off a pin is a
+  (`.devcontainer/docker-compose.pins.yml`, the image's `FROM`); moving off a pin is a
   deliberate Renovate-driven update, never a silent float.
 - `py_packages/validate_agent_files` must remain installable and testable with
   zero knowledge of this repository — it is released independently.

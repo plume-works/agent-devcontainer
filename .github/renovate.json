@@ -1,9 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>plume-works/agent-main//renovate/standard"],
-  "docker-compose": {
-    "managerFilePatterns": ["/(^|/)devcontainer-compose-pins\\.ya?ml$/"]
-  },
   "customManagers": [
     {
       "description": "The mise release and its SHA-256 for each architecture in scripts/install-toolchain. The datasource finds a release by its exact tag, so the pin keeps the `v`, and reads the new digest from the release's checksum file.",
@@ -12,6 +9,14 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s*\\nreadonly [A-Z0-9_]+=\"(?<currentValue>\\S+) (?<currentDigest>[0-9a-f]{64})\""
       ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "CI builds this image when the file changes, so a digest here would trigger the build that replaces it, forever. docker-compose.pins.yml holds the digest",
+      "matchFileNames": [".devcontainer/docker-compose.yml"],
+      "matchPackageNames": ["ghcr.io/plume-works/agentdev-devcontainer"],
+      "pinDigests": false
     }
   ]
 }

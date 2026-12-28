@@ -26,7 +26,7 @@ TOOL_VERSION_OWNERS = (
     '.pre-commit-config.yaml',
     'mise.toml',
     'mise.dev.toml',
-    'devcontainer-compose-pins.yml',
+    '.devcontainer/docker-compose.pins.yml',
 )
 ZERO_SHA = '0' * 40
 MAIN_REF = 'refs/heads/main'

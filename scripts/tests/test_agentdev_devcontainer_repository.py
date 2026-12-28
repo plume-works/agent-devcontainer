@@ -20,7 +20,7 @@ import pytest
 from test_agentdev_devcontainer_image import CLI, IMAGE, pytestmark, TMP_ROOT  # noqa: F401
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PINS = 'devcontainer-compose-pins.yml'
+PINS = '.devcontainer/docker-compose.pins.yml'
 
 
 class Checkout:
