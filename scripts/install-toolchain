@@ -5,9 +5,9 @@ set -euo pipefail
 
 # One release tag and SHA-256 per line: Renovate would leave a digest that shares its tag stale.
 # renovate: datasource=github-release-attachments depName=jdx/mise
-readonly MISE_X64="v2026.12.16 a2d7f681e9e704a519f2e95f61f9602cc7977b33c58411667575e3974981debf"
+readonly MISE_X64="v2026.12.17 334b4b2519f835722bb5385da52edf445278d21884d59aea3da0269ac3640e1c"
 # renovate: datasource=github-release-attachments depName=jdx/mise
-readonly MISE_ARM64="v2026.12.16 248ff967c1ef1a96ea69fe4aa94c138c5b86fa00ac3c2feae7774fb1f4cc079e"
+readonly MISE_ARM64="v2026.12.17 9d9de1d6be0203d08eb3a7f267b9970f3ed7c8a8bde4771b007b2bdb540ae638"
 
 die() {
   echo "install-toolchain: $*" >&2
