@@ -1,6 +1,6 @@
 ---
 type: adr
-stage: accepted
+stage: deprecated
 ---
 
 # Renovate keeps pins current, after a wait
