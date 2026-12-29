@@ -25,7 +25,7 @@ jobs:
       pass: ${{ steps.filter.outputs.pass }}
     steps:
       - name: Filters
-        uses: anton-matosov/actions/paths-filter@v1.0.1
+        uses: anton-matosov/actions/paths-filter@10da9b45004d2939ebbe1d98cb8bb71d28071768 # v1.0.1
         id: filter
         with:
           filters: |
@@ -57,7 +57,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -66,7 +66,7 @@ jobs:
 
       # mise.lock's iwe, so CI validates with the iwe that writes .iwe/config.toml.
       - name: Install the locked iwe
-        uses: jdx/mise-action@v5.6.2
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install_args: github:iwe-org/iwe
         env:
@@ -105,7 +105,7 @@ jobs:
     timeout-minutes: 10
     if: always()
     steps:
-      - uses: anton-matosov/actions/ci-finished@v1.0.1
+      - uses: anton-matosov/actions/ci-finished@10da9b45004d2939ebbe1d98cb8bb71d28071768 # v1.0.1
         with:
           needs: ${{ toJSON(needs) }}
 
