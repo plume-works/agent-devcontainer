@@ -3,4 +3,4 @@
 # an update that started it would replace the digest, forever.
 services:
   devcontainer:
-    image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:06ab10e65e9e0b1af952e602f2148135f9eecafc3560c891a1e48806c5244cbd
+    image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:d665db4432c4e23fb97cdcdcd5010453fc0c0a259aa3deb5c6a3ed1b401b456e
