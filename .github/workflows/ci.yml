@@ -43,7 +43,7 @@ jobs:
       pass: ${{ steps.filter.outputs.pass }}
     steps:
       - name: Filters
-        uses: anton-matosov/actions/paths-filter@v1.0.1
+        uses: anton-matosov/actions/paths-filter@10da9b45004d2939ebbe1d98cb8bb71d28071768 # v1.0.1
         id: filter
         with:
           force: ${{ inputs.force_run }}
@@ -92,14 +92,14 @@ jobs:
           - arch: ${{ vars.ARM_ONLY == '1' && 'arm64' || 'amd64' }}
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Check commit message for clean-build
         id: clean_build_msg
         if: inputs.caller_event_name == 'push' || inputs.caller_event_name == 'pull_request'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const pattern = /\[ci:clean_build\]/;
@@ -175,11 +175,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install skopeo -y
 
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@v4.4.1
-      - uses: docker/login-action@v4.8.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ env.REGISTRY_USERNAME }}
@@ -208,7 +208,7 @@ jobs:
         # build context, and bake refuses to read it unless its fs entitlement check is off.
         env:
           BUILDX_BAKE_ENTITLEMENTS_FS: '0'
-        uses: devcontainers/ci@v0.3.1900000450
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
           configFile: .devcontainer/devcontainer.json
           noCache: true
@@ -282,7 +282,7 @@ jobs:
       GIT_CONFIG_VALUE_0: '*'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -319,16 +319,16 @@ jobs:
     permissions:
       packages: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: docker/login-action@v4.8.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ env.REGISTRY_USERNAME }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: $/.github/actions/setup-python-venv
-      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       # Its own step, so the pull's duration shows apart from the fixtures.
       - name: Pull the candidate image
@@ -365,7 +365,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # Full history, so the promote action can tell whether a tag names a newer commit.
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -396,12 +396,12 @@ jobs:
     if: needs.paths-filter.outputs.pass != 'true' && startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: docker/login-action@v4.8.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ env.REGISTRY_USERNAME }}
@@ -448,6 +448,6 @@ jobs:
     timeout-minutes: 10
     if: always()
     steps:
-      - uses: anton-matosov/actions/ci-finished@v1.0.1
+      - uses: anton-matosov/actions/ci-finished@10da9b45004d2939ebbe1d98cb8bb71d28071768 # v1.0.1
         with:
           needs: ${{ toJSON(needs) }}
