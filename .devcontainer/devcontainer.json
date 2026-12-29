@@ -1,13 +1,9 @@
 {
   "name": "Agent Devcontainer",
   "initializeCommand": ".devcontainer/devcontainer-init.sh",
-  // devcontainer-compose-pins.yml overrides the devcontainer service image with the digest pin
-  // Renovate manages; see the comment at the top of that file for why it lives at the
-  // repository root instead of here.
-  "dockerComposeFile": [
-    "docker-compose.yml",
-    "../devcontainer-compose-pins.yml"
-  ],
+  // docker-compose.pins.yml overrides the devcontainer service image with the digest pin that
+  // Renovate manages.
+  "dockerComposeFile": ["docker-compose.yml", "docker-compose.pins.yml"],
   "service": "devcontainer",
   // agentdev-devcontainer supplies the lifecycle commands, waitFor, and its volumes through
   // its image metadata; systemd in the image runs the services, nested Docker included. See

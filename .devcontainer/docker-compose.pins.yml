@@ -1,0 +1,6 @@
+# The digest of this repository's own image, which Renovate updates. The image build's path
+# filter in .github/workflows/ci.yml leaves this file out: the build is not reproducible, so
+# an update that started it would replace the digest, forever.
+services:
+  devcontainer:
+    image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:d665db4432c4e23fb97cdcdcd5010453fc0c0a259aa3deb5c6a3ed1b401b456e

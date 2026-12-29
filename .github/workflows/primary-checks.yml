@@ -59,7 +59,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-    # The same digest as devcontainer-compose-pins.yml, so the hooks run in the Dev
+    # The same digest as docker-compose.pins.yml, so the hooks run in the Dev
     # Container's image, with the tools the checkout declares.
     container:
       image: ghcr.io/plume-works/agentdev-devcontainer:edge@sha256:d665db4432c4e23fb97cdcdcd5010453fc0c0a259aa3deb5c6a3ed1b401b456e

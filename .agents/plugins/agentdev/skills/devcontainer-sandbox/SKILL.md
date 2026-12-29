@@ -36,7 +36,7 @@ first; `agentdev-runtime project sync` does this, syncing into the cached
 environment volume.
 
 The container is not disposable: it keeps its state between `exec` calls. Stop it
-with `docker compose -f .devcontainer/docker-compose.yml -f devcontainer-compose-pins.yml down`
-from the repository root when finished, or leave it running for the rest of the
-session. Both files are needed: `devcontainer-compose-pins.yml` carries the image digest pin
-that `devcontainer up` layers on through `devcontainer.json`.
+with `docker compose down` from the repository root when finished, or leave it running for the
+rest of the session. Pass `-f <file>` before `down` for each file that `dockerComposeFile` in
+`.devcontainer/devcontainer.json` lists, in that order; its paths are relative to
+`.devcontainer/`.
