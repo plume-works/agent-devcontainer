@@ -18,7 +18,8 @@ FENCE = re.compile(r'^\s*(```|~~~)')
 FRONTMATTER_FIELD = re.compile(r'^(?P<key>[\w-]+):\s*(?P<value>.*?)\s*$')
 HEADING = re.compile(r'^(?P<level>#{1,6})\s')
 ITEM = re.compile(r'^- \[(?P<tick>.)\] (?P<text>.+?) — (?P<ending>.*)$')
-OPEN_TASK = re.compile(r'^\s*- \[ \]')
+OPEN_TASK = re.compile(r'^\s*[-*] \[ \]')
+TASK_SECTIONS = frozenset({'## Implementation Steps', '## Tasks'})
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\([^)\s]+\)')
 CLOSED = frozenset({'done', 'cancelled'})
 LIVE_ADR = frozenset({'proposed', 'accepted'})
@@ -228,7 +229,7 @@ def check_tasks(lines: list[str]) -> list[tuple[int, str]]:
     in_steps = False
     for number, line in body_lines(lines):
         if line.startswith('## '):
-            in_steps = line.rstrip() == '## Implementation Steps'
+            in_steps = line.rstrip() in TASK_SECTIONS
         elif in_steps and OPEN_TASK.match(line):
             violations.append((number, 'plan is at stage: done but this task is not ticked'))
     return violations

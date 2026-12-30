@@ -184,9 +184,21 @@ STEPS = """## Implementation Steps
 """
 
 
-def test_done_plan_with_an_unticked_task_fails_naming_the_line(run: Run, write: Write) -> None:
+@pytest.mark.parametrize(
+    'steps',
+    [
+        STEPS,
+        STEPS.replace('- [ ]', '  - [ ]'),
+        STEPS.replace('- [', '* ['),
+        STEPS.replace('## Implementation Steps', '## Tasks'),
+    ],
+    ids=['current', 'indented', 'star-bullet', 'tasks-heading'],
+)
+def test_done_plan_with_an_unticked_task_fails_naming_the_line(
+    run: Run, write: Write, steps: str
+) -> None:
     """A done plan that still has an unticked task fails, whatever its Ship review says."""
-    text = PLAN_HEAD + STEPS + REVIEW
+    text = PLAN_HEAD + steps + REVIEW
     path = write('plan.md', text)
     result = run(path)
     assert result.returncode == 1
@@ -203,9 +215,9 @@ def test_done_plan_with_an_unticked_task_fails_naming_the_line(run: Run, write: 
         PLAN_HEAD.replace('stage: done', 'stage: cancelled') + STEPS,
         PLAN_HEAD.replace('stage: done\n', '') + STEPS,
         PLAN_HEAD + f'## Implementation Steps\n\n```markdown\n{STEPS}```\n',
-        PLAN_HEAD + STEPS.replace('## Implementation Steps', '## Out of scope'),
+        PLAN_HEAD + STEPS.replace('[ ]', '[x]') + '## Out of scope\n\n- [ ] Not a task.\n',
     ],
-    ids=['ticked', 'cancelled', 'active', 'fenced', 'other-section'],
+    ids=['ticked', 'cancelled', 'active', 'fenced', 'later-section'],
 )
 def test_unticked_box_that_is_no_open_task_of_a_done_plan_passes(
     run: Run, write: Write, text: str
