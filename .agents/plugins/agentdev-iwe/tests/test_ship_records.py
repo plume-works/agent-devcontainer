@@ -174,6 +174,47 @@ def test_plan_without_ship_review_passes(run: Run, write: Write) -> None:
     assert (result.returncode, result.stdout) == (0, '')
 
 
+STEPS = """## Implementation Steps
+
+### Task 1: Example
+
+- [x] The first step works.
+- [ ] The second step works.
+
+"""
+
+
+def test_done_plan_with_an_unticked_task_fails_naming_the_line(run: Run, write: Write) -> None:
+    """A done plan that still has an unticked task fails, whatever its Ship review says."""
+    text = PLAN_HEAD + STEPS + REVIEW
+    path = write('plan.md', text)
+    result = run(path)
+    assert result.returncode == 1
+    assert result.stdout.splitlines() == [
+        f'{path}:{line_of(text, "The second step")} '
+        'plan is at stage: done but this task is not ticked'
+    ]
+
+
+@pytest.mark.parametrize(
+    'text',
+    [
+        PLAN_HEAD + STEPS.replace('[ ]', '[x]'),
+        PLAN_HEAD.replace('stage: done', 'stage: cancelled') + STEPS,
+        PLAN_HEAD.replace('stage: done\n', '') + STEPS,
+        PLAN_HEAD + f'## Implementation Steps\n\n```markdown\n{STEPS}```\n',
+        PLAN_HEAD + STEPS.replace('## Implementation Steps', '## Out of scope'),
+    ],
+    ids=['ticked', 'cancelled', 'active', 'fenced', 'other-section'],
+)
+def test_unticked_box_that_is_no_open_task_of_a_done_plan_passes(
+    run: Run, write: Write, text: str
+) -> None:
+    """Only an unticked task under the Implementation Steps of a done plan is a violation."""
+    result = run(write('plan.md', text))
+    assert (result.returncode, result.stdout) == (0, '')
+
+
 def test_well_formed_ship_review_passes(run: Run, write: Write) -> None:
     """A Ship review in the fixed structure passes, followed by another section."""
     result = run(write('plan.md', plan() + '\n## Verification results\n\nAll green.\n'))
