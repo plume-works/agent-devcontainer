@@ -18,6 +18,8 @@ FENCE = re.compile(r'^\s*(```|~~~)')
 FRONTMATTER_FIELD = re.compile(r'^(?P<key>[\w-]+):\s*(?P<value>.*?)\s*$')
 HEADING = re.compile(r'^(?P<level>#{1,6})\s')
 ITEM = re.compile(r'^- \[(?P<tick>.)\] (?P<text>.+?) — (?P<ending>.*)$')
+OPEN_TASK = re.compile(r'^\s*[-*] \[ \]')
+TASK_SECTIONS = frozenset({'## Implementation Steps', '## Tasks'})
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\([^)\s]+\)')
 CLOSED = frozenset({'done', 'cancelled'})
 LIVE_ADR = frozenset({'proposed', 'accepted'})
@@ -219,6 +221,20 @@ def check_item(structure: Structure, item: Item, line: str) -> str | None:
     return None if error is None else f'item "{item.text}" {error}'
 
 
+def check_tasks(lines: list[str]) -> list[tuple[int, str]]:
+    """Return one violation per unticked task of a done plan."""
+    if frontmatter(lines).get('stage') != 'done':
+        return []
+    violations: list[tuple[int, str]] = []
+    in_steps = False
+    for number, line in body_lines(lines):
+        if line.startswith('## '):
+            in_steps = line.rstrip() in TASK_SECTIONS
+        elif in_steps and OPEN_TASK.match(line):
+            violations.append((number, 'plan is at stage: done but this task is not ticked'))
+    return violations
+
+
 def check_plan(lines: list[str]) -> list[tuple[int, str]]:
     """
     Return the violations of a plan's Ship review against the fixed structure.
@@ -299,7 +315,7 @@ def check(path: Path) -> list[str]:
     if kind == 'bug':
         violations += check_bug(lines)
     elif kind == 'plan':
-        violations += check_plan(lines)
+        violations += check_tasks(lines) + check_plan(lines)
     elif kind == 'release':
         violations += check_release(lines)
     return [f'{path}:{line} {message}' for line, message in violations]

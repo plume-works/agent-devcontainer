@@ -99,9 +99,10 @@ repos:
       - id: shared-ranks
 ```
 
-- `ship-records` checks the Ship review of a plan, the `## Fix` section of a
-  done bug, the links of a release page, and that each work item and ADR is
-  inside or outside `docs/knowledge/data/archive/` as its stage needs.
+- `ship-records` checks the Ship review of a plan, that a done plan has no
+  unticked task, the `## Fix` section of a done bug, the links of a release
+  page, and that each work item and ADR is inside or outside
+  `docs/knowledge/data/archive/` as its stage needs.
 - `banned-frontmatter-keys` checks that no document under
   `docs/knowledge/data/` sets `status`, `generated`, or `verified`.
 - `check-anchors` checks that no document under `docs/knowledge/data/` records
