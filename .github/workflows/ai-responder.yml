@@ -22,7 +22,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: read
-    uses: plume-works/quill-gha/.github/workflows/ai-review.yml@ce801b55415663592402d1d1ae96c7002ac1b3b1 # main
+    uses: plume-works/quill-gha/.github/workflows/ai-review.yml@bd5eda61b4795c9873438e112e79358ac5042a00 # main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       QUILL_APP_CLIENT_ID: ${{ secrets.QUILL_APP_CLIENT_ID }}
