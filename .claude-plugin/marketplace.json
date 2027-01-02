@@ -16,7 +16,7 @@
       "name": "agentdev-iwe",
       "source": "./.agents/plugins/agentdev-iwe",
       "description": "IWE knowledge-graph workflow: explore, plan, implement, verify, and ship work recorded as project memory.",
-      "version": "3.2.0"
+      "version": "3.2.1"
     }
   ]
 }
