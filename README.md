@@ -58,7 +58,7 @@ instructions and contributor guidance.
 
 ### `agentdev-iwe`
 
-`agentdev-iwe` 3.2.0 is the complete IWE project-memory workflow described in
+`agentdev-iwe` 3.2.1 is the complete IWE project-memory workflow described in
 [IWE project memory](#iwe-project-memory). Its skills use the `/agentdev-iwe:<name>`
 namespace, such as `/agentdev-iwe:iwe-plan`.
 
