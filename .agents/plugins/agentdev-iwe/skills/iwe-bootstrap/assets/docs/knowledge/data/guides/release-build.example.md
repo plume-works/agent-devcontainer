@@ -12,6 +12,7 @@ follows. The setup skill deletes `*.example.md` files after onboarding.*
 2. Build the installers for every platform the product doc lists.
 3. Smoke-test one installer: start a focus session and let it complete.
 
-*Convention notes: a guide carries `type: guide` and no stage. Every code anchor
-in a guide is resolved on every commit, so a guide that names a script fails the
-check the moment the script is renamed.*
+*Convention notes: a guide carries `type: guide` and no stage. The
+`check-anchors` check resolves every code anchor in a guide, so an `@` anchor to
+a function in a script fails the check when the script is renamed. The check
+does not resolve a bare path.*
